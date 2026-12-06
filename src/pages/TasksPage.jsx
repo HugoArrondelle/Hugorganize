@@ -249,6 +249,7 @@ export default function TasksPage({
         />
       ) : project && view === "recap" ? (
         <ProjectRecap
+          project={project}
           tasks={rows}
           people={people}
           edit={edit}

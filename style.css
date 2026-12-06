@@ -2308,3 +2308,14 @@ tr.task-overdue > td {
 .task-overdue .date {
   color: var(--danger);
 }
+.recap-assignee {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 170px;
+}
+.recap-assignee select {
+  width: 160px;
+  font-size: 12px;
+  padding: 8px;
+}

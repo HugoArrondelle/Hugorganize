@@ -1,3 +1,4 @@
+import Avatar from "./Avatar";
 import TaskStatusSelect from "./TaskStatusSelect";
 import { canModifyTask } from "../../shared/permissions";
 import { accountRequest, saveItem } from "../api";
@@ -6,7 +7,14 @@ import React from "react";
 import { reviews, firstReview, lastReview } from "../../shared/dcr";
 import { due, fmt, parse, key } from "../tasks";
 
-export default function ProjectRecap({ tasks, people, edit, me, refresh }) {
+export default function ProjectRecap({
+  tasks,
+  people,
+  edit,
+  me,
+  refresh,
+  project,
+}) {
   const [busy, setBusy] = useState(null),
     [error, setError] = useState("");
   async function stepChange(task, index, done) {
@@ -18,6 +26,19 @@ export default function ProjectRecap({ tasks, people, edit, me, refresh }) {
         ...task,
         steps: task.steps.map((s, i) => (i === index ? { ...s, done } : s)),
       });
+      await refresh();
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setBusy(null);
+    }
+  }
+  async function assign(task, person) {
+    if (busy || me.role !== "admin" || task.projectArchived) return;
+    setBusy(task.id);
+    setError("");
+    try {
+      await saveItem("task", task.id, { ...task, person });
       await refresh();
     } catch (e) {
       setError(e.message);
@@ -79,7 +100,38 @@ export default function ProjectRecap({ tasks, people, edit, me, refresh }) {
                     {task.name}
                   </button>
                 </td>
-                <td>{name(task.person)}</td>
+                <td>
+                  <div className="recap-assignee">
+                    <Avatar
+                      p={people.find((p) => p.id === task.person)}
+                      people={people}
+                    />
+                    {me.role === "admin" ? (
+                      <select
+                        aria-label={"Responsable de " + task.name}
+                        value={task.person || ""}
+                        disabled={busy === task.id || task.projectArchived}
+                        onChange={(e) => assign(task, e.target.value)}
+                      >
+                        <option value="">Non assignée</option>
+                        {people
+                          .filter(
+                            (p) =>
+                              p.id === task.person ||
+                              p.role === "admin" ||
+                              p.teamIds?.includes(project.teamId),
+                          )
+                          .map((p) => (
+                            <option key={p.id} value={p.id}>
+                              {p.name}
+                            </option>
+                          ))}
+                      </select>
+                    ) : (
+                      <span>{name(task.person)}</span>
+                    )}
+                  </div>
+                </td>
                 <td>
                   <div className="recap-steps">
                     {task.steps.map((step, i) => (
