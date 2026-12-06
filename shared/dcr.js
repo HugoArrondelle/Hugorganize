@@ -11,9 +11,10 @@ export const reviews = [
   "Qualité client",
 ];
 export const labels = {
+  move: "Déplacement de relecture",
   start: "Commencer le développement",
   reset: "Replacer à faire",
-  submit: "Soumettre le tag en relecture",
+  submit: "Démarrer la relecture",
   send: "Enregistrer l’envoi du mail au client",
   remarks: "Consigner les remarques",
   resolve: "Valider les corrections",
@@ -40,6 +41,12 @@ export function nextAction(t) {
   if (d.phase === "ready")
     return d.round === 2 && !d.sentAt
       ? "Prêt à envoyer au client"
-      : "Soumettre un tag · " + reviews[d.round];
+      : "Démarrer la relecture · " + reviews[d.round];
   return "Relecture · " + reviews[d.round];
+}
+
+export function historyLabel(event){
+ if(event.action!=="move")return labels[event.action];
+ const columns=["Préparation",...reviews,"Clos"];
+ return columns[event.from]+" → "+columns[event.to];
 }

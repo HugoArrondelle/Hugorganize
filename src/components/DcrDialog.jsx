@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { stages, actions, reviews, labels, nextAction } from "../../shared/dcr";
+import { stages, actions, reviews, labels, nextAction, historyLabel } from "../../shared/dcr";
 import { postDcr } from "../api";
 import { key } from "../tasks";
 export function ModalFrame({ title, close, children }) {
@@ -30,6 +30,22 @@ function MemberOptions({ people }) {
     </option>
   ));
 }
+function DetailFrame({ inline, title, close, children }) {
+  if (inline)
+    return (
+      <section className="task-detail">
+        <button className="link" onClick={close}>
+          ← Retour au projet
+        </button>
+        {children}
+      </section>
+    );
+  return (
+    <ModalFrame title={title} close={close}>
+      {children}
+    </ModalFrame>
+  );
+}
 export default function DcrDialog({
   task,
   project,
@@ -38,6 +54,7 @@ export default function DcrDialog({
   close,
   saved,
   initialAction,
+  inline = false,
 }) {
   const [items, setItems] = useState(
       stages.map(() => ({ person: me.id, date: "" })),
@@ -49,7 +66,6 @@ export default function DcrDialog({
       )
     : [];
   const [action, setAction] = useState(initialAction || options[0]),
-    [tag, setTag] = useState(task?.dcr.tag || ""),
     [reviewer, setReviewer] = useState(task?.dcr.round < 2 ? me.id : ""),
     [note, setNote] = useState(""),
     [err, setErr] = useState(""),
@@ -65,7 +81,6 @@ export default function DcrDialog({
           action,
           revision: task.revision,
           actor: me.id,
-          tag,
           reviewer,
           note,
         });
@@ -80,7 +95,11 @@ export default function DcrDialog({
     setItems(items.map((item, j) => (j === i ? { ...item, [k]: v } : item)));
   }
   return (
-    <ModalFrame title={task ? task.name : "Nouvelle DCR"} close={close}>
+    <DetailFrame
+      inline={inline}
+      title={task ? task.name : "Nouvelle DCR"}
+      close={close}
+    >
       <form onSubmit={submit}>
         {!task ? (
           <>
@@ -122,7 +141,7 @@ export default function DcrDialog({
             <p>
               {nextAction(task)}
               {task.dcr.phase === "reading" && task.status !== "done"
-                ? " · " + person(task.dcr.reviewer)
+                ? " · " + (person(task.dcr.reviewer) || "Relecteur à désigner")
                 : ""}
             </p>
             <small>
@@ -135,7 +154,10 @@ export default function DcrDialog({
                 <>
                   <br />
                   Mail envoyé ·{" "}
-                  {new Date(task.dcr.sentAt).toLocaleString("fr-FR")} · {key(new Date(task.dcr.sentAt)) > task.date ? "Envoi en retard" : "Envoi dans les délais"}
+                  {new Date(task.dcr.sentAt).toLocaleString("fr-FR")} ·{" "}
+                  {key(new Date(task.dcr.sentAt)) > task.date
+                    ? "Envoi en retard"
+                    : "Envoi dans les délais"}
                 </>
               )}
             </small>
@@ -157,15 +179,6 @@ export default function DcrDialog({
             )}
             {["submit", "send"].includes(action) && (
               <>
-                <label>
-                  Tag du document
-                  <input
-                    required
-                    maxLength={120}
-                    value={tag}
-                    onChange={(e) => setTag(e.target.value)}
-                  />
-                </label>
                 <label>
                   Relecteur · {reviews[task.dcr.round]}
                   {task.dcr.round < 2 ? (
@@ -203,13 +216,13 @@ export default function DcrDialog({
                 <ol>
                   {task.dcr.history.map((v, i) => (
                     <li key={i}>
-                      <b>{labels[v.action]}</b> · {person(v.actor)}
+                      <b>{historyLabel(v)}</b> · {person(v.actor)}
                       <br />
                       {new Date(v.at).toLocaleString("fr-FR")}
-                      {v.tag && (
+                      {v.reviewer && (
                         <>
                           {" "}
-                          · {reviews[v.round]} · {v.tag} · {person(v.reviewer)}
+                          · {reviews[v.round]} · {person(v.reviewer)}
                         </>
                       )}
                       {v.note && <p>{v.note}</p>}
@@ -227,6 +240,6 @@ export default function DcrDialog({
           </button>
         )}
       </form>
-    </ModalFrame>
+    </DetailFrame>
   );
 }

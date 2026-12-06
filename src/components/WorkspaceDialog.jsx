@@ -3,7 +3,15 @@ import { Plus, Check, X } from "lucide-react";
 import Avatar from "./Avatar";
 import { statuses } from "../tasks";
 import { saveItem } from "../api";
-export default function WorkspaceDialog({ modal, db, me, close, pick, saved }) {
+export default function WorkspaceDialog({
+  modal,
+  db,
+  me,
+  close,
+  pick,
+  saved,
+  inline = false,
+}) {
   const { type, item } = modal,
     [form, setForm] = useState(
       item || { name: "", category: "Design", color: "coral" },
@@ -14,9 +22,10 @@ export default function WorkspaceDialog({ modal, db, me, close, pick, saved }) {
   const dialog = useRef(null);
   useEffect(() => {
     const el = dialog.current;
+    if (inline) return;
     el.showModal();
     return () => el.close();
-  }, []);
+  }, [inline]);
   const field = (k, v) => setForm((f) => ({ ...f, [k]: v }));
   const addStep = () => {
     if (step.trim()) {
@@ -44,15 +53,16 @@ export default function WorkspaceDialog({ modal, db, me, close, pick, saved }) {
       setBusy(false);
     }
   }
+  const Container = inline ? "section" : "dialog";
   return (
-    <dialog
+    <Container
       ref={dialog}
       onCancel={close}
       onClick={(e) => {
         if (e.target === dialog.current) close();
       }}
     >
-      <div className="dialog-inner">
+      <div className={inline ? "task-detail" : "dialog-inner"}>
         <div className="dialog-title">
           <h2>
             {type === "profile"
@@ -66,7 +76,7 @@ export default function WorkspaceDialog({ modal, db, me, close, pick, saved }) {
                     : "Nouvelle tâche"}
           </h2>
           <button aria-label="Fermer" onClick={close}>
-            <X size={20} />
+            {inline ? "← Retour au projet" : <X size={20} />}
           </button>
         </div>
         {type === "profile" ? (
@@ -261,6 +271,6 @@ export default function WorkspaceDialog({ modal, db, me, close, pick, saved }) {
           </form>
         )}
       </div>
-    </dialog>
+    </Container>
   );
 }

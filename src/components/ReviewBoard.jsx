@@ -1,5 +1,6 @@
+import { postDcr } from "../api";
 import React, { useState } from "react";
-import { actions, nextAction, reviews } from "../../shared/dcr";
+import { nextAction, reviews } from "../../shared/dcr";
 import Avatar from "./Avatar";
 import { due, fmt, parse } from "../tasks";
 
@@ -11,10 +12,17 @@ const position = (task) =>
       ? task.dcr.round + 1
       : 0;
 
-export default function ReviewBoard({ tasks, people, me, edit }) {
+export default function ReviewBoard({
+  tasks,
+  people,
+  me,
+  edit,
+  refresh,
+  focusId,
+}) {
   const [error, setError] = useState("");
   const documents = tasks.filter((task) => task.dcr);
-  function drop(event, target) {
+  async function drop(event, target) {
     event.preventDefault();
     const task = documents.find(
       (task) => task.id === event.dataTransfer.getData("text/plain"),
@@ -27,23 +35,16 @@ export default function ReviewBoard({ tasks, people, me, edit }) {
       );
       return;
     }
-    const action = target === 1 ? "submit" : target === 5 ? "close" : "approve";
-    if (!actions(task).includes(action)) {
-      setError(
-        "Ouvrez le document pour terminer sa préparation, soumettre son tag ou valider ses corrections avant de poursuivre.",
-      );
-      return;
+    try {
+      await postDcr("tasks/" + task.id + "/review-position", {
+        target,
+        actor: me.id,
+        revision: task.revision,
+      });
+      await refresh();
+    } catch (error) {
+      setError(error.message);
     }
-    if (
-      action === "close" &&
-      ![task.person, task.dcr.manager].includes(me.id)
-    ) {
-      setError(
-        "Le responsable ou le rédacteur doit enregistrer l’accord final.",
-      );
-      return;
-    }
-    edit(task, action);
   }
   return (
     <>
@@ -73,7 +74,9 @@ export default function ReviewBoard({ tasks, people, me, edit }) {
                 .map((task) => (
                   <button
                     key={task.id}
-                    className="ticket"
+                    className={
+                      "ticket" + (task.id === focusId ? " focused-task" : "")
+                    }
                     draggable={task.status !== "done"}
                     onDragStart={(event) =>
                       event.dataTransfer.setData("text/plain", task.id)
@@ -82,14 +85,14 @@ export default function ReviewBoard({ tasks, people, me, edit }) {
                   >
                     <b>{task.name}</b>
                     <span>{nextAction(task)}</span>
-                    {task.dcr.tag && <span>Tag · {task.dcr.tag}</span>}
+
                     {task.dcr.phase === "reading" &&
                       task.status === "review" && (
                         <span>
                           Relecteur ·{" "}
                           {people.find(
                             (person) => person.id === task.dcr.reviewer,
-                          )?.name || task.dcr.reviewer}
+                          )?.name || task.dcr.reviewer || "À désigner"}
                         </span>
                       )}
                     <div>

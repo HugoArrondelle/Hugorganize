@@ -21,11 +21,9 @@ router.post("/api/projects/:id/dcr", (req, res) => {
     items.length !== stages.length ||
     !items.every((i) => i && member(i.person) && validDate(i.date))
   )
-    return res
-      .status(400)
-      .json({
-        error: "Indiquez un rédacteur et une échéance pour chaque étape.",
-      });
+    return res.status(400).json({
+      error: "Indiquez un rédacteur et une échéance pour chaque étape.",
+    });
   const id = "dcr-" + project;
   if (has("dcr", id))
     return res.status(409).json({ error: "Ce projet possède déjà une DCR." });
@@ -55,6 +53,54 @@ router.post("/api/projects/:id/dcr", (req, res) => {
   });
   res.sendStatus(201);
 });
+router.post("/api/tasks/:id/review-position", (req, res) => {
+  const task = findTask(req.params.id),
+    b = req.body || {};
+  if (!task?.dcr) return res.sendStatus(404);
+  if (task.revision !== b.revision)
+    return res
+      .status(409)
+      .json({ error: "Cette étape a changé. Actualisez le tableau." });
+  const current =
+    task.status === "done"
+      ? 5
+      : task.status === "review"
+        ? task.dcr.round + 1
+        : 0;
+  if (
+    !member(b.actor) ||
+    !Number.isInteger(b.target) ||
+    b.target !== current + 1 ||
+    b.target > 5
+  )
+    return res
+      .status(400)
+      .json({ error: "Déplacez le document vers la prochaine relecture." });
+  const d = task.dcr;
+  if (b.target === 5 && ![d.manager, task.person].includes(b.actor))
+    return res
+      .status(403)
+      .json({ error: "Clôture réservée au responsable et au rédacteur." });
+  const at = new Date().toISOString();
+  d.history.push({
+    action: "move",
+    actor: b.actor,
+    at,
+    from: current,
+    to: b.target,
+    round: d.round,
+    reviewer: d.reviewer,
+  });
+  task.status = b.target === 5 ? "done" : "review";
+  d.round = Math.min(b.target - 1, 3);
+  d.phase = "reading";
+  d.newTag = false;
+  if (b.target === 3 && !d.sentAt) d.sentAt = at;
+  d.reviewer = "";
+  task.revision++;
+  updateTask(task);
+  res.json(task);
+});
 router.post("/api/tasks/:id/review", (req, res) => {
   const task = findTask(req.params.id),
     b = req.body || {};
@@ -69,12 +115,9 @@ router.post("/api/tasks/:id/review", (req, res) => {
       .status(400)
       .json({ error: "Transition indisponible pour cette étape." });
   if (b.action === "close" && ![d.manager, task.person].includes(b.actor))
-    return res
-      .status(403)
-      .json({
-        error:
-          "Le responsable ou le rédacteur doit enregistrer l’accord final.",
-      });
+    return res.status(403).json({
+      error: "Le responsable ou le rédacteur doit enregistrer l’accord final.",
+    });
   const event = {
     action: b.action,
     actor: b.actor,
@@ -85,19 +128,12 @@ router.post("/api/tasks/:id/review", (req, res) => {
   };
   if (b.action === "submit" || b.action === "send") {
     if (
-      !text(b.tag) ||
-      !text(b.reviewer) ||
-      (d.round < 2 && !member(b.reviewer))
+      b.reviewer &&
+      (!text(b.reviewer) || (d.round < 2 && !member(b.reviewer)))
     )
-      return res
-        .status(400)
-        .json({ error: "Indiquez le tag et le relecteur." });
-    if (d.newTag && d.tag === b.tag.trim())
-      return res
-        .status(400)
-        .json({ error: "Saisissez un nouveau tag après correction." });
-    d.tag = event.tag = b.tag.trim();
-    d.reviewer = event.reviewer = b.reviewer.trim();
+      return res.status(400).json({ error: "Indiquez un relecteur valide." });
+    d.reviewer = event.reviewer =
+      b.reviewer?.trim() || (d.round < 2 ? b.actor : "Client");
     d.phase = "reading";
     d.newTag = false;
     task.status = "review";

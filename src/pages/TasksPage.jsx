@@ -23,12 +23,15 @@ export default function TasksPage({
   const preferenceKey = "hug-project-view-" + me.id;
   const [view, setView] = useState(() => {
     const saved = localStorage.getItem(preferenceKey);
-    return ["board", "list", "reviews"].includes(saved) ? saved : "board";
+    return ["board", "list", "mosaic", "reviews"].includes(saved)
+      ? saved
+      : "board";
   });
   function chooseView(value) {
     localStorage.setItem(preferenceKey, value);
     setView(value);
   }
+  const [focusId, setFocusId] = useState(null);
   const [boardError, setBoardError] = useState("");
   async function drop(e, status) {
     e.preventDefault();
@@ -39,23 +42,27 @@ export default function TasksPage({
     setBoardError("");
     try {
       if (task.dcr) {
-        const action = {
-          todo: "reset",
-          doing: "start",
-          review: "submit",
-          done: "close",
-        }[status];
+        if (status === "review") {
+          await postDcr("tasks/" + task.id + "/review-position", {
+            target: 1,
+            actor: me.id,
+            revision: task.revision,
+          });
+          await refresh();
+          return;
+        }
+        const action = { todo: "reset", doing: "start", done: "close" }[status];
         if (!actions(task).includes(action))
           throw Error(
-            "Terminez d’abord la phase en cours dans la fiche de l’étape.",
+            "Faites avancer la relecture depuis le tableau des relectures.",
           );
-        if (
-          action === "close" &&
-          ![task.person, task.dcr.manager].includes(me.id)
-        )
-          throw Error("Clôture réservée au responsable et au rédacteur.");
-        if (action === "submit" || action === "close") {
-          edit(task, action);
+        if (action === "close") {
+          await postDcr("tasks/" + task.id + "/review-position", {
+            target: 5,
+            actor: me.id,
+            revision: task.revision,
+          });
+          await refresh();
           return;
         }
         await postDcr("tasks/" + task.id + "/review", {
@@ -100,6 +107,7 @@ export default function TasksPage({
           {[
             ["board", "Tableau des tâches"],
             ["list", "Liste des tâches"],
+            ["mosaic", "Mosaïque"],
             ["reviews", "Tableau des relectures"],
           ].map(([value, label]) => (
             <button
@@ -143,14 +151,21 @@ export default function TasksPage({
       </div>
       {project && view === "reviews" ? (
         <ReviewBoard
+          refresh={refresh}
+          focusId={focusId}
           key={project.id}
           tasks={rows}
           people={people}
           me={me}
           edit={edit}
         />
-      ) : project && view === "list" ? (
-        <ProjectTaskList tasks={rows} people={people} edit={edit} />
+      ) : project && (view === "list" || view === "mosaic") ? (
+        <ProjectTaskList
+          mosaic={view === "mosaic"}
+          tasks={rows}
+          people={people}
+          edit={edit}
+        />
       ) : project ? (
         <div className="board">
           {Object.entries(statuses).map(([v, n]) => (
@@ -176,7 +191,14 @@ export default function TasksPage({
                     }
                     className="ticket"
                     key={t.id}
-                    onClick={() => edit(t)}
+                    onClick={() => {
+                      if (t.status === "review" && t.dcr) {
+                        setFocusId(t.id);
+                        chooseView("reviews");
+                        setQuery("");
+                        setFilter("all");
+                      } else edit(t);
+                    }}
                   >
                     <b>{t.name}</b>
                     {t.dcr ? (

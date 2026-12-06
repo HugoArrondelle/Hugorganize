@@ -1,13 +1,18 @@
 import React from "react";
 import { ChevronRight, CalendarDays } from "lucide-react";
-import { nextAction, labels, reviews } from "../../shared/dcr";
+import { nextAction, labels, reviews, historyLabel } from "../../shared/dcr";
 import { statuses, due, fmt, parse } from "../tasks";
 import Avatar from "./Avatar";
 
-export default function ProjectTaskList({ tasks, people, edit }) {
+export default function ProjectTaskList({
+  tasks,
+  people,
+  edit,
+  mosaic = false,
+}) {
   const person = (id) => people.find((member) => member.id === id)?.name || id;
   return (
-    <div className="project-list">
+    <div className={"project-list" + (mosaic ? " mosaic-list" : "")}>
       {!tasks.length && <p className="empty">Aucune tâche à afficher.</p>}
       {tasks.map((task) => (
         <article key={task.id}>
@@ -62,8 +67,6 @@ export default function ProjectTaskList({ tasks, people, edit }) {
                   <p>
                     Responsable · {person(task.dcr.manager)}
                     <br />
-                    Tag · {task.dcr.tag || "À définir"}
-                    <br />
                     Échéance d’envoi au client · {task.date}
                   </p>
                   {task.dcr.sentAt && (
@@ -75,13 +78,12 @@ export default function ProjectTaskList({ tasks, people, edit }) {
                   <ol>
                     {task.dcr.history.map((event, index) => (
                       <li key={index}>
-                        <b>{labels[event.action]}</b> · {person(event.actor)} ·{" "}
+                        <b>{historyLabel(event)}</b> · {person(event.actor)} ·{" "}
                         {new Date(event.at).toLocaleString("fr-FR")}
-                        {event.tag && (
+                        {event.reviewer && (
                           <>
                             {" "}
-                            · {reviews[event.round]} · {event.tag} ·{" "}
-                            {person(event.reviewer)}
+                            · {reviews[event.round]} · {person(event.reviewer)}
                           </>
                         )}
                         {event.note && <p>{event.note}</p>}

@@ -84,7 +84,8 @@ export default function App() {
     );
   const { projects, people, tasks } = db,
     me = people.find((p) => p.id === profile) || people[0],
-    project = projects.find((p) => p.id === page),
+    detailTask = tasks.find((t) => "task/" + t.id === page),
+    project = projects.find((p) => p.id === (detailTask?.project || page)),
     late = tasks.filter((t) => due(t) === "late");
   const go = (v) => {
     location.hash = v;
@@ -92,6 +93,7 @@ export default function App() {
     setPop("");
   };
   const title =
+    detailTask?.name ||
     project?.name ||
     {
       ...Object.fromEntries(nav.map(([k, v]) => [k, v])),
@@ -106,9 +108,10 @@ export default function App() {
     setProfile(id);
     setPop("");
   };
-  function edit(t, initialAction) {
+  function edit(t) {
     setPop("");
-    setModal({ type: t.dcr ? "review" : "task", item: t, initialAction });
+    setModal(null);
+    location.hash = "task/" + t.id;
   }
   function addTask() {
     setModal({
@@ -174,13 +177,47 @@ export default function App() {
                         : "Suivez les tâches et mettez à jour leur avancement."}
               </p>
             </div>
-            {page === "team"
-              ? action("Ajouter un membre", () => setModal({ type: "member" }))
-              : page === "projects" || page === "dashboard"
-                ? action("Nouveau projet", () => setModal({ type: "project" }))
-                : action("Nouvelle tâche", addTask)}
+            {!detailTask &&
+              (page === "team"
+                ? action("Ajouter un membre", () =>
+                    setModal({ type: "member" }),
+                  )
+                : page === "projects" || page === "dashboard"
+                  ? action("Nouveau projet", () =>
+                      setModal({ type: "project" }),
+                    )
+                  : action("Nouvelle tâche", addTask))}
           </div>
-          {page === "dashboard" ? (
+          {page.startsWith("task/") ? (
+            detailTask ? (
+              detailTask.dcr ? (
+                <DcrDialog
+                  key={detailTask.id + detailTask.revision}
+                  inline
+                  task={detailTask}
+                  people={people}
+                  me={me}
+                  close={() => go(detailTask.project)}
+                  saved={refresh}
+                />
+              ) : (
+                <WorkspaceDialog
+                  key={detailTask.id + detailTask.revision}
+                  inline
+                  modal={{ type: "task", item: detailTask }}
+                  db={db}
+                  me={me}
+                  close={() => go(detailTask.project)}
+                  saved={async () => {
+                    await refresh();
+                    go(detailTask.project);
+                  }}
+                />
+              )
+            ) : (
+              <p>Tâche introuvable.</p>
+            )
+          ) : page === "dashboard" ? (
             <DashboardPage {...db} go={go} edit={edit} late={late} />
           ) : page === "projects" ? (
             <ProjectsPage
