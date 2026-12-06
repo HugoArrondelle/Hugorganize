@@ -1,3 +1,5 @@
+import ReviewBoard from "../components/ReviewBoard";
+import ProjectTaskList from "../components/ProjectTaskList";
 import { nextAction, actions } from "../../shared/dcr";
 import { saveItem, postDcr } from "../api";
 import React, { useState } from "react";
@@ -18,6 +20,15 @@ export default function TasksPage({
 }) {
   const [query, setQuery] = useState(""),
     [filter, setFilter] = useState("all");
+  const preferenceKey = "hug-project-view-" + me.id;
+  const [view, setView] = useState(() => {
+    const saved = localStorage.getItem(preferenceKey);
+    return ["board", "list", "reviews"].includes(saved) ? saved : "board";
+  });
+  function chooseView(value) {
+    localStorage.setItem(preferenceKey, value);
+    setView(value);
+  }
   const [boardError, setBoardError] = useState("");
   async function drop(e, status) {
     e.preventDefault();
@@ -40,7 +51,7 @@ export default function TasksPage({
           );
         if (
           action === "close" &&
-          ![task.person,task.dcr.manager].includes(me.id)
+          ![task.person, task.dcr.manager].includes(me.id)
         )
           throw Error("Clôture réservée au responsable et au rédacteur.");
         if (action === "submit" || action === "close") {
@@ -80,6 +91,27 @@ export default function TasksPage({
     .sort((a, b) => a.date.localeCompare(b.date));
   return (
     <>
+      {project && (
+        <div
+          className="view-tabs"
+          role="group"
+          aria-label="Affichage du projet"
+        >
+          {[
+            ["board", "Tableau des tâches"],
+            ["list", "Liste des tâches"],
+            ["reviews", "Tableau des relectures"],
+          ].map(([value, label]) => (
+            <button
+              key={value}
+              aria-pressed={view === value}
+              onClick={() => chooseView(value)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
       {boardError && <p role="alert">{boardError}</p>}
       <div className="controls">
         {project && !tasks.some((t) => t.project === project.id && t.dcr) && (
@@ -109,7 +141,17 @@ export default function TasksPage({
           ))}
         </select>
       </div>
-      {project ? (
+      {project && view === "reviews" ? (
+        <ReviewBoard
+          key={project.id}
+          tasks={rows}
+          people={people}
+          me={me}
+          edit={edit}
+        />
+      ) : project && view === "list" ? (
+        <ProjectTaskList tasks={rows} people={people} edit={edit} />
+      ) : project ? (
         <div className="board">
           {Object.entries(statuses).map(([v, n]) => (
             <section

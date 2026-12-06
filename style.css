@@ -952,3 +952,121 @@ p[role="alert"] {
   min-height: 70px;
   font: inherit;
 }
+.view-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #eef0f3;
+  width: fit-content;
+  margin-bottom: 18px;
+}
+.view-tabs button {
+  padding: 9px 14px;
+  border-radius: 6px;
+  color: #686e78;
+  font-size: 13px;
+  font-weight: 600;
+}
+.view-tabs button[aria-pressed="true"] {
+  color: #bd512f;
+  background: white;
+  box-shadow: 0 1px 3px #0001;
+}
+.review-scroll {
+  overflow-x: auto;
+  padding-bottom: 12px;
+}
+.review-board {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(210px, 1fr));
+  gap: 12px;
+  min-width: 1320px;
+}
+.review-board > section {
+  padding: 12px;
+  background: #eef0f3;
+  border-radius: 10px;
+  min-height: 220px;
+}
+.review-board h2 {
+  font-size: 14px;
+  letter-spacing: 0;
+}
+.ticket > span {
+  display: flex;
+  margin-top: 5px;
+  line-height: 1.5;
+}
+.project-list {
+  display: grid;
+  gap: 12px;
+}
+.project-list article {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 18px;
+}
+.list-task-head {
+  display: grid;
+  grid-template-columns: minmax(180px, 1fr) 170px 150px 110px;
+  gap: 18px;
+  align-items: center;
+  font-size: 12px;
+}
+.list-task-title {
+  display: flex;
+  gap: 8px;
+  text-align: left;
+  align-items: center;
+  padding: 0;
+}
+.list-task-title small {
+  display: block;
+  color: var(--muted);
+  margin-top: 5px;
+}
+.project-list details {
+  border-top: 1px solid var(--border);
+  padding-top: 12px;
+  margin: 14px 0 0 25px;
+  font-size: 13px;
+}
+.project-list summary {
+  cursor: pointer;
+  color: #777;
+}
+.project-list details p,
+.project-list details li {
+  margin: 10px 0;
+  line-height: 1.6;
+}
+@media (max-width: 1100px) {
+  .list-task-head {
+    grid-template-columns: 1fr 1fr;
+  }
+  .list-task-title {
+    grid-column: 1/-1;
+  }
+}
+@media (max-width: 600px) {
+  .list-task-head {
+    gap: 12px;
+  }
+  .project-list article {
+    padding: 14px;
+  }
+  .view-tabs {
+    width: 100%;
+  }
+  .view-tabs button {
+    flex: 1;
+    padding: 8px;
+  }
+  .project-list details {
+    margin-left: 0;
+  }
+}

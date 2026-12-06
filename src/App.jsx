@@ -195,7 +195,7 @@ export default function App() {
             <TasksPage
               refresh={refresh}
               newDcr={() => setModal({ type: "dcr", project })}
-              key={page}
+              key={page + me.id}
               {...db}
               page={page}
               me={me}
