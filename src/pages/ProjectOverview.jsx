@@ -1,7 +1,15 @@
+import OverdueList from "../components/OverdueList";
 import { accountRequest } from "../api";
 import { useState } from "react";
 import React from "react";
-import { ArrowRight, CheckCheck, Clock3, Layers, ScanEye } from "lucide-react";
+import {
+  ArrowRight,
+  CheckCheck,
+  Clock3,
+  Layers,
+  ScanEye,
+  TriangleAlert,
+} from "lucide-react";
 import Avatar from "../components/Avatar";
 import { due, fmt, parse, statuses } from "../tasks";
 import { nextAction } from "../../shared/dcr";
@@ -62,6 +70,22 @@ export default function ProjectOverview({
         </p>
       )}
       {teamError && <p role="alert">{teamError}</p>}
+      {late.length > 0 && (
+        <section className="project-late-panel" aria-label="Tâches en retard">
+          <div className="late-panel-title">
+            <TriangleAlert size={30} />
+            <h2>
+              {late.length} tâche{late.length > 1 ? "s" : ""} en retard
+            </h2>
+          </div>
+          <OverdueList
+            tasks={late}
+            projects={[project]}
+            people={people}
+            edit={edit}
+          />
+        </section>
+      )}
       <div className="metrics">
         {[
           [Layers, "Tâches", tasks.length, "board"],
@@ -76,7 +100,10 @@ export default function ProjectOverview({
         ].map(([Icon, label, count, view]) => (
           <button
             key={label}
-            className="metric"
+            className={
+              "metric" +
+              (label === "En retard" && count > 0 ? " metric-overdue" : "")
+            }
             onClick={() => chooseView(view)}
           >
             <span className="overview-metric-label">
@@ -143,7 +170,10 @@ export default function ProjectOverview({
         </div>
         {next.map((t) => (
           <button
-            className="next-action-row"
+            className={
+              "next-action-row" +
+              (due(t) === "late" ? " next-action-overdue" : "")
+            }
             key={t.id}
             onClick={() => edit(t)}
           >

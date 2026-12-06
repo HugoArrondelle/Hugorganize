@@ -5,10 +5,10 @@ export const stages = [
   "Document FDL",
 ];
 export const reviews = [
-  "Technique interne",
-  "Qualité interne",
-  "Technique client",
-  "Qualité client",
+  "Relecture technique Sopra",
+  "Relecture qualité Sopra",
+  "Relecture technique Airbus",
+  "Relecture qualité Airbus",
 ];
 export const labels = {
   cycle: "Modification du cycle",
@@ -44,7 +44,7 @@ export function nextAction(t) {
     return d.round === 2 && !d.sentAt
       ? "Prêt à envoyer au client"
       : "Démarrer la relecture · " + reviews[d.round];
-  return "Relecture · " + reviews[d.round];
+  return reviews[d.round];
 }
 
 export function historyLabel(event) {
@@ -112,10 +112,7 @@ export function progressOptions(task) {
   return [
     ["todo", "À faire"],
     ["doing", "En développement"],
-    ...reviewRounds(cycle).map((r) => [
-      "review:" + r,
-      "Relecture " + reviews[r].toLowerCase(),
-    ]),
+    ...reviewRounds(cycle).map((r) => ["review:" + r, reviews[r]]),
     ["done", "Clos"],
   ];
 }

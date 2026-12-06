@@ -35,3 +35,16 @@ function inWeek(t) {
   );
 }
 export { statuses, fmt, key, parse, due, inWeek };
+
+export function daysLate(date) {
+  const today = key(new Date()).split("-").map(Number),
+    deadline = date.split("-").map(Number);
+  return Math.max(
+    0,
+    Math.floor(
+      (Date.UTC(today[0], today[1] - 1, today[2]) -
+        Date.UTC(deadline[0], deadline[1] - 1, deadline[2])) /
+        86400000,
+    ),
+  );
+}

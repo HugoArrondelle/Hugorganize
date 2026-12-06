@@ -11,7 +11,7 @@ import {
 } from "../../shared/dcr";
 import { postDcr } from "../api";
 import { key } from "../tasks";
-export function ModalFrame({ title, close, children }) {
+export function ModalFrame({ title, close, children, className }) {
   const ref = useRef(null);
   useEffect(() => {
     const el = ref.current;
@@ -19,7 +19,7 @@ export function ModalFrame({ title, close, children }) {
     return () => el.close();
   }, []);
   return (
-    <dialog ref={ref} onCancel={close}>
+    <dialog ref={ref} onCancel={close} className={className}>
       <div className="dialog-inner">
         <div className="dialog-title">
           <h2>{title}</h2>

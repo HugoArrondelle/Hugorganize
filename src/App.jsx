@@ -1,9 +1,9 @@
+import OverdueDialog from "./components/OverdueDialog";
 import ArchiveControl from "./components/ArchiveControl";
 import { projectStatuses } from "../shared/projects";
 import ProfilePage from "./pages/ProfilePage";
 import TaskDetailPage from "./pages/TaskDetailPage";
-import DcrDialog, { ModalFrame } from "./components/DcrDialog";
-import { nextAction } from "../shared/dcr";
+import DcrDialog from "./components/DcrDialog";
 import React, { useEffect, useState, useRef } from "react";
 import { Plus } from "lucide-react";
 import { key, due } from "./tasks";
@@ -277,23 +277,13 @@ export default function App({ providers, logout, switchProfile }) {
         </main>
       </div>
       {modal?.type === "overdue" ? (
-        <ModalFrame title="Mes actions en retard" close={() => setModal(null)}>
-          <div className="profiles">
-            {tasks
-              .filter((t) => personalLate(t, me.id))
-              .sort((a, b) => a.date.localeCompare(b.date))
-              .map((t) => (
-                <button key={t.id} onClick={() => edit(t)}>
-                  <span>
-                    <b>{t.name}</b> ·{" "}
-                    {projects.find((p) => p.id === t.project)?.name}
-                    <br />
-                    {t.dcr ? nextAction(t) : "Échéance"} · {t.date}
-                  </span>
-                </button>
-              ))}
-          </div>
-        </ModalFrame>
+        <OverdueDialog
+          tasks={tasks.filter((t) => personalLate(t, me.id))}
+          projects={projects}
+          people={people}
+          edit={edit}
+          close={() => setModal(null)}
+        />
       ) : ["review", "dcr"].includes(modal?.type) ? (
         <DcrDialog
           task={modal.item}

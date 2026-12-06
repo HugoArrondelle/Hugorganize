@@ -4,7 +4,7 @@ import { accountRequest, saveItem } from "../api";
 import { useState } from "react";
 import React from "react";
 import { reviews, firstReview, lastReview } from "../../shared/dcr";
-import { due, fmt, parse } from "../tasks";
+import { due, fmt, parse, key } from "../tasks";
 
 export default function ProjectRecap({ tasks, people, edit, me, refresh }) {
   const [busy, setBusy] = useState(null),
@@ -68,7 +68,10 @@ export default function ProjectRecap({ tasks, people, edit, me, refresh }) {
           </thead>
           <tbody>
             {tasks.map((task) => (
-              <tr key={task.id}>
+              <tr
+                key={task.id}
+                className={due(task) === "late" ? "task-row-overdue" : ""}
+              >
                 <td>
                   <button className="task-name" onClick={() => edit(task)}>
                     {task.name}
@@ -78,7 +81,19 @@ export default function ProjectRecap({ tasks, people, edit, me, refresh }) {
                 <td>
                   <div className="recap-steps">
                     {task.steps.map((step, i) => (
-                      <div key={i} className={step.done ? "finished" : ""}>
+                      <div
+                        key={i}
+                        className={
+                          step.done
+                            ? "finished"
+                            : task.status !== "done" &&
+                                (step.date
+                                  ? step.date < key(new Date())
+                                  : due(task) === "late")
+                              ? "step-overdue"
+                              : ""
+                        }
+                      >
                         <input
                           type="checkbox"
                           aria-label={
@@ -151,6 +166,9 @@ export default function ProjectRecap({ tasks, people, edit, me, refresh }) {
                   </div>
                 </td>
                 <td className={due(task)}>
+                  {due(task) === "late" && (
+                    <strong className="overdue-badge">En retard</strong>
+                  )}
                   {fmt(parse(task.date), {
                     day: "numeric",
                     month: "short",
