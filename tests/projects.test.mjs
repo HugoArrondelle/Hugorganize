@@ -93,6 +93,33 @@ test("Projet terminé automatiquement, archivage groupé, consultation et restau
       revision: task.revision,
     });
   assert.equal(await status(project.id), "completed");
+  const closedRevision = task.revision;
+  task = await user("tasks/" + task.id + "/progress", {
+    revision: task.revision,
+    value: "doing",
+  });
+  assert.equal(task.status, "doing");
+  assert.equal(task.dcr.round, 0);
+  assert.equal(task.dcr.sentAt, null);
+  assert.equal(task.dcr.history.at(-1).action, "restart");
+  assert.equal(await status(project.id), "active");
+  await user(
+    "tasks/" + task.id + "/progress",
+    { revision: closedRevision, value: "done" },
+    "POST",
+    409,
+  );
+  task = await user("tasks/" + task.id + "/progress", {
+    revision: task.revision,
+    value: "review:1",
+  });
+  assert.deepEqual(task.dcr.history.at(-1).completedRounds, [0]);
+  task = await user("tasks/" + task.id + "/progress", {
+    revision: task.revision,
+    value: "done",
+  });
+  assert.equal(await status(project.id), "completed");
+
   let extra = await admin(
     "tasks",
     {
@@ -137,6 +164,13 @@ test("Projet terminé automatiquement, archivage groupé, consultation et restau
     (p) => p.id === project.id,
   );
   assert.ok(archived.archivedAt);
+  await user(
+    "tasks/" + task.id + "/progress",
+    { revision: task.revision, value: "doing" },
+    "POST",
+    403,
+  );
+
   assert.equal(archived.archivedBy, "u0");
   assert.ok(
     (await user("workspace")).tasks.find((t) => t.id === task.id)

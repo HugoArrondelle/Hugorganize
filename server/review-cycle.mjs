@@ -21,6 +21,10 @@ export function changeCycle(previous, next, actor) {
       .forEach((r) => completed.add(r));
   }
   for (const event of history) {
+    if (["restart", "progress"].includes(event.action)) {
+      completed.clear();
+      (event.completedRounds || []).forEach((r) => completed.add(r));
+    }
     if (["approve", "close", "resolve"].includes(event.action))
       completed.add(event.round);
     if (event.action === "move" && event.from > 0)

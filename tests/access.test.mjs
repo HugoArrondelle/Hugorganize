@@ -119,6 +119,12 @@ test("Comptes, permissions par équipe et changement des cycles de relecture", a
   );
   await other("tasks/" + task.id, { ...task, name: "Interdit" }, "PUT", 404);
   await user("tasks/t00", {}, "PUT", 403);
+  await user(
+    "tasks/t00/progress",
+    { revision: 1, value: "done", actor: adminId },
+    "POST",
+    403,
+  );
   for (const target of [1, 2, 5])
     task = await user("tasks/" + task.id + "/review-position", {
       actor: adminId,

@@ -1,3 +1,4 @@
+import taskProgress from "./task-progress.mjs";
 import projectRoutes from "./project-routes.mjs";
 import { projectStatus } from "../shared/projects.js";
 import { createReviewState, reviewCycles, firstReview } from "../shared/dcr.js";
@@ -18,6 +19,7 @@ const app = Router();
 app.use(dcrRoutes);
 app.use(teamRoutes);
 app.use(projectRoutes);
+app.use(taskProgress);
 const label = (v, max = 120) =>
   typeof v === "string" && v.trim().length > 0 && v.length <= max;
 app.get("/api/workspace", (req, res) => {

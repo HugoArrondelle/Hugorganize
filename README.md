@@ -35,6 +35,12 @@ Une tâche propose Aucune relecture, Interne uniquement, Client uniquement ou In
 
 Les validations et changements de cycle sont conservés dans l’historique. Ajouter une relecture après une clôture rouvre la tâche à la première validation manquante. Retirer les relectures ramène une tâche en relecture au développement pour pouvoir la clore directement.
 
+Dans un projet, l’onglet Liste des tâches propose deux icônes pour basculer entre liste et mosaïque. Le choix reste mémorisé par profil.
+
+Le récapitulatif permet de cocher les étapes et de changer le statut directement. Mes tâches propose aussi un choix de statut détaillé, tout en conservant l’ouverture de la fiche au clic sur son nom. Choisir une relecture valide les relectures précédentes du cycle.
+
+Remettre une tâche en développement depuis le tableau ou le choix de statut réinitialise son cycle de relecture et sa date d’envoi au client. L’historique conserve la trace de cette reprise. Les validations de l’ancien cycle ne sont pas réutilisées lors d’un changement ultérieur de cycle.
+
 ### Projets terminés et archives
 
 Un projet contenant au moins une tâche passe automatiquement à Terminé quand toutes ses tâches sont closes. Une tâche rouverte ou ajoutée le remet en cours.

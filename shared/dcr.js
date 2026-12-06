@@ -48,6 +48,17 @@ export function nextAction(t) {
 }
 
 export function historyLabel(event) {
+  if (event.action === "restart")
+    return "Reprise du développement · relectures réinitialisées";
+  if (event.action === "progress")
+    return (
+      "Statut · " +
+      (event.value?.startsWith("review:")
+        ? reviews[Number(event.value.split(":")[1])]
+        : { todo: "À faire", doing: "En développement", done: "Clos" }[
+            event.value
+          ])
+    );
   if (event.action === "cycle")
     return reviewCycles[event.fromCycle] + " → " + reviewCycles[event.toCycle];
   if (event.action !== "move") return labels[event.action];
@@ -95,3 +106,20 @@ export function reviewRounds(cycle) {
         ? [0, 1]
         : [0, 1, 2, 3];
 }
+
+export function progressOptions(task) {
+  const cycle = task.reviewCycle || (task.dcr ? "full" : "none");
+  return [
+    ["todo", "À faire"],
+    ["doing", "En développement"],
+    ...reviewRounds(cycle).map((r) => [
+      "review:" + r,
+      "Relecture " + reviews[r].toLowerCase(),
+    ]),
+    ["done", "Clos"],
+  ];
+}
+export const progressValue = (task) =>
+  task.status === "review" && task.dcr
+    ? "review:" + task.dcr.round
+    : task.status;

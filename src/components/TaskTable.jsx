@@ -1,8 +1,16 @@
+import TaskStatusSelect from "./TaskStatusSelect";
 import React from "react";
 import { CalendarDays } from "lucide-react";
 import Avatar from "./Avatar";
 import { statuses, fmt, parse, due } from "../tasks";
-export default function TaskTable({ rows, projects, people, edit }) {
+export default function TaskTable({
+  rows,
+  projects,
+  people,
+  edit,
+  me,
+  refresh,
+}) {
   return (
     <div className="table-box">
       <table>
@@ -51,14 +59,13 @@ export default function TaskTable({ rows, projects, people, edit }) {
                   </span>
                 </td>
                 <td>
-                  <span
-                    className={
-                      "pill " + (due(t) === "late" ? "late" : t.status)
-                    }
-                  >
-                    <i />
-                    {due(t) === "late" ? "En retard" : statuses[t.status]}
-                  </span>
+                  {me && refresh ? (
+                    <TaskStatusSelect task={t} me={me} refresh={refresh} />
+                  ) : (
+                    <span className={"pill " + t.status}>
+                      {statuses[t.status]}
+                    </span>
+                  )}
                 </td>
               </tr>
             );

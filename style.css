@@ -1898,3 +1898,47 @@ button:disabled {
 [data-theme="dark"] .project-status.completed {
   color: #a1dbb8;
 }
+.layout-toggle {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  width: fit-content;
+  margin-bottom: 16px;
+  background: white;
+}
+.layout-toggle button {
+  display: grid;
+  place-items: center;
+  padding: 8px;
+  border-radius: 5px;
+  color: var(--muted);
+}
+.layout-toggle button[aria-pressed="true"] {
+  background: #fff0e9;
+  color: #b74e2f;
+}
+.inline-status select {
+  max-width: 230px;
+  font-size: 12px;
+  padding: 7px;
+  white-space: normal;
+}
+.inline-status p {
+  max-width: 240px;
+  font-size: 12px;
+  white-space: normal;
+  margin-top: 6px;
+}
+.recap-steps input[type="checkbox"] {
+  accent-color: var(--accent);
+  flex-shrink: 0;
+}
+[data-theme="dark"] .layout-toggle {
+  background: #1d232d;
+}
+[data-theme="dark"] .layout-toggle button[aria-pressed="true"] {
+  background: #46302b;
+  color: #ffae91;
+}

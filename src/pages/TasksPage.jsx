@@ -4,10 +4,10 @@ import ProjectRecap from "../components/ProjectRecap";
 import ProjectBadge, { projectStyle } from "../components/ProjectBadge";
 import ReviewBoard from "../components/ReviewBoard";
 import ProjectTaskList from "../components/ProjectTaskList";
-import { nextAction, actions, nextReviewPosition } from "../../shared/dcr";
-import { saveItem, postDcr } from "../api";
+import { nextAction } from "../../shared/dcr";
+import { accountRequest } from "../api";
 import React, { useState } from "react";
-import { ListTodo, Search } from "lucide-react";
+import { ListTodo, Search, List, LayoutGrid } from "lucide-react";
 import TaskTable from "../components/TaskTable";
 import Avatar from "../components/Avatar";
 import { statuses, fmt, parse, due, inWeek } from "../tasks";
@@ -28,15 +28,24 @@ export default function TasksPage({
   const preferenceKey = "hug-project-view-" + me.id;
   const [view, setView] = useState(() => {
     const saved = localStorage.getItem(preferenceKey);
-    return ["overview", "recap", "board", "list", "mosaic", "reviews"].includes(
-      saved,
-    )
+    if (saved === "mosaic") return "list";
+    return ["overview", "recap", "board", "list", "reviews"].includes(saved)
       ? saved
       : "overview";
   });
   function chooseView(value) {
     localStorage.setItem(preferenceKey, value);
     setView(value);
+  }
+  const layoutKey = "hug-task-list-layout-" + me.id;
+  const [layout, setLayout] = useState(
+    () =>
+      localStorage.getItem(layoutKey) ||
+      (localStorage.getItem(preferenceKey) === "mosaic" ? "mosaic" : "list"),
+  );
+  function chooseLayout(value) {
+    setLayout(value);
+    localStorage.setItem(layoutKey, value);
   }
   const [teamFilter, setTeamFilter] = useState("all");
   const [projectFilter, setProjectFilter] = useState("all");
@@ -50,36 +59,11 @@ export default function TasksPage({
     if (!task || task.status === status || !canModifyTask(me, task)) return;
     setBoardError("");
     try {
-      if (task.dcr) {
-        if (status === "review") {
-          await postDcr("tasks/" + task.id + "/review-position", {
-            target: nextReviewPosition(task),
-            actor: me.id,
-            revision: task.revision,
-          });
-          await refresh();
-          return;
-        }
-        const action = { todo: "reset", doing: "start", done: "close" }[status];
-        if (!actions(task).includes(action))
-          throw Error(
-            "Faites avancer la relecture depuis le tableau des relectures.",
-          );
-        if (action === "close") {
-          await postDcr("tasks/" + task.id + "/review-position", {
-            target: 5,
-            actor: me.id,
-            revision: task.revision,
-          });
-          await refresh();
-          return;
-        }
-        await postDcr("tasks/" + task.id + "/review", {
-          revision: task.revision,
-          action,
-          actor: me.id,
-        });
-      } else await saveItem("task", task.id, { ...task, status });
+      await accountRequest("tasks/" + task.id + "/progress", {
+        revision: task.revision,
+        value:
+          status === "review" ? "review:" + (task.dcr?.round ?? 0) : status,
+      });
       await refresh();
     } catch (error) {
       setBoardError(error.message);
@@ -129,7 +113,6 @@ export default function TasksPage({
             ["recap", "Récapitulatif"],
             ["board", "Tableau des tâches"],
             ["list", "Liste des tâches"],
-            ["mosaic", "Mosaïque"],
             ["reviews", "Tableau des relectures"],
           ].map(([value, label]) => (
             <button
@@ -140,6 +123,30 @@ export default function TasksPage({
               {label}
             </button>
           ))}
+        </div>
+      )}
+      {project && view === "list" && (
+        <div
+          className="layout-toggle"
+          role="group"
+          aria-label="Affichage de la liste"
+        >
+          <button
+            aria-label="Vue en liste"
+            title="Vue en liste"
+            aria-pressed={layout === "list"}
+            onClick={() => chooseLayout("list")}
+          >
+            <List size={18} />
+          </button>
+          <button
+            aria-label="Vue en mosaïque"
+            title="Vue en mosaïque"
+            aria-pressed={layout === "mosaic"}
+            onClick={() => chooseLayout("mosaic")}
+          >
+            <LayoutGrid size={18} />
+          </button>
         </div>
       )}
       {page === "allboard" && (
@@ -241,7 +248,13 @@ export default function TasksPage({
           chooseView={chooseView}
         />
       ) : project && view === "recap" ? (
-        <ProjectRecap tasks={rows} people={people} edit={edit} />
+        <ProjectRecap
+          tasks={rows}
+          people={people}
+          edit={edit}
+          me={me}
+          refresh={refresh}
+        />
       ) : project && view === "reviews" ? (
         <ReviewBoard
           refresh={refresh}
@@ -252,9 +265,9 @@ export default function TasksPage({
           me={me}
           edit={edit}
         />
-      ) : project && (view === "list" || view === "mosaic") ? (
+      ) : project && view === "list" ? (
         <ProjectTaskList
-          mosaic={view === "mosaic"}
+          mosaic={layout === "mosaic"}
           tasks={rows}
           people={people}
           edit={edit}
@@ -310,23 +323,6 @@ export default function TasksPage({
                     }}
                   >
                     {page === "allboard" && (
-                      <select
-                        aria-label="Filtrer par équipe"
-                        value={teamFilter}
-                        onChange={(e) => {
-                          setTeamFilter(e.target.value);
-                          setProjectFilter("all");
-                        }}
-                      >
-                        <option value="all">Toutes les équipes</option>
-                        {teams.map((t) => (
-                          <option key={t.id} value={t.id}>
-                            {t.name}
-                          </option>
-                        ))}
-                      </select>
-                    )}
-                    {page === "allboard" && (
                       <ProjectBadge id={t.project} projects={projects} />
                     )}
                     <b>{t.name}</b>
@@ -366,6 +362,8 @@ export default function TasksPage({
         </div>
       ) : (
         <TaskTable
+          me={me}
+          refresh={refresh}
           rows={rows}
           projects={projects}
           people={people}
