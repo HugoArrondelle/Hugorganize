@@ -49,6 +49,10 @@ Dans Projets, les onglets En cours, Terminés et Archives permettent de retrouve
 
 La restauration est accessible aux admins. Un projet archivé est en lecture seule jusqu’à sa restauration. Restaurer un projet le remet dans la liste des projets terminés. Rouvrir ensuite une tâche le remet en cours.
 
+Un admin peut copier un projet depuis sa fiche ou depuis la liste, y compris les archives. La copie reprend les tâches, étapes, cycles de relecture et la DCR éventuelle. Elle repart avec de nouveaux identifiants, toutes les tâches à faire, les étapes décochées et des relectures sans historique ni validation. Une date de départ décale les échéances en conservant leurs écarts. Les responsables peuvent être conservés quand ils ont accès à l’équipe choisie.
+
+Le tableau des relectures regroupe les documents par cycle. Un cycle interne affiche uniquement les relectures Sopra, un cycle client affiche uniquement Airbus, et le cycle complet affiche les quatre relectures. Le glisser-déposer permet de revenir en arrière, y compris depuis Clos. Le statut sur chaque carte permet aussi une correction directe. Revenir à Préparation réinitialise les relectures et conserve la trace dans l’historique.
+
 ### Profils et équipes
 
 Chaque profil contient un nom, un e-mail, une photo et un rôle. Les photos JPEG, PNG et WebP sont recadrées et redimensionnées dans le navigateur, puis stockées dans la base.

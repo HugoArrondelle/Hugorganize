@@ -15,7 +15,10 @@ export default function ProjectTaskList({
     <div className={"project-list" + (mosaic ? " mosaic-list" : "")}>
       {!tasks.length && <p className="empty">Aucune tâche à afficher.</p>}
       {tasks.map((task) => (
-        <article key={task.id}>
+        <article
+          className={due(task) === "late" ? "task-overdue" : ""}
+          key={task.id}
+        >
           <div className="list-task-head">
             <button className="list-task-title" onClick={() => edit(task)}>
               <ChevronRight size={17} />

@@ -28,7 +28,11 @@ export default function TaskTable({
             const p = projects.find((p) => p.id === t.project),
               u = people.find((u) => u.id === t.person);
             return (
-              <tr key={t.id} onClick={() => edit(t)}>
+              <tr
+                className={due(t) === "late" ? "task-overdue" : ""}
+                key={t.id}
+                onClick={() => edit(t)}
+              >
                 <td>
                   <button
                     className="task-name"

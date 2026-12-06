@@ -1,9 +1,11 @@
+import CopyProjectControl from "../components/CopyProjectControl";
 import React, { useState } from "react";
 import ProjectCard from "../components/ProjectCard";
 import ArchiveControl from "../components/ArchiveControl";
 import { accountRequest } from "../api";
 export default function ProjectsPage({
   projects,
+  teams,
   tasks,
   people,
   go,
@@ -78,7 +80,16 @@ export default function ProjectsPage({
         {shown.map((p) => (
           <article key={p.id} className="project-tile">
             <ProjectCard project={p} tasks={tasks} people={people} go={go} />
-            <ArchiveControl project={p} me={me} refresh={refresh} />
+            <div className="project-copy-actions">
+              <CopyProjectControl
+                project={p}
+                teams={teams}
+                me={me}
+                refresh={refresh}
+                go={go}
+              />
+              <ArchiveControl project={p} me={me} refresh={refresh} />
+            </div>
           </article>
         ))}
       </div>

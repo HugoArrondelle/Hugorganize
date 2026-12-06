@@ -1,3 +1,4 @@
+import CopyProjectControl from "./components/CopyProjectControl";
 import OverdueDialog from "./components/OverdueDialog";
 import ArchiveControl from "./components/ArchiveControl";
 import { projectStatuses } from "../shared/projects";
@@ -216,6 +217,13 @@ export default function App({ providers, logout, switchProfile }) {
                   Projet archivé · consultation des tâches et de l’historique.
                 </p>
               )}
+              <CopyProjectControl
+                project={project}
+                teams={db.teams}
+                me={me}
+                refresh={refresh}
+                go={go}
+              />
               <ArchiveControl project={project} me={me} refresh={refresh} />
             </div>
           )}
@@ -243,6 +251,7 @@ export default function App({ providers, logout, switchProfile }) {
             />
           ) : page === "projects" ? (
             <ProjectsPage
+              teams={db.teams}
               me={me}
               refresh={refresh}
               projects={projects}

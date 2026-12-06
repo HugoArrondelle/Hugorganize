@@ -1,5 +1,8 @@
+import { randomUUID } from "node:crypto";
+import { createReviewState } from "../shared/dcr.js";
+import { canAssign } from "./permissions.mjs";
 import { Router } from "express";
-import { list, findItem, saveItem, transaction } from "./database.mjs";
+import { list, findItem, saveItem, transaction, put } from "./database.mjs";
 import { requireAdmin } from "./auth.mjs";
 import { projectStatus } from "../shared/projects.js";
 const router = Router();
@@ -47,12 +50,78 @@ router.post("/api/projects/:id/archive", requireAdmin, (req, res) => {
     saveItem("projects", next);
   });
   if (!next)
-    return res
-      .status(409)
-      .json({
-        error:
-          "Toutes les tâches du projet doivent être closes avant l’archivage.",
-      });
+    return res.status(409).json({
+      error:
+        "Toutes les tâches du projet doivent être closes avant l’archivage.",
+    });
   res.json({ ...next, status: projectStatus(next, list("tasks")) });
+});
+router.post("/api/projects/:id/copy", requireAdmin, (req, res) => {
+  const source = findItem("projects", req.params.id),
+    b = req.body || {};
+  if (!source) return res.sendStatus(404);
+  if (
+    typeof b.name !== "string" ||
+    !b.name.trim() ||
+    b.name.length > 120 ||
+    !findItem("teams", b.teamId) ||
+    typeof b.startDate !== "string" ||
+    !/^\d{4}-\d{2}-\d{2}$/.test(b.startDate) ||
+    !Number.isFinite(Date.parse(b.startDate)) ||
+    new Date(b.startDate).toISOString().slice(0, 10) !== b.startDate ||
+    typeof b.keepPeople !== "boolean"
+  )
+    return res
+      .status(400)
+      .json({ error: "Vérifiez le nom, l’équipe et la date de départ." });
+  const items = list("tasks").filter((t) => t.project === source.id);
+  const first = items.map((t) => t.date).sort()[0] || b.startDate;
+  const offset = Date.parse(b.startDate) - Date.parse(first);
+  function shift(date) {
+    return new Date(Date.parse(date) + offset).toISOString().slice(0, 10);
+  }
+  const project = {
+    id: randomUUID(),
+    name: b.name.trim(),
+    category: source.category,
+    color: source.color,
+    teamId: b.teamId,
+  };
+  const isDcr = (t) => Boolean(t.dcrId || (t.dcr && !t.reviewCycle));
+  const dcrId = "dcr-" + project.id;
+  transaction(() => {
+    put("projects", project);
+    if (list("dcr").some((d) => d.project === source.id) || items.some(isDcr))
+      put("dcr", { id: dcrId, project: project.id });
+    for (const old of items) {
+      const cycle = old.reviewCycle || (old.dcr ? "full" : "none");
+      const person =
+        b.keepPeople && canAssign(old.person, project) ? old.person : "";
+      const manager =
+        b.keepPeople && old.dcr?.manager && canAssign(old.dcr.manager, project)
+          ? old.dcr.manager
+          : req.user.id;
+      put("tasks", {
+        id: randomUUID(),
+        project: project.id,
+        name: old.name,
+        person,
+        date: shift(old.date),
+        status: "todo",
+        steps: old.steps.map((step) => ({
+          name: step.name,
+          done: false,
+          ...(step.date ? { date: shift(step.date) } : {}),
+        })),
+        reviewCycle: cycle,
+        revision: 1,
+        ...(isDcr(old) ? { dcrId } : {}),
+        ...(cycle !== "none" ? { dcr: createReviewState(cycle, manager) } : {}),
+      });
+    }
+  });
+  res
+    .status(201)
+    .json({ ...project, status: projectStatus(project, list("tasks")) });
 });
 export default router;

@@ -47,7 +47,11 @@ export default function Header({ title, late, pop, setPop, setMobile, edit }) {
           <b>Notifications</b>
           {late.length ? (
             late.map((t) => (
-              <button key={t.id} onClick={() => edit(t)}>
+              <button
+                className="task-overdue"
+                key={t.id}
+                onClick={() => edit(t)}
+              >
                 <i className="dot coral" />
                 <span>
                   {t.name}

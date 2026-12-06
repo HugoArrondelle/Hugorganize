@@ -70,7 +70,9 @@ export default function ProjectRecap({ tasks, people, edit, me, refresh }) {
             {tasks.map((task) => (
               <tr
                 key={task.id}
-                className={due(task) === "late" ? "task-row-overdue" : ""}
+                className={
+                  due(task) === "late" ? "task-row-overdue task-overdue" : ""
+                }
               >
                 <td>
                   <button className="task-name" onClick={() => edit(task)}>

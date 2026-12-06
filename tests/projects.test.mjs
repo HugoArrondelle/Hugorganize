@@ -191,6 +191,55 @@ test("Projet terminé automatiquement, archivage groupé, consultation et restau
     409,
   );
   await admin("projects/" + project.id + "/team", { teamId }, "PUT", 409);
+
+  await user(
+    "projects/" + project.id + "/copy",
+    { name: "Interdit", teamId, startDate: "2028-01-03", keepPeople: true },
+    "POST",
+    403,
+  );
+  const oldTasks = (await admin("workspace")).tasks.filter(
+    (t) => t.project === project.id,
+  );
+  const copy = await admin(
+    "projects/" + project.id + "/copy",
+    {
+      name: "Nouvelle livraison",
+      teamId,
+      startDate: "2028-01-03",
+      keepPeople: false,
+    },
+    "POST",
+    201,
+  );
+  const copied = (await admin("workspace")).tasks.filter(
+    (t) => t.project === copy.id,
+  );
+  assert.equal(copied.length, oldTasks.length);
+  assert.ok(
+    copied.every(
+      (t) => t.status === "todo" && t.revision === 1 && t.person === "",
+    ),
+  );
+  assert.ok(copied.every((t) => !oldTasks.some((old) => old.id === t.id)));
+  assert.equal(copied.map((t) => t.date).sort()[0], "2028-01-03");
+  assert.ok(
+    copied
+      .filter((t) => t.dcr)
+      .every((t) => t.dcr.history.length === 0 && t.dcr.sentAt === null),
+  );
+  assert.equal(await status(project.id), "archived");
+  assert.equal(await status(copy.id), "active");
+  assert.deepEqual(
+    (await admin("workspace")).tasks.filter((t) => t.project === project.id),
+    oldTasks,
+  );
+  await admin(
+    "projects/" + project.id + "/copy",
+    { name: "Invalide", teamId, startDate: "2028-02-31", keepPeople: true },
+    "POST",
+    400,
+  );
   await admin("projects/" + project.id + "/archive", { archived: false });
   assert.equal(await status(project.id), "completed");
   task = await user(
@@ -202,4 +251,45 @@ test("Projet terminé automatiquement, archivage groupé, consultation et restau
   assert.equal(task.dcr.round, 2);
   assert.ok(task.dcr.history.length);
   assert.equal(await status(second.id), "archived");
+  const dcrProject = await admin(
+    "projects",
+    { name: "Modèle DCR", category: "Dev", color: "coral", teamId },
+    "POST",
+    201,
+  );
+  const items = Array.from({ length: 4 }, () => ({
+    person: "u0",
+    date: "2027-01-02",
+    reviewCycle: "internal",
+  }));
+  await admin(
+    "projects/" + dcrProject.id + "/dcr",
+    { manager: "u0", items },
+    "POST",
+    201,
+  );
+  const dcrCopy = await admin(
+    "projects/" + dcrProject.id + "/copy",
+    { name: "DCR suivante", teamId, startDate: "2028-04-04", keepPeople: true },
+    "POST",
+    201,
+  );
+  const copiedStages = (await admin("workspace")).tasks.filter(
+    (t) => t.project === dcrCopy.id,
+  );
+  assert.equal(copiedStages.length, 4);
+  assert.ok(
+    copiedStages.every(
+      (t) =>
+        t.dcrId === "dcr-" + dcrCopy.id &&
+        t.date === "2028-04-04" &&
+        t.person === "u0",
+    ),
+  );
+  await admin(
+    "projects/" + dcrCopy.id + "/dcr",
+    { manager: "u0", items },
+    "POST",
+    409,
+  );
 });

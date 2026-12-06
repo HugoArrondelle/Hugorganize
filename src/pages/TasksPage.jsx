@@ -301,7 +301,9 @@ export default function TasksPage({
                         : undefined
                     }
                     className={
-                      "ticket" + (page === "allboard" ? " global-ticket" : "")
+                      "ticket" +
+                      (page === "allboard" ? " global-ticket" : "") +
+                      (due(t) === "late" ? " task-overdue" : "")
                     }
                     key={t.id}
                     onClick={() => {

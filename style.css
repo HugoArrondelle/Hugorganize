@@ -2192,3 +2192,119 @@ button:disabled {
   color: var(--danger);
   font-weight: 750;
 }
+.project-copy-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.task-overdue,
+.ticket.task-overdue,
+.project-list article.task-overdue,
+tr.task-overdue,
+tr.task-overdue:hover {
+  background: var(--danger-bg);
+  color: var(--danger);
+  border-left: 5px solid var(--danger);
+  border-color: var(--danger-border);
+}
+.task-overdue
+  :is(
+    .task-name,
+    .list-task-title,
+    .list-task-title small,
+    .date,
+    .ticket > span,
+    .review-card-open,
+    .review-card-open span
+  ) {
+  color: var(--danger);
+}
+tr.task-overdue > td {
+  color: var(--danger);
+  border-top-color: var(--danger-border);
+}
+.task-overdue .inline-status select {
+  border-color: var(--danger-border);
+}
+.review-cycle-filter {
+  margin-bottom: 20px;
+}
+.review-cycle-filter label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.review-cycle-group {
+  margin-bottom: 30px;
+}
+.review-cycle-group > .section-head {
+  margin: 0 0 14px;
+}
+.review-board .column-head {
+  align-items: flex-start;
+  gap: 10px;
+}
+.review-board .column-head h3 {
+  font-size: 13px;
+  font-weight: 650;
+  letter-spacing: 0;
+  line-height: 1.5;
+}
+.review-card-open {
+  padding: 0;
+  text-align: left;
+  width: 100%;
+  display: grid;
+  gap: 10px;
+}
+.review-card-open > b {
+  font-size: 14px;
+}
+.review-card-open > span {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.review-card-open > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.review-board .inline-status {
+  margin-top: 14px;
+}
+.review-board .inline-status select {
+  width: 100%;
+  max-width: 100%;
+}
+[data-theme="dark"]
+  :is(
+    .ticket.task-overdue,
+    .project-list article.task-overdue,
+    tr.task-overdue,
+    tr.task-overdue:hover,
+    .surface.task-overdue
+  ) {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+[data-theme="dark"]
+  .task-overdue
+  :is(
+    .task-name,
+    .list-task-title,
+    .list-task-title small,
+    .date,
+    .review-card-open,
+    .review-card-open span
+  ) {
+  color: var(--danger);
+}
+.ticket.task-overdue > span,
+.task-overdue small,
+.task-overdue .date {
+  color: var(--danger);
+}

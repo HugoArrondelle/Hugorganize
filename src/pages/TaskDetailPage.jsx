@@ -116,7 +116,11 @@ export default function TaskDetailPage({
             </>
           )}
         </div>
-        <section className="surface task-facts">
+        <section
+          className={
+            "surface task-facts" + (due(task) === "late" ? " task-overdue" : "")
+          }
+        >
           <h2>En un coup d’œil</h2>
           <span className={"pill " + task.status}>{statuses[task.status]}</span>
           <div>
