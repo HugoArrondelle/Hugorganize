@@ -45,11 +45,12 @@ export default function TaskDetailPage({
       </button>
       {!canModifyTask(me, task) && (
         <p className="muted">
-          Consultation · seul le responsable ou un admin peut modifier cette
-          tâche.
+          {task.projectArchived
+            ? "Projet archivé · restaurez le projet pour modifier cette tâche."
+            : "Consultation · seul le responsable ou un admin peut modifier cette tâche."}
         </p>
       )}
-      {!task.person && (
+      {!task.person && !task.projectArchived && (
         <button className="primary" onClick={claim}>
           M’assigner cette tâche
         </button>

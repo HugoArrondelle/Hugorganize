@@ -193,11 +193,13 @@ export default function WorkspaceDialog({
                     value={form.project}
                     onChange={(e) => field("project", e.target.value)}
                   >
-                    {db.projects.map((p) => (
-                      <option key={p.id} value={p.id}>
-                        {p.name}
-                      </option>
-                    ))}
+                    {db.projects
+                      .filter((p) => !p.archivedAt)
+                      .map((p) => (
+                        <option key={p.id} value={p.id}>
+                          {p.name}
+                        </option>
+                      ))}
                   </select>
                 </label>
                 <div className="form-grid">

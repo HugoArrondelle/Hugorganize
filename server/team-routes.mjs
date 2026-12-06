@@ -68,12 +68,10 @@ async function savePerson(req, res) {
       !emailValid(b.email)) ||
     (b.avatar !== undefined && !avatarValid(b.avatar))
   )
-    return res
-      .status(400)
-      .json({
-        error:
-          "Vérifiez le nom, l’e-mail et la photo. Un admin doit avoir un e-mail valide.",
-      });
+    return res.status(400).json({
+      error:
+        "Vérifiez le nom, l’e-mail et la photo. Un admin doit avoir un e-mail valide.",
+    });
   const email = b.email.trim().toLowerCase();
   if (
     list("people").some(
@@ -150,6 +148,10 @@ router.put("/api/projects/:id/team", requireAdmin, (req, res) => {
     team = findItem("teams", req.body?.teamId);
   if (!p || !team)
     return res.status(400).json({ error: "Projet ou équipe introuvable." });
+  if (p.archivedAt)
+    return res
+      .status(409)
+      .json({ error: "Restaurez le projet avant de le modifier." });
   const next = { ...p, teamId: team.id };
   saveItem("projects", next);
   res.json(next);

@@ -82,11 +82,13 @@ export default function TaskEditor({ task, projects, people, me, saved }) {
               value={form.project}
               onChange={(e) => change("project", e.target.value)}
             >
-              {projects.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.name}
-                </option>
-              ))}
+              {projects
+                .filter((p) => !p.archivedAt || p.id === task.project)
+                .map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.name}
+                  </option>
+                ))}
             </select>
           </label>
           <label>

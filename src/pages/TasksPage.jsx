@@ -86,6 +86,7 @@ export default function TasksPage({
     }
   }
   let rows = tasks
+    .filter((t) => project || !t.projectArchived)
     .filter((t) =>
       project
         ? t.project === project.id
@@ -111,6 +112,7 @@ export default function TasksPage({
   const canCreateDcr =
     project &&
     me.role === "admin" &&
+    !project.archivedAt &&
     !tasks.some(
       (t) => t.project === project.id && (t.dcrId || (t.dcr && !t.reviewCycle)),
     );
@@ -142,17 +144,19 @@ export default function TasksPage({
       )}
       {page === "allboard" && (
         <div className="project-legend" aria-label="Légende des projets">
-          {projects.map((p) => (
-            <button
-              aria-pressed={projectFilter === p.id}
-              key={p.id}
-              onClick={() =>
-                setProjectFilter(projectFilter === p.id ? "all" : p.id)
-              }
-            >
-              <ProjectBadge id={p.id} projects={projects} />
-            </button>
-          ))}
+          {projects
+            .filter((p) => !p.archivedAt)
+            .map((p) => (
+              <button
+                aria-pressed={projectFilter === p.id}
+                key={p.id}
+                onClick={() =>
+                  setProjectFilter(projectFilter === p.id ? "all" : p.id)
+                }
+              >
+                <ProjectBadge id={p.id} projects={projects} />
+              </button>
+            ))}
         </div>
       )}
       {canCreateDcr && view === "overview" && (
@@ -187,11 +191,13 @@ export default function TasksPage({
               onChange={(e) => setProjectFilter(e.target.value)}
             >
               <option value="all">Tous les projets</option>
-              {projects.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.name}
-                </option>
-              ))}
+              {projects
+                .filter((p) => !p.archivedAt)
+                .map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.name}
+                  </option>
+                ))}
             </select>
           )}
           {canCreateDcr && (

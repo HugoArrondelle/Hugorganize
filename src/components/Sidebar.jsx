@@ -47,16 +47,18 @@ export default function Sidebar({
           )}
         </div>
         <nav className="project-nav">
-          {projects.map((p) => (
-            <button
-              className={page === p.id ? "chosen" : ""}
-              key={p.id}
-              onClick={() => go(p.id)}
-            >
-              <i className={"dot " + p.color} />
-              {p.name}
-            </button>
-          ))}
+          {projects
+            .filter((p) => !p.archivedAt)
+            .map((p) => (
+              <button
+                className={page === p.id ? "chosen" : ""}
+                key={p.id}
+                onClick={() => go(p.id)}
+              >
+                <i className={"dot " + p.color} />
+                {p.name}
+              </button>
+            ))}
         </nav>
       </div>
       <ThemeToggle />

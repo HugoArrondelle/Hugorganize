@@ -44,6 +44,7 @@ export default function ProjectOverview({
         <label className="project-team-choice">
           Équipe du projet
           <select
+            disabled={Boolean(project.archivedAt)}
             aria-label="Équipe du projet"
             value={project.teamId}
             onChange={(e) => assignTeam(e.target.value)}

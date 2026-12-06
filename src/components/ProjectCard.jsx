@@ -1,3 +1,4 @@
+import { projectStatuses } from "../../shared/projects";
 import React from "react";
 import { SquareCheckBig } from "lucide-react";
 import Avatar from "./Avatar";
@@ -16,6 +17,11 @@ export default function ProjectCard({ project: p, tasks, people, go }) {
       <div className="cover">
         <Art color={p.color} />
         <span className="category">{p.category}</span>
+        {p.status && (
+          <span className={"project-status " + p.status}>
+            {projectStatuses[p.status]}
+          </span>
+        )}
       </div>
       <div className="project-body">
         <h3>{p.name}</h3>

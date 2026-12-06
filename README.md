@@ -35,6 +35,14 @@ Une tâche propose Aucune relecture, Interne uniquement, Client uniquement ou In
 
 Les validations et changements de cycle sont conservés dans l’historique. Ajouter une relecture après une clôture rouvre la tâche à la première validation manquante. Retirer les relectures ramène une tâche en relecture au développement pour pouvoir la clore directement.
 
+### Projets terminés et archives
+
+Un projet contenant au moins une tâche passe automatiquement à Terminé quand toutes ses tâches sont closes. Une tâche rouverte ou ajoutée le remet en cours.
+
+Dans Projets, les onglets En cours, Terminés et Archives permettent de retrouver les projets. Un admin peut archiver un projet terminé ou tous les projets terminés en une fois. Les archives conservent les tâches et leur historique, restent consultables par les membres de l’équipe, et quittent les tableaux et listes de travail courants.
+
+La restauration est accessible aux admins. Un projet archivé est en lecture seule jusqu’à sa restauration. Restaurer un projet le remet dans la liste des projets terminés. Rouvrir ensuite une tâche le remet en cours.
+
 ### Profils et équipes
 
 Chaque profil contient un nom, un e-mail, une photo et un rôle. Les photos JPEG, PNG et WebP sont recadrées et redimensionnées dans le navigateur, puis stockées dans la base.

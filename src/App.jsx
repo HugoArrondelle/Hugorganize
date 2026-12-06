@@ -1,3 +1,5 @@
+import ArchiveControl from "./components/ArchiveControl";
+import { projectStatuses } from "../shared/projects";
 import ProfilePage from "./pages/ProfilePage";
 import TaskDetailPage from "./pages/TaskDetailPage";
 import DcrDialog, { ModalFrame } from "./components/DcrDialog";
@@ -70,6 +72,7 @@ export default function App({ providers, logout, switchProfile }) {
   }, [db, profile]);
   function personalLate(t, id) {
     return (
+      !t.projectArchived &&
       due(t) === "late" &&
       (t.person === id || t.dcr?.manager === id || t.dcr?.reviewer === id)
     );
@@ -86,7 +89,8 @@ export default function App({ providers, logout, switchProfile }) {
     me = db.me,
     detailTask = tasks.find((t) => "task/" + t.id === page),
     project = projects.find((p) => p.id === (detailTask?.project || page)),
-    late = tasks.filter((t) => due(t) === "late");
+    operationalTasks = tasks.filter((t) => !t.projectArchived),
+    late = operationalTasks.filter((t) => due(t) === "late");
   const go = (v) => {
     location.hash = v;
     setMobile(false);
@@ -115,7 +119,7 @@ export default function App({ providers, logout, switchProfile }) {
       item: {
         name: "",
         person: me.id,
-        project: project?.id || projects[0]?.id,
+        project: project?.id || projects.find((p) => !p.archivedAt)?.id,
         date: key(new Date()),
         status: "todo",
         steps: [],
@@ -177,6 +181,10 @@ export default function App({ providers, logout, switchProfile }) {
             {!detailTask &&
               page !== "profile" &&
               page !== "team" &&
+              !project?.archivedAt &&
+              (page === "projects" ||
+                page === "dashboard" ||
+                projects.some((p) => !p.archivedAt)) &&
               (me.role === "admin" ||
                 (page !== "projects" && page !== "dashboard")) &&
               (page === "team"
@@ -189,6 +197,28 @@ export default function App({ providers, logout, switchProfile }) {
                     )
                   : action("Nouvelle tâche", addTask))}
           </div>
+          {project && (
+            <div className="project-lifecycle">
+              <span
+                className={
+                  "pill " +
+                  (project.status === "completed"
+                    ? "done"
+                    : project.archivedAt
+                      ? "todo"
+                      : "doing")
+                }
+              >
+                {projectStatuses[project.status]}
+              </span>
+              {project.archivedAt && (
+                <p className="muted">
+                  Projet archivé · consultation des tâches et de l’historique.
+                </p>
+              )}
+              <ArchiveControl project={project} me={me} refresh={refresh} />
+            </div>
+          )}
           {page.startsWith("task/") ? (
             detailTask ? (
               <TaskDetailPage
@@ -203,9 +233,18 @@ export default function App({ providers, logout, switchProfile }) {
               <p>Tâche introuvable.</p>
             )
           ) : page === "dashboard" ? (
-            <DashboardPage {...db} go={go} edit={edit} late={late} />
+            <DashboardPage
+              {...db}
+              projects={projects.filter((p) => !p.archivedAt)}
+              tasks={operationalTasks}
+              go={go}
+              edit={edit}
+              late={late}
+            />
           ) : page === "projects" ? (
             <ProjectsPage
+              me={me}
+              refresh={refresh}
               projects={projects}
               tasks={tasks}
               people={people}

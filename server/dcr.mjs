@@ -30,6 +30,8 @@ router.post("/api/projects/:id/dcr", (req, res) => {
     { manager, items } = req.body || {};
   const projectData = findItem("projects", project);
   if (!canSeeProject(req.user, projectData)) return res.sendStatus(404);
+  if (projectData.archivedAt)
+    return res.status(409).json({ error: "Ce projet est archivé." });
   if (!isAdmin(req.user))
     return res.status(403).json({ error: "Seul un admin peut créer une DCR." });
   if (

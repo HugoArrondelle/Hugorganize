@@ -6,8 +6,10 @@ export function canSeeProject(user, project) {
   return Boolean(project && (isAdmin(user) || memberOf(user, project.teamId)));
 }
 export function canEditTask(user, task) {
+  const project = findItem("projects", task.project);
   return (
-    canSeeProject(user, findItem("projects", task.project)) &&
+    canSeeProject(user, project) &&
+    !project.archivedAt &&
     (isAdmin(user) || task.person === user.id)
   );
 }

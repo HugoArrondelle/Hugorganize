@@ -1832,3 +1832,69 @@ button:disabled {
   align-items: center;
   margin-top: 18px;
 }
+.project-status {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  padding: 4px 8px;
+  border-radius: 5px;
+  font-size: 10px;
+  font-weight: 700;
+  background: #fffffff0;
+  color: #525c6b;
+}
+.project-status.completed {
+  color: #2c7050;
+}
+.project-status.archived {
+  color: #5e576c;
+}
+.project-tile {
+  min-width: 0;
+  display: grid;
+  align-content: start;
+  gap: 10px;
+}
+.project-tile .project-card {
+  width: 100%;
+}
+.project-tile > .archive-control {
+  justify-self: end;
+}
+.project-page-toolbar {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.project-page-toolbar .view-tabs {
+  margin-bottom: 0;
+}
+.project-page-toolbar small {
+  margin-left: 5px;
+  color: var(--muted);
+}
+.archive-control p {
+  font-size: 12px;
+  max-width: 320px;
+  margin-top: 8px;
+}
+.project-lifecycle {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin: 0 0 20px;
+}
+.project-lifecycle > .archive-control {
+  margin-left: auto;
+}
+[data-theme="dark"] .project-status {
+  background: #242d3bf2;
+  color: #d9e2ef;
+}
+[data-theme="dark"] .project-status.completed {
+  color: #a1dbb8;
+}

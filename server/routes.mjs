@@ -1,3 +1,5 @@
+import projectRoutes from "./project-routes.mjs";
+import { projectStatus } from "../shared/projects.js";
 import { createReviewState, reviewCycles, firstReview } from "../shared/dcr.js";
 import { changeCycle } from "./review-cycle.mjs";
 import dcrRoutes from "./dcr.mjs";
@@ -15,10 +17,14 @@ import {
 const app = Router();
 app.use(dcrRoutes);
 app.use(teamRoutes);
+app.use(projectRoutes);
 const label = (v, max = 120) =>
   typeof v === "string" && v.trim().length > 0 && v.length <= max;
 app.get("/api/workspace", (req, res) => {
-  const projects = list("projects").filter((p) => canSeeProject(req.user, p));
+  const allTasks = list("tasks");
+  const projects = list("projects")
+    .filter((p) => canSeeProject(req.user, p))
+    .map((p) => ({ ...p, status: projectStatus(p, allTasks) }));
   const teams = list("teams").filter(
     (t) => isAdmin(req.user) || req.user.teamIds.includes(t.id),
   );
@@ -38,9 +44,14 @@ app.get("/api/workspace", (req, res) => {
     projects,
     teams,
     people: people.map((p) => ({ ...p, hasAccount: accounts.has(p.id) })),
-    tasks: list("tasks").filter((t) =>
-      projects.some((p) => p.id === t.project),
-    ),
+    tasks: allTasks
+      .filter((t) => projects.some((p) => p.id === t.project))
+      .map((t) => ({
+        ...t,
+        projectArchived: Boolean(
+          projects.find((p) => p.id === t.project).archivedAt,
+        ),
+      })),
     me: req.user,
     externalLinks: externalLinks(req.user.id),
   });
@@ -115,6 +126,10 @@ app.post("/api/tasks", (req, res) => {
   const b = req.body || {},
     project = findItem("projects", b.project);
   if (!canSeeProject(req.user, project)) return res.sendStatus(404);
+  if (project.archivedAt)
+    return res
+      .status(409)
+      .json({ error: "Restaurez le projet avant de modifier ses tâches." });
   if (!isAdmin(req.user) && b.person !== req.user.id)
     return res
       .status(403)
@@ -139,6 +154,10 @@ app.put("/api/tasks/:id", (req, res) => {
     b = req.body || {};
   if (!prev || !canSeeProject(req.user, findItem("projects", prev.project)))
     return res.sendStatus(404);
+  if (findItem("projects", prev.project).archivedAt)
+    return res
+      .status(409)
+      .json({ error: "Restaurez le projet avant de modifier ses tâches." });
   if (!canEditTask(req.user, prev))
     return res
       .status(403)
@@ -159,7 +178,8 @@ app.put("/api/tasks/:id", (req, res) => {
   if (
     !validTask(b) ||
     !canSeeProject(req.user, project) ||
-    !canAssign(b.person, project)
+    !canAssign(b.person, project) ||
+    project.archivedAt
   )
     return res.status(400).json({ error: "Vérifiez les champs de la tâche." });
   const data = taskData(b, prev.id, prev.revision + 1);
@@ -178,6 +198,8 @@ app.post("/api/tasks/:id/claim", (req, res) => {
   const task = findTask(req.params.id);
   if (!task || !canSeeProject(req.user, findItem("projects", task.project)))
     return res.sendStatus(404);
+  if (findItem("projects", task.project).archivedAt)
+    return res.status(409).json({ error: "Ce projet est archivé." });
   if (task.person)
     return res.status(409).json({ error: "Cette tâche est déjà assignée." });
   if (task.revision !== req.body?.revision)

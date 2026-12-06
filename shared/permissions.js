@@ -1,2 +1,6 @@
 export const canModifyTask = (me, task) =>
-  Boolean(me && (me.role === "admin" || task.person === me.id));
+  Boolean(
+    me &&
+      !task.projectArchived &&
+      (me.role === "admin" || task.person === me.id),
+  );
