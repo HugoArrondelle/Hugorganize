@@ -1,5 +1,13 @@
 import React, { useEffect, useRef, useState } from "react";
-import { stages, actions, reviews, labels, nextAction, historyLabel } from "../../shared/dcr";
+import {
+  reviewCycles,
+  stages,
+  actions,
+  reviews,
+  labels,
+  nextAction,
+  historyLabel,
+} from "../../shared/dcr";
 import { postDcr } from "../api";
 import { key } from "../tasks";
 export function ModalFrame({ title, close, children }) {
@@ -57,7 +65,7 @@ export default function DcrDialog({
   inline = false,
 }) {
   const [items, setItems] = useState(
-      stages.map(() => ({ person: me.id, date: "" })),
+      stages.map(() => ({ person: me.id, date: "", reviewCycle: "full" })),
     ),
     [manager, setManager] = useState(me.id);
   const options = task
@@ -116,6 +124,19 @@ export default function DcrDialog({
               <fieldset key={s}>
                 <legend>{s}</legend>
                 <label>
+                  Cycle de relecture
+                  <select
+                    value={items[i].reviewCycle}
+                    onChange={(e) => change(i, "reviewCycle", e.target.value)}
+                  >
+                    {Object.entries(reviewCycles).map(([v, n]) => (
+                      <option value={v} key={v}>
+                        {n}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label>
                   Rédacteur
                   <select
                     value={items[i].person}
@@ -145,6 +166,7 @@ export default function DcrDialog({
                 : ""}
             </p>
             <small>
+              Cycle · {reviewCycles[task.reviewCycle || "full"]}<br/>
               Rédacteur · {person(task.person)}
               <br />
               Responsable · {person(task.dcr.manager)}

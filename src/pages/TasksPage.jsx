@@ -1,6 +1,6 @@
 import ReviewBoard from "../components/ReviewBoard";
 import ProjectTaskList from "../components/ProjectTaskList";
-import { nextAction, actions } from "../../shared/dcr";
+import { nextAction, actions, nextReviewPosition } from "../../shared/dcr";
 import { saveItem, postDcr } from "../api";
 import React, { useState } from "react";
 import { ListTodo, Search } from "lucide-react";
@@ -44,7 +44,7 @@ export default function TasksPage({
       if (task.dcr) {
         if (status === "review") {
           await postDcr("tasks/" + task.id + "/review-position", {
-            target: 1,
+            target: nextReviewPosition(task),
             actor: me.id,
             revision: task.revision,
           });
@@ -122,11 +122,16 @@ export default function TasksPage({
       )}
       {boardError && <p role="alert">{boardError}</p>}
       <div className="controls">
-        {project && !tasks.some((t) => t.project === project.id && t.dcr) && (
-          <button className="secondary" onClick={newDcr}>
-            Nouvelle DCR
-          </button>
-        )}
+        {project &&
+          !tasks.some(
+            (t) =>
+              t.project === project.id &&
+              (t.dcrId || (t.dcr && !t.reviewCycle)),
+          ) && (
+            <button className="secondary" onClick={newDcr}>
+              Nouvelle DCR
+            </button>
+          )}
         <div>
           <Search size={16} />
           <input

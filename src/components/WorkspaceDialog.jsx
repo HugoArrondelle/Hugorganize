@@ -1,3 +1,4 @@
+import { reviewCycles } from "../../shared/dcr";
 import React, { useEffect, useState, useRef } from "react";
 import { Plus, Check, X } from "lucide-react";
 import Avatar from "./Avatar";
@@ -46,7 +47,11 @@ export default function WorkspaceDialog({
               steps: [...form.steps, { name: step.trim(), done: false }],
             }
           : form;
-      await saveItem(type, item?.id, data);
+      await saveItem(
+        type,
+        item?.id,
+        type === "task" ? { ...data, manager: me.id } : data,
+      );
       await saved();
     } catch (e) {
       setErr(e.message);
@@ -139,6 +144,29 @@ export default function WorkspaceDialog({
             {type === "task" && (
               <>
                 <label>
+                  Cycle de relecture
+                  <select
+                    aria-label="Cycle de relecture"
+                    value={form.reviewCycle || "none"}
+                    onChange={(e) =>
+                      setForm((f) => ({
+                        ...f,
+                        reviewCycle: e.target.value,
+                        status:
+                          f.status === "review" || f.status === "done"
+                            ? "doing"
+                            : f.status,
+                      }))
+                    }
+                  >
+                    {Object.entries(reviewCycles).map(([value, label]) => (
+                      <option key={value} value={value}>
+                        {label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label>
                   Projet
                   <select
                     aria-label="Projet"
@@ -194,11 +222,24 @@ export default function WorkspaceDialog({
                     value={form.status}
                     onChange={(e) => field("status", e.target.value)}
                   >
-                    {Object.entries(statuses).map(([v, n]) => (
-                      <option key={v} value={v}>
-                        {n}
-                      </option>
-                    ))}
+                    {Object.entries(statuses)
+                      .filter(
+                        ([value]) =>
+                          value !== "review" ||
+                          (form.reviewCycle && form.reviewCycle !== "none") ||
+                          form.status === "review",
+                      )
+                      .filter(
+                        ([value]) =>
+                          value !== "done" ||
+                          !form.reviewCycle ||
+                          form.reviewCycle === "none",
+                      )
+                      .map(([v, n]) => (
+                        <option key={v} value={v}>
+                          {n}
+                        </option>
+                      ))}
                   </select>
                 </label>
                 <div className="step-list">

@@ -1,7 +1,13 @@
 import { Router } from "express";
 import { randomUUID } from "node:crypto";
 import { findTask, has, put, transaction, updateTask } from "./database.mjs";
-import { actions, stages } from "../shared/dcr.js";
+import {
+  actions,
+  stages,
+  nextReviewPosition,
+  reviewCycles,
+  createReviewState,
+} from "../shared/dcr.js";
 const router = Router();
 const text = (v, max = 120) =>
   typeof v === "string" && v.trim().length > 0 && v.length <= max;
@@ -19,7 +25,14 @@ router.post("/api/projects/:id/dcr", (req, res) => {
     !member(manager) ||
     !Array.isArray(items) ||
     items.length !== stages.length ||
-    !items.every((i) => i && member(i.person) && validDate(i.date))
+    !items.every(
+      (i) =>
+        i &&
+        member(i.person) &&
+        validDate(i.date) &&
+        (i.reviewCycle === undefined ||
+          Object.hasOwn(reviewCycles, i.reviewCycle)),
+    )
   )
     return res.status(400).json({
       error: "Indiquez un rédacteur et une échéance pour chaque étape.",
@@ -39,15 +52,16 @@ router.post("/api/projects/:id/dcr", (req, res) => {
         status: "todo",
         steps: [],
         revision: 1,
-        dcr: {
-          manager,
-          round: 0,
-          phase: "ready",
-          tag: "",
-          reviewer: "",
-          sentAt: null,
-          history: [],
-        },
+        dcrId: id,
+        reviewCycle: items[index].reviewCycle || "full",
+        ...(items[index].reviewCycle === "none"
+          ? {}
+          : {
+              dcr: createReviewState(
+                items[index].reviewCycle || "full",
+                manager,
+              ),
+            }),
       }),
     );
   });
@@ -70,7 +84,7 @@ router.post("/api/tasks/:id/review-position", (req, res) => {
   if (
     !member(b.actor) ||
     !Number.isInteger(b.target) ||
-    b.target !== current + 1 ||
+    b.target !== nextReviewPosition(task) ||
     b.target > 5
   )
     return res

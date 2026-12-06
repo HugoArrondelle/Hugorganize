@@ -1,3 +1,4 @@
+import { createReviewState, reviewCycles } from "../shared/dcr.js";
 import dcrRoutes from "./dcr.mjs";
 import { Router } from "express";
 import { randomUUID } from "node:crypto";
@@ -43,6 +44,12 @@ app.post("/api/:kind", (req, res) => {
 function validTask(b) {
   return (
     label(b.name) &&
+    (b.reviewCycle === undefined ||
+      Object.hasOwn(reviewCycles, b.reviewCycle)) &&
+    (!b.reviewCycle ||
+      b.reviewCycle === "none" ||
+      (label(b.manager) && has("people", b.manager) && b.status !== "done")) &&
+    (b.reviewCycle !== "none" || b.status !== "review") &&
     has("projects", b.project) &&
     (!b.person || has("people", b.person)) &&
     /^\d{4}-\d{2}-\d{2}$/.test(b.date) &&
@@ -63,6 +70,15 @@ function taskData(b, id, revision) {
     status: b.status,
     steps: b.steps.map((s) => ({ name: s.name.trim(), done: s.done })),
     revision,
+    ...(b.reviewCycle !== undefined ? { reviewCycle: b.reviewCycle } : {}),
+    ...(b.reviewCycle && b.reviewCycle !== "none"
+      ? {
+          dcr: {
+            ...createReviewState(b.reviewCycle, b.manager),
+            phase: b.status === "review" ? "reading" : "ready",
+          },
+        }
+      : {}),
   };
 }
 app.put("/api/tasks/:id", (req, res) => {
@@ -80,7 +96,10 @@ app.put("/api/tasks/:id", (req, res) => {
     });
   if (!validTask(b))
     return res.status(400).json({ error: "Vérifiez les champs de la tâche." });
-  const next = taskData(b, prev.id, prev.revision + 1);
+  const next = {
+    ...taskData(b, prev.id, prev.revision + 1),
+    ...(prev.dcrId ? { dcrId: prev.dcrId } : {}),
+  };
   updateTask(next);
   res.json(next);
 });

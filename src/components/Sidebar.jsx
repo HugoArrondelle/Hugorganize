@@ -1,3 +1,4 @@
+import ThemeToggle from "./ThemeToggle";
 import React from "react";
 import { ChevronDown, Plus } from "lucide-react";
 import Avatar from "./Avatar";
@@ -55,6 +56,7 @@ export default function Sidebar({
           ))}
         </nav>
       </div>
+      <ThemeToggle />
       <button
         className="profile"
         onClick={() => {

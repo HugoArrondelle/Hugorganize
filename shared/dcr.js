@@ -24,7 +24,8 @@ export const labels = {
 export function actions(task) {
   const d = task.dcr;
   if (task.status === "todo") return ["start"];
-  if (task.status === "doing") return ["reset", "submit"];
+  if (task.status === "doing")
+    return ["reset", d.round === 2 && !d.sentAt ? "send" : "submit"];
   if (task.status === "done") return [];
   if (d.phase === "corrections") return ["resolve"];
   if (d.phase === "ready")
@@ -45,8 +46,31 @@ export function nextAction(t) {
   return "Relecture · " + reviews[d.round];
 }
 
-export function historyLabel(event){
- if(event.action!=="move")return labels[event.action];
- const columns=["Préparation",...reviews,"Clos"];
- return columns[event.from]+" → "+columns[event.to];
+export function historyLabel(event) {
+  if (event.action !== "move") return labels[event.action];
+  const columns = ["Préparation", ...reviews, "Clos"];
+  return columns[event.from] + " → " + columns[event.to];
+}
+
+export const reviewCycles = {
+  none: "Aucune relecture",
+  full: "Interne puis client",
+  client: "Client uniquement",
+};
+export function firstReview(task) {
+  return task.reviewCycle === "client" ? 2 : 0;
+}
+export function nextReviewPosition(task) {
+  if (task.status === "done") return null;
+  return task.status === "review" ? task.dcr.round + 2 : firstReview(task) + 1;
+}
+export function createReviewState(cycle, manager) {
+  return {
+    manager,
+    round: cycle === "client" ? 2 : 0,
+    phase: "ready",
+    reviewer: "",
+    sentAt: null,
+    history: [],
+  };
 }

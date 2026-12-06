@@ -1,6 +1,6 @@
 import { postDcr } from "../api";
 import React, { useState } from "react";
-import { nextAction, reviews } from "../../shared/dcr";
+import { nextAction, reviews, nextReviewPosition } from "../../shared/dcr";
 import Avatar from "./Avatar";
 import { due, fmt, parse } from "../tasks";
 
@@ -29,7 +29,7 @@ export default function ReviewBoard({
     );
     if (!task || target === position(task)) return;
     setError("");
-    if (target !== position(task) + 1) {
+    if (target !== nextReviewPosition(task)) {
       setError(
         "Déplacez le document vers la prochaine relecture pour respecter l’ordre des validations.",
       );
@@ -51,7 +51,8 @@ export default function ReviewBoard({
       {error && <p role="alert">{error}</p>}
       {!documents.length && (
         <p className="empty">
-          Créez une DCR pour suivre les relectures des documents de ce projet.
+          Choisissez un cycle de relecture lors de la création d’une tâche pour
+          la retrouver ici.
         </p>
       )}
       <div className="review-scroll">
@@ -92,7 +93,9 @@ export default function ReviewBoard({
                           Relecteur ·{" "}
                           {people.find(
                             (person) => person.id === task.dcr.reviewer,
-                          )?.name || task.dcr.reviewer || "À désigner"}
+                          )?.name ||
+                            task.dcr.reviewer ||
+                            "À désigner"}
                         </span>
                       )}
                     <div>

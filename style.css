@@ -1103,3 +1103,135 @@ p[role="alert"] {
   outline: 2px solid #d85a36;
   outline-offset: 2px;
 }
+.theme-toggle {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 22px;
+  text-align: left;
+  font-size: 13px;
+  color: var(--muted);
+}
+:root {
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  color: #e3e7ed;
+  background: #12151b;
+  --border: #343c48;
+  --muted: #a9b2c0;
+  --accent: #fa9a7b;
+}
+[data-theme="dark"]
+  :is(
+    aside,
+    header,
+    .metric,
+    .project-card,
+    .person-card,
+    .table-box,
+    .ticket,
+    .secondary,
+    .controls > div,
+    .popover,
+    .project-list article,
+    .task-detail,
+    dialog
+  ) {
+  background: #1d232d;
+}
+[data-theme="dark"] :is(input, select, textarea) {
+  background: #171c24;
+  border-color: var(--border);
+  color: #e3e7ed;
+}
+[data-theme="dark"]
+  :is(th, .track, .board > section, .review-board > section, .view-tabs) {
+  background: #171c24;
+}
+[data-theme="dark"]
+  :is(
+    .side-scroll nav button:hover,
+    .chosen,
+    tbody tr:hover,
+    .profiles button:hover
+  ) {
+  background: #2b3340;
+}
+[data-theme="dark"] .side-scroll nav button.active {
+  background: #46302b;
+  color: #ffae91;
+}
+[data-theme="dark"] .view-tabs button[aria-pressed="true"] {
+  background: #343e4c;
+  color: #ffb19b;
+}
+[data-theme="dark"]
+  :is(
+    .side-label,
+    .side-scroll nav button,
+    .crumb,
+    .crumb > svg:first-child,
+    .top-date,
+    .metric > span,
+    .progress-meta,
+    .card-foot > span,
+    .ticket > span,
+    .link,
+    th,
+    td,
+    .view-tabs button,
+    .project-list summary,
+    .dialog-title button
+  ) {
+  color: #acb6c5;
+}
+[data-theme="dark"] :is(.crumb b, .task-name, .progress-meta strong) {
+  color: #e3e7ed;
+}
+[data-theme="dark"] td {
+  border-color: var(--border);
+}
+[data-theme="dark"] .avatar-stack .avatar {
+  border-color: #1d232d;
+}
+[data-theme="dark"] .pill.todo {
+  background: #343c49;
+  color: #c5cfdd;
+}
+[data-theme="dark"] .pill.doing {
+  background: #263c59;
+  color: #aacbf5;
+}
+[data-theme="dark"] .pill.review {
+  background: #3a2f50;
+  color: #d4b8fa;
+}
+[data-theme="dark"] .pill.done {
+  background: #253e32;
+  color: #9cd8b2;
+}
+[data-theme="dark"] .pill.late {
+  background: #4b302c;
+  color: #ffad98;
+}
+[data-theme="dark"] :is(.late, .ticket .late, p[role="alert"], .popover small) {
+  color: #ffad98;
+}
+[data-theme="dark"] .orange {
+  --c: #f3bc94;
+  --bg: #43352d;
+}
+[data-theme="dark"] .blue {
+  --c: #a4caf3;
+  --bg: #293b51;
+}
+[data-theme="dark"] .purple {
+  --c: #d2b7f4;
+  --bg: #3b3051;
+}
+[data-theme="dark"] .red {
+  --c: #f3b1a6;
+  --bg: #4b302c;
+}
