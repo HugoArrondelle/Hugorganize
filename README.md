@@ -13,9 +13,19 @@ npm run dev
 
 Ouvrir http://localhost:3000. Au premier lancement de cette version, créer le compte administrateur avec son nom, son e-mail et son mot de passe de 10 caractères minimum. Le premier compte reprend le profil administrateur existant et ses tâches. Cette initialisation se fait une seule fois par base.
 
-Les projets, tâches et profils existants sont conservés dans SQLite et rattachés à « Équipe principale ». Dans la page Équipe, l’admin peut renseigner l’e-mail et un mot de passe initial des anciens profils pour activer leurs connexions.
+Les projets, tâches et profils existants sont conservés dans SQLite et rattachés à « Équipe principale ». Les profils users se choisissent directement sans mot de passe. Dans la page Équipe, l’admin peut configurer l’e-mail et un mot de passe des autres profils admins.
 
-Les mots de passe sont hachés avec scrypt. Les sessions sont stockées côté serveur et utilisent un cookie HttpOnly. La page Mon profil permet de changer son mot de passe et de se déconnecter.
+Les mots de passe des admins sont hachés avec scrypt. Les sessions sont stockées côté serveur et utilisent un cookie HttpOnly.
+
+## Choisir un profil
+
+À l’ouverture, choisir un profil user donne accès directement à son espace. Le sélecteur reste accessible en bas à gauche. Un clic sur un profil admin demande son e-mail et son mot de passe, ou une connexion Google/Microsoft configurée. « Mon profil » dans le sélecteur permet de modifier le profil actif.
+
+Changer de profil ferme la session précédente. Une session user ne reçoit pas de droits admin si le rôle du profil est modifié ensuite. Une authentification admin est alors nécessaire.
+
+Ce fonctionnement permet à toute personne ayant accès à l’application de sélectionner n’importe quel profil user. Les permissions serveur s’appliquent aux tâches et équipes du profil choisi. L’identité de la personne qui sélectionne un user est déclarative.
+
+La gestion des identifiants, de l’e-mail et des associations Google/Microsoft exige une authentification. Les users en accès direct peuvent modifier leur nom et leur photo.
 
 ## Livraisons fonctionnelles
 
@@ -35,14 +45,14 @@ L’admin crée plusieurs équipes, rattache les personnes à une ou plusieurs �
 
 - Un admin gère toutes les équipes, tous les profils et toutes les tâches.
 - Un user consulte les projets et tâches de ses équipes, modifie ses propres tâches et peut prendre une tâche libre.
-- Un user peut modifier son profil et son mot de passe. Les équipes et le rôle sont gérés par un admin.
-- L’admin peut créer un membre avec un mot de passe initial. Un profil sans mot de passe reste à activer.
+- Un user peut modifier son nom et sa photo sans mot de passe. Les équipes, l’e-mail et le rôle sont gérés par un admin.
+- Un profil user fonctionne sans mot de passe et peut être créé sans e-mail. Un profil admin nécessite un e-mail et des identifiants de connexion.
 - Le serveur vérifie les permissions à chaque requête. Changer les données envoyées par le navigateur ne permet pas de choisir une autre identité.
 - Le dernier admin disposant d’un compte actif doit conserver son rôle.
 
 ## Activer Google et Microsoft
 
-La connexion e-mail et mot de passe fonctionne dès l’initialisation. Pour activer les fournisseurs externes, copier .env.example vers .env et renseigner les identifiants dans ce fichier local. Les scripts npm chargent ce fichier au démarrage. Il est ignoré par Git.
+La connexion admin par e-mail et mot de passe fonctionne dès l’initialisation. Pour activer les fournisseurs externes, copier .env.example vers .env et renseigner les identifiants dans ce fichier local. Les scripts npm chargent ce fichier au démarrage. Il est ignoré par Git.
 
 `APP_URL` est l’adresse du serveur vue par le navigateur. Utiliser une adresse HTTPS lors d’un hébergement en ligne. Elle détermine aussi les redirections OAuth et l’utilisation d’un cookie sécurisé.
 
@@ -66,7 +76,7 @@ http://localhost:3000/api/auth/oauth/microsoft/callback
 
 Renseigner MICROSOFT_TENANT_ID, MICROSOFT_CLIENT_ID et MICROSOFT_CLIENT_SECRET. Utiliser l’identifiant du tenant de l’organisation. En hébergement, remplacer localhost:3000 dans les redirections des deux consoles par la valeur de APP_URL.
 
-Redémarrer le serveur après configuration. Chaque membre se connecte une première fois avec son mot de passe, puis clique sur « Associer mon compte » dans Mon profil. Il pourra ensuite utiliser Google ou Microsoft sur l’écran de connexion. Une même personne peut associer les deux fournisseurs.
+Redémarrer le serveur après configuration. Chaque admin se connecte une première fois avec son mot de passe, puis clique sur « Associer mon compte » dans Mon profil. Il pourra ensuite utiliser Google ou Microsoft sur l’écran de connexion. Une même personne peut associer les deux fournisseurs.
 
 Les associations utilisent l’émetteur et l’identifiant vérifié du fournisseur. Les échanges OAuth emploient PKCE, un état lié au navigateur et la validation des jetons. Les boutons restent désactivés tant que les identifiants nécessaires sont absents.
 

@@ -5,6 +5,7 @@ import Avatar from "./Avatar";
 import { nav } from "../navigation";
 export default function Sidebar({
   mobile,
+  switchProfile,
   go,
   page,
   setModal,
@@ -63,7 +64,7 @@ export default function Sidebar({
         className="profile"
         onClick={() => {
           setMobile(false);
-          go("profile");
+          switchProfile();
         }}
       >
         <Avatar p={me} people={people} />

@@ -50,18 +50,34 @@ async function savePerson(req, res) {
       .status(403)
       .json({ error: "Vous pouvez modifier uniquement votre profil." });
   const b = req.body || {};
+  if (prev && !req.authenticated && b.email !== prev.email)
+    return res
+      .status(403)
+      .json({ error: "Seul un admin peut modifier l’e-mail de ce profil." });
+  const effectiveRole = isAdmin(req.user)
+    ? b.role || prev?.role || "user"
+    : prev.role;
+  const hasAccount =
+    prev &&
+    db.prepare("SELECT person FROM accounts WHERE person=?").get(prev.id);
   if (
     !nameValid(b.name) ||
-    !emailValid(b.email) ||
+    typeof b.email !== "string" ||
+    (b.email !== "" && !emailValid(b.email)) ||
+    ((effectiveRole === "admin" || hasAccount || b.password) &&
+      !emailValid(b.email)) ||
     (b.avatar !== undefined && !avatarValid(b.avatar))
   )
-    return res.status(400).json({
-      error: "Vérifiez le nom, l’e-mail et la photo (JPEG, PNG ou WebP).",
-    });
+    return res
+      .status(400)
+      .json({
+        error:
+          "Vérifiez le nom, l’e-mail et la photo. Un admin doit avoir un e-mail valide.",
+      });
   const email = b.email.trim().toLowerCase();
   if (
     list("people").some(
-      (p) => p.id !== prev?.id && p.email?.toLowerCase() === email,
+      (p) => p.id !== prev?.id && email && p.email?.toLowerCase() === email,
     )
   )
     return res.status(409).json({ error: "Cet e-mail est déjà utilisé." });

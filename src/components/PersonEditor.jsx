@@ -115,7 +115,8 @@ export default function PersonEditor({ person, me, people, teams, saved }) {
       <label>
         Adresse e-mail
         <input
-          required
+          required={form.role === "admin" || person?.hasAccount}
+          disabled={!admin}
           type="email"
           autoComplete="email"
           value={form.email}
@@ -126,7 +127,8 @@ export default function PersonEditor({ person, me, people, teams, saved }) {
         <>
           <label>
             Rôle
-            <select aria-label="Rôle"
+            <select
+              aria-label="Rôle"
               value={form.role}
               onChange={(e) => change("role", e.target.value)}
             >
@@ -154,7 +156,7 @@ export default function PersonEditor({ person, me, people, teams, saved }) {
               </label>
             ))}
           </fieldset>
-          {person?.id !== me.id && (
+          {form.role === "admin" && person?.id !== me.id && (
             <label>
               {person
                 ? "Nouveau mot de passe (facultatif)"

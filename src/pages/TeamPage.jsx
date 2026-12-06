@@ -108,7 +108,11 @@ export default function TeamPage({
                   .join(" · ") || "Aucune équipe"}
               </p>
               {!p.hasAccount && admin && (
-                <p className="muted">Compte à activer avec un mot de passe</p>
+                <p className="muted">
+                  {p.role === "admin"
+                    ? "Admin · identifiants à configurer"
+                    : "Accès direct · sans mot de passe"}
+                </p>
               )}
               {(admin || p.id === me.id) && (
                 <button className="secondary" onClick={() => setEditing(p)}>

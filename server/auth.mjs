@@ -13,6 +13,16 @@ db.exec(`CREATE TABLE IF NOT EXISTS accounts(person TEXT PRIMARY KEY,email TEXT 
 CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY,person TEXT,expires INTEGER);
 CREATE TABLE IF NOT EXISTS external_accounts(issuer TEXT,subject TEXT,person TEXT,PRIMARY KEY(issuer,subject));
 CREATE TABLE IF NOT EXISTS oauth_states(state TEXT PRIMARY KEY,data TEXT,expires INTEGER);`);
+// Existing sessions were created after a password or OAuth login.
+if (
+  !db
+    .prepare("PRAGMA table_info(sessions)")
+    .all()
+    .some((column) => column.name === "authenticated")
+)
+  db.exec(
+    "ALTER TABLE sessions ADD COLUMN authenticated INTEGER NOT NULL DEFAULT 1",
+  );
 export const emailValid = (value) =>
   typeof value === "string" &&
   /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) &&
@@ -41,18 +51,26 @@ export function readSession(req) {
     ?.slice(cookieName.length + 1);
   if (!raw) return null;
   const row = db
-    .prepare("SELECT person FROM sessions WHERE token=? AND expires>?")
+    .prepare(
+      "SELECT person,authenticated FROM sessions WHERE token=? AND expires>?",
+    )
     .get(digest(raw), Date.now());
-  return row ? findItem("people", row.person) : null;
+  const person = row ? findItem("people", row.person) : null;
+  req.authenticated = Boolean(row?.authenticated);
+  if (person?.role === "admin" && !req.authenticated) return null;
+  return person;
 }
 const isSecure = () => process.env.APP_URL?.startsWith("https://");
-export function sessionCookie(res, person) {
+export function sessionCookie(res, person, authenticated = true) {
   const token = randomBytes(32).toString("hex");
   db.prepare("DELETE FROM sessions WHERE expires<?").run(Date.now());
-  db.prepare("INSERT INTO sessions VALUES(?,?,?)").run(
+  db.prepare(
+    "INSERT INTO sessions(token,person,expires,authenticated) VALUES(?,?,?,?)",
+  ).run(
     digest(token),
     person,
     Date.now() + 7 * 86400000,
+    authenticated ? 1 : 0,
   );
   res.cookie(cookieName, token, {
     httpOnly: true,
@@ -95,6 +113,12 @@ const attempts = new Map();
 auth.get("/status", (req, res) =>
   res.set("Cache-Control", "no-store").json({
     user: req.user,
+    people: list("people").map(({ id, name, role, avatar }) => ({
+      id,
+      name,
+      role,
+      avatar,
+    })),
     setup: !db.prepare("SELECT person FROM accounts LIMIT 1").get(),
     providers: {
       google: Boolean(
@@ -169,7 +193,11 @@ auth.post("/login", async (req, res) => {
         .prepare("SELECT * FROM accounts WHERE email=?")
         .get(email.trim().toLowerCase())
     : null;
-  if (!account || !(await verifyPassword(password, account.password))) {
+  if (
+    !account ||
+    (req.body.person && req.body.person !== account.person) ||
+    !(await verifyPassword(password, account.password))
+  ) {
     const old = attempts.get(ip);
     attempts.set(ip, {
       count: (old?.count || 0) + 1,
@@ -181,13 +209,26 @@ auth.post("/login", async (req, res) => {
   sessionCookie(res, account.person);
   res.json(findItem("people", account.person));
 });
-auth.post("/logout", (req, res) => {
+function revokeSession(req) {
   const raw = req.headers.cookie
     ?.split(";")
     .map((v) => v.trim())
     .find((v) => v.startsWith(cookieName + "="))
     ?.slice(cookieName.length + 1);
   if (raw) db.prepare("DELETE FROM sessions WHERE token=?").run(digest(raw));
+}
+auth.post("/select", (req, res) => {
+  const person = findItem("people", req.body?.person);
+  if (!person || person.role !== "user")
+    return res
+      .status(403)
+      .json({ error: "Un profil admin nécessite une authentification." });
+  revokeSession(req);
+  sessionCookie(res, person.id, false);
+  res.json(person);
+});
+auth.post("/logout", (req, res) => {
+  revokeSession(req);
   res.clearCookie(cookieName, {
     path: "/",
     httpOnly: true,
@@ -197,6 +238,12 @@ auth.post("/logout", (req, res) => {
   res.sendStatus(204);
 });
 auth.put("/password", requireUser, async (req, res) => {
+  if (!req.authenticated)
+    return res
+      .status(403)
+      .json({
+        error: "La gestion des identifiants nécessite une authentification.",
+      });
   const { password, currentPassword } = req.body || {};
   if (!passwordValid(password))
     return res

@@ -48,7 +48,7 @@ oauth.get("/:provider", async (req, res) => {
       process.env.APP_URL,
     ).href;
     const link = req.query.link === "1";
-    if (link && !req.user)
+    if (link && (!req.user || !req.authenticated))
       return res.redirect("/?authError=Connectez-vous#login");
     db.prepare("DELETE FROM oauth_states WHERE expires<?").run(Date.now());
     db.prepare("INSERT INTO oauth_states VALUES(?,?,?)").run(
@@ -120,6 +120,7 @@ oauth.get("/:provider/callback", async (req, res) => {
       .get(claims.iss, claims.sub);
     if (data.linkPerson) {
       if (
+        !req.authenticated ||
         req.user?.id !== data.linkPerson ||
         (existing && existing.person !== req.user.id)
       )

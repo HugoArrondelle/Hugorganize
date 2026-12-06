@@ -14,7 +14,7 @@ import DashboardPage from "./pages/DashboardPage";
 import TeamPage from "./pages/TeamPage";
 import TasksPage from "./pages/TasksPage";
 import ProjectsPage from "./pages/ProjectsPage";
-export default function App({ providers, logout }) {
+export default function App({ providers, logout, switchProfile }) {
   const [db, setDb] = useState(null),
     [error, setError] = useState(""),
     [page, setPage] = useState(location.hash.slice(1) || "dashboard"),
@@ -138,6 +138,7 @@ export default function App({ providers, logout }) {
         />
       )}
       <Sidebar
+        switchProfile={switchProfile}
         mobile={mobile}
         go={go}
         page={page}

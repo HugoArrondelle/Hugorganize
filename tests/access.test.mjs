@@ -208,4 +208,64 @@ test("Comptes, permissions par équipe et changement des cycles de relecture", a
     body: "{}",
   });
   assert.equal(denied.status, 403);
+  const guest = client();
+  const publicStatus = await guest("auth/status");
+  assert.ok(publicStatus.people.some((p) => p.id === adminId));
+  assert.ok(
+    publicStatus.people.every((p) => !("email" in p) && !("password" in p)),
+  );
+  await guest("auth/select", { person: adminId }, "POST", 403);
+  const direct = await admin(
+    "people",
+    { name: "Sans mot de passe", email: "", role: "user", teamIds: [first] },
+    "POST",
+    201,
+  );
+  await guest("auth/select", { person: direct.id });
+  assert.equal((await guest("workspace")).me.id, direct.id);
+  await guest("teams", { name: "Interdit" }, "POST", 403);
+  await guest("auth/password", { password: "Not-Allowed-123" }, "PUT", 403);
+  await guest(
+    "people/" + direct.id,
+    { ...direct, email: "changed@example.test" },
+    "PUT",
+    403,
+  );
+  await guest(
+    "people/" + direct.id,
+    { ...direct, name: "Profil direct modifié" },
+    "PUT",
+  );
+  await admin(
+    "people/" + direct.id,
+    {
+      ...direct,
+      email: "promoted@example.test",
+      role: "admin",
+      password: "Promoted-Password-123",
+    },
+    "PUT",
+  );
+  await guest("workspace", undefined, "GET", 401);
+  await guest("auth/select", { person: direct.id }, "POST", 403);
+  const login = await fetch(base + "auth/login", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({
+      email: "admin@example.test",
+      password: "Testing-Password-123",
+    }),
+  });
+  const oldCookie = login.headers.get("set-cookie").split(";")[0];
+  const selection = await fetch(base + "auth/select", {
+    method: "POST",
+    headers: { cookie: oldCookie, "content-type": "application/json" },
+    body: JSON.stringify({ person: alice.id }),
+  });
+  assert.equal(selection.status, 200);
+  assert.equal(
+    (await fetch(base + "workspace", { headers: { cookie: oldCookie } }))
+      .status,
+    401,
+  );
 });
