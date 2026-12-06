@@ -1,3 +1,6 @@
+import ProjectOverview from "./ProjectOverview";
+import ProjectRecap from "../components/ProjectRecap";
+import ProjectBadge, { projectStyle } from "../components/ProjectBadge";
 import ReviewBoard from "../components/ReviewBoard";
 import ProjectTaskList from "../components/ProjectTaskList";
 import { nextAction, actions, nextReviewPosition } from "../../shared/dcr";
@@ -23,14 +26,17 @@ export default function TasksPage({
   const preferenceKey = "hug-project-view-" + me.id;
   const [view, setView] = useState(() => {
     const saved = localStorage.getItem(preferenceKey);
-    return ["board", "list", "mosaic", "reviews"].includes(saved)
+    return ["overview", "recap", "board", "list", "mosaic", "reviews"].includes(
+      saved,
+    )
       ? saved
-      : "board";
+      : "overview";
   });
   function chooseView(value) {
     localStorage.setItem(preferenceKey, value);
     setView(value);
   }
+  const [projectFilter, setProjectFilter] = useState("all");
   const [focusId, setFocusId] = useState(null);
   const [boardError, setBoardError] = useState("");
   async function drop(e, status) {
@@ -92,10 +98,16 @@ export default function TasksPage({
     )
     .filter(
       (t) =>
+        (projectFilter === "all" || t.project === projectFilter) &&
         (filter === "all" || t.status === filter) &&
         t.name.toLocaleLowerCase().includes(query.toLocaleLowerCase()),
     )
     .sort((a, b) => a.date.localeCompare(b.date));
+  const canCreateDcr =
+    project &&
+    !tasks.some(
+      (t) => t.project === project.id && (t.dcrId || (t.dcr && !t.reviewCycle)),
+    );
   return (
     <>
       {project && (
@@ -105,6 +117,8 @@ export default function TasksPage({
           aria-label="Affichage du projet"
         >
           {[
+            ["overview", "Dashboard du projet"],
+            ["recap", "Récapitulatif"],
             ["board", "Tableau des tâches"],
             ["list", "Liste des tâches"],
             ["mosaic", "Mosaïque"],
@@ -120,41 +134,83 @@ export default function TasksPage({
           ))}
         </div>
       )}
+      {page === "allboard" && (
+        <div className="project-legend" aria-label="Légende des projets">
+          {projects.map((p) => (
+            <button
+              aria-pressed={projectFilter === p.id}
+              key={p.id}
+              onClick={() =>
+                setProjectFilter(projectFilter === p.id ? "all" : p.id)
+              }
+            >
+              <ProjectBadge id={p.id} projects={projects} />
+            </button>
+          ))}
+        </div>
+      )}
+      {canCreateDcr && view === "overview" && (
+        <button className="secondary overview-create" onClick={newDcr}>
+          Nouvelle DCR
+        </button>
+      )}
       {boardError && <p role="alert">{boardError}</p>}
-      <div className="controls">
-        {project &&
-          !tasks.some(
-            (t) =>
-              t.project === project.id &&
-              (t.dcrId || (t.dcr && !t.reviewCycle)),
-          ) && (
+      {!(project && view === "overview") && (
+        <div className="controls">
+          {page === "allboard" && (
+            <select
+              aria-label="Filtrer par projet"
+              value={projectFilter}
+              onChange={(e) => setProjectFilter(e.target.value)}
+            >
+              <option value="all">Tous les projets</option>
+              {projects.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.name}
+                </option>
+              ))}
+            </select>
+          )}
+          {canCreateDcr && (
             <button className="secondary" onClick={newDcr}>
               Nouvelle DCR
             </button>
           )}
-        <div>
-          <Search size={16} />
-          <input
-            aria-label="Rechercher une tâche"
-            placeholder="Rechercher une tâche…"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-          />
+
+          <div>
+            <Search size={16} />
+            <input
+              aria-label="Rechercher une tâche"
+              placeholder="Rechercher une tâche…"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+          </div>
+          <select
+            aria-label="Filtrer par statut"
+            value={filter}
+            onChange={(e) => setFilter(e.target.value)}
+          >
+            <option value="all">Tous les statuts</option>
+            {Object.entries(statuses).map(([v, n]) => (
+              <option key={v} value={v}>
+                {n}
+              </option>
+            ))}
+          </select>
         </div>
-        <select
-          aria-label="Filtrer par statut"
-          value={filter}
-          onChange={(e) => setFilter(e.target.value)}
-        >
-          <option value="all">Tous les statuts</option>
-          {Object.entries(statuses).map(([v, n]) => (
-            <option key={v} value={v}>
-              {n}
-            </option>
-          ))}
-        </select>
-      </div>
-      {project && view === "reviews" ? (
+      )}
+      {project && view === "overview" ? (
+        <ProjectOverview
+          project={project}
+          tasks={tasks.filter((t) => t.project === project.id)}
+          people={people}
+          edit={edit}
+          chooseView={chooseView}
+        />
+      ) : project && view === "recap" ? (
+        <ProjectRecap tasks={rows} people={people} edit={edit} />
+      ) : project && view === "reviews" ? (
         <ReviewBoard
           refresh={refresh}
           focusId={focusId}
@@ -171,7 +227,7 @@ export default function TasksPage({
           people={people}
           edit={edit}
         />
-      ) : project ? (
+      ) : project || page === "allboard" ? (
         <div className="board">
           {Object.entries(statuses).map(([v, n]) => (
             <section
@@ -194,9 +250,25 @@ export default function TasksPage({
                     onDragStart={(e) =>
                       e.dataTransfer.setData("text/plain", t.id)
                     }
-                    className="ticket"
+                    style={
+                      page === "allboard"
+                        ? projectStyle(t.project, projects)
+                        : undefined
+                    }
+                    className={
+                      "ticket" + (page === "allboard" ? " global-ticket" : "")
+                    }
                     key={t.id}
                     onClick={() => {
+                      if (
+                        page === "allboard" &&
+                        t.status === "review" &&
+                        t.dcr
+                      ) {
+                        localStorage.setItem(preferenceKey, "reviews");
+                        location.hash = t.project;
+                        return;
+                      }
                       if (t.status === "review" && t.dcr) {
                         setFocusId(t.id);
                         chooseView("reviews");
@@ -205,6 +277,9 @@ export default function TasksPage({
                       } else edit(t);
                     }}
                   >
+                    {page === "allboard" && (
+                      <ProjectBadge id={t.project} projects={projects} />
+                    )}
                     <b>{t.name}</b>
                     {t.dcr ? (
                       <span>

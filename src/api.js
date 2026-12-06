@@ -1,6 +1,9 @@
 async function readResponse(response) {
-  const fallback = "Le serveur ne reconnaît pas cette opération. Arrêtez-le avec Ctrl + C, relancez npm run dev puis actualisez la page.";
-  const isJson = response.headers.get("content-type")?.includes("application/json");
+  const fallback =
+    "Le serveur ne reconnaît pas cette opération. Arrêtez-le avec Ctrl + C, relancez npm run dev puis actualisez la page.";
+  const isJson = response.headers
+    .get("content-type")
+    ?.includes("application/json");
   if (!response.ok) {
     if (!isJson) throw Error(fallback);
     const data = await response.json();
@@ -21,16 +24,21 @@ export async function saveItem(type, id, data) {
       : type === "project"
         ? "projects"
         : "people";
-  await readResponse(await fetch("/api/" + url, {
-    method: id ? "PUT" : "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(data),
-  }));
+  const response = await readResponse(
+    await fetch("/api/" + url, {
+      method: id ? "PUT" : "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data),
+    }),
+  );
+  return response.json();
 }
 export async function postDcr(path, data) {
-  await readResponse(await fetch("/api/" + path, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(data),
-  }));
+  await readResponse(
+    await fetch("/api/" + path, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data),
+    }),
+  );
 }

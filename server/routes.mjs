@@ -57,7 +57,16 @@ function validTask(b) {
     ["todo", "doing", "review", "done"].includes(b.status) &&
     Array.isArray(b.steps) &&
     b.steps.length <= 100 &&
-    b.steps.every((s) => s && label(s.name) && typeof s.done === "boolean")
+    b.steps.every(
+      (s) =>
+        s &&
+        label(s.name) &&
+        typeof s.done === "boolean" &&
+        (!s.date ||
+          (typeof s.date === "string" &&
+            /^\d{4}-\d{2}-\d{2}$/.test(s.date) &&
+            !Number.isNaN(Date.parse(s.date)))),
+    )
   );
 }
 function taskData(b, id, revision) {
@@ -68,7 +77,11 @@ function taskData(b, id, revision) {
     person: b.person || "",
     date: b.date,
     status: b.status,
-    steps: b.steps.map((s) => ({ name: s.name.trim(), done: s.done })),
+    steps: b.steps.map((s) => ({
+      name: s.name.trim(),
+      done: s.done,
+      ...(s.date ? { date: s.date } : {}),
+    })),
     revision,
     ...(b.reviewCycle !== undefined ? { reviewCycle: b.reviewCycle } : {}),
     ...(b.reviewCycle && b.reviewCycle !== "none"

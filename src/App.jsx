@@ -1,3 +1,4 @@
+import TaskDetailPage from "./pages/TaskDetailPage";
 import DcrDialog, { ModalFrame } from "./components/DcrDialog";
 import { nextAction } from "../shared/dcr";
 import React, { useEffect, useState, useRef } from "react";
@@ -190,30 +191,14 @@ export default function App() {
           </div>
           {page.startsWith("task/") ? (
             detailTask ? (
-              detailTask.dcr ? (
-                <DcrDialog
-                  key={detailTask.id + detailTask.revision}
-                  inline
-                  task={detailTask}
-                  people={people}
-                  me={me}
-                  close={() => go(detailTask.project)}
-                  saved={refresh}
-                />
-              ) : (
-                <WorkspaceDialog
-                  key={detailTask.id + detailTask.revision}
-                  inline
-                  modal={{ type: "task", item: detailTask }}
-                  db={db}
-                  me={me}
-                  close={() => go(detailTask.project)}
-                  saved={async () => {
-                    await refresh();
-                    go(detailTask.project);
-                  }}
-                />
-              )
+              <TaskDetailPage
+                task={detailTask}
+                projects={projects}
+                people={people}
+                me={me}
+                refresh={refresh}
+                go={go}
+              />
             ) : (
               <p>Tâche introuvable.</p>
             )

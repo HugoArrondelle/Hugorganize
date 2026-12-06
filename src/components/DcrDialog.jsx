@@ -38,7 +38,14 @@ function MemberOptions({ people }) {
     </option>
   ));
 }
-function DetailFrame({ inline, title, close, children }) {
+function DetailFrame({ inline, title, close, children, embedded }) {
+  if (embedded)
+    return (
+      <section className="surface review-editor">
+        <h2>Action suivante</h2>
+        {children}
+      </section>
+    );
   if (inline)
     return (
       <section className="task-detail">
@@ -63,6 +70,7 @@ export default function DcrDialog({
   saved,
   initialAction,
   inline = false,
+  embedded = false,
 }) {
   const [items, setItems] = useState(
       stages.map(() => ({ person: me.id, date: "", reviewCycle: "full" })),
@@ -104,6 +112,7 @@ export default function DcrDialog({
   }
   return (
     <DetailFrame
+      embedded={embedded}
       inline={inline}
       title={task ? task.name : "Nouvelle DCR"}
       close={close}
@@ -166,7 +175,8 @@ export default function DcrDialog({
                 : ""}
             </p>
             <small>
-              Cycle · {reviewCycles[task.reviewCycle || "full"]}<br/>
+              Cycle · {reviewCycles[task.reviewCycle || "full"]}
+              <br />
               Rédacteur · {person(task.person)}
               <br />
               Responsable · {person(task.dcr.manager)}
@@ -184,20 +194,19 @@ export default function DcrDialog({
               )}
             </small>
             {options.length > 0 && (
-              <label>
-                Action
-                <select
-                  aria-label="Action"
-                  value={action}
-                  onChange={(e) => setAction(e.target.value)}
-                >
-                  {options.map((a) => (
-                    <option value={a} key={a}>
-                      {labels[a]}
-                    </option>
-                  ))}
-                </select>
-              </label>
+              <div className="review-actions" role="group" aria-label="Action">
+                {options.map((a) => (
+                  <button
+                    type="button"
+                    className="secondary"
+                    aria-pressed={a === action}
+                    key={a}
+                    onClick={() => setAction(a)}
+                  >
+                    {labels[a]}
+                  </button>
+                ))}
+              </div>
             )}
             {["submit", "send"].includes(action) && (
               <>
