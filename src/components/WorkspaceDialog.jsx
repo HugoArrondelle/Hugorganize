@@ -1,0 +1,266 @@
+import React, { useEffect, useState, useRef } from "react";
+import { Plus, Check, X } from "lucide-react";
+import Avatar from "./Avatar";
+import { statuses } from "../tasks";
+import { saveItem } from "../api";
+export default function WorkspaceDialog({ modal, db, me, close, pick, saved }) {
+  const { type, item } = modal,
+    [form, setForm] = useState(
+      item || { name: "", category: "Design", color: "coral" },
+    ),
+    [step, setStep] = useState(""),
+    [err, setErr] = useState(""),
+    [busy, setBusy] = useState(false);
+  const dialog = useRef(null);
+  useEffect(() => {
+    const el = dialog.current;
+    el.showModal();
+    return () => el.close();
+  }, []);
+  const field = (k, v) => setForm((f) => ({ ...f, [k]: v }));
+  const addStep = () => {
+    if (step.trim()) {
+      field("steps", [...form.steps, { name: step.trim(), done: false }]);
+      setStep("");
+    }
+  };
+  async function submit(e) {
+    e.preventDefault();
+    if (busy) return;
+    setBusy(true);
+    setErr("");
+    try {
+      const data =
+        type === "task" && step.trim()
+          ? {
+              ...form,
+              steps: [...form.steps, { name: step.trim(), done: false }],
+            }
+          : form;
+      await saveItem(type, item?.id, data);
+      await saved();
+    } catch (e) {
+      setErr(e.message);
+      setBusy(false);
+    }
+  }
+  return (
+    <dialog
+      ref={dialog}
+      onCancel={close}
+      onClick={(e) => {
+        if (e.target === dialog.current) close();
+      }}
+    >
+      <div className="dialog-inner">
+        <div className="dialog-title">
+          <h2>
+            {type === "profile"
+              ? "Choisir mon profil"
+              : type === "member"
+                ? "Ajouter un membre"
+                : type === "project"
+                  ? "Nouveau projet"
+                  : item.id
+                    ? "Modifier la tâche"
+                    : "Nouvelle tâche"}
+          </h2>
+          <button aria-label="Fermer" onClick={close}>
+            <X size={20} />
+          </button>
+        </div>
+        {type === "profile" ? (
+          <div className="profiles">
+            {db.people.map((p) => (
+              <button
+                key={p.id}
+                onClick={() => {
+                  pick(p.id);
+                  close();
+                }}
+              >
+                <Avatar p={p} people={db.people} />
+                {p.name}
+                {p.id === me.id && <Check size={16} />}
+              </button>
+            ))}
+          </div>
+        ) : (
+          <form onSubmit={submit}>
+            <label>
+              {type === "member"
+                ? "Nom du membre"
+                : type === "project"
+                  ? "Nom du projet"
+                  : "Nom de la tâche"}
+              <input
+                autoFocus
+                required
+                maxLength={type === "member" ? 60 : 120}
+                value={form.name}
+                onChange={(e) => field("name", e.target.value)}
+              />
+            </label>
+            {type === "project" && (
+              <>
+                <label>
+                  Catégorie
+                  <input
+                    required
+                    maxLength={30}
+                    value={form.category}
+                    onChange={(e) => field("category", e.target.value)}
+                  />
+                </label>
+                <label>
+                  Couleur
+                  <select
+                    aria-label="Couleur"
+                    value={form.color}
+                    onChange={(e) => field("color", e.target.value)}
+                  >
+                    <option value="coral">Corail</option>
+                    <option value="mint">Sauge</option>
+                    <option value="violet">Lavande</option>
+                  </select>
+                </label>
+              </>
+            )}
+            {type === "task" && (
+              <>
+                <label>
+                  Projet
+                  <select
+                    aria-label="Projet"
+                    value={form.project}
+                    onChange={(e) => field("project", e.target.value)}
+                  >
+                    {db.projects.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <div className="form-grid">
+                  <label>
+                    Assignée à
+                    <select
+                      aria-label="Assignée à"
+                      value={form.person}
+                      onChange={(e) => field("person", e.target.value)}
+                    >
+                      <option value="">Non assignée</option>
+                      {db.people.map((p) => (
+                        <option key={p.id} value={p.id}>
+                          {p.name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label>
+                    Échéance
+                    <input
+                      required
+                      type="date"
+                      value={form.date}
+                      onChange={(e) => field("date", e.target.value)}
+                    />
+                  </label>
+                </div>
+                {form.person !== me.id && (
+                  <button
+                    type="button"
+                    className="assign"
+                    onClick={() => field("person", me.id)}
+                  >
+                    Me l’assigner
+                  </button>
+                )}
+                <label>
+                  Statut
+                  <select
+                    aria-label="Statut"
+                    value={form.status}
+                    onChange={(e) => field("status", e.target.value)}
+                  >
+                    {Object.entries(statuses).map(([v, n]) => (
+                      <option key={v} value={v}>
+                        {n}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <div className="step-list">
+                  <b>Étapes</b>
+                  {form.steps.map((s, i) => (
+                    <div key={i}>
+                      <label>
+                        <input
+                          type="checkbox"
+                          checked={s.done}
+                          onChange={() =>
+                            field(
+                              "steps",
+                              form.steps.map((v, j) =>
+                                j === i ? { ...v, done: !v.done } : v,
+                              ),
+                            )
+                          }
+                        />
+                        {s.name}
+                      </label>
+                      <button
+                        aria-label={"Supprimer l’étape " + s.name}
+                        type="button"
+                        onClick={() =>
+                          field(
+                            "steps",
+                            form.steps.filter((_, j) => i !== j),
+                          )
+                        }
+                      >
+                        <X size={15} />
+                      </button>
+                    </div>
+                  ))}
+                  <div>
+                    <input
+                      aria-label="Nouvelle étape"
+                      placeholder="Ajouter une étape…"
+                      maxLength={120}
+                      value={step}
+                      onChange={(e) => setStep(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") {
+                          e.preventDefault();
+                          addStep();
+                        }
+                      }}
+                    />
+                    <button
+                      type="button"
+                      onClick={addStep}
+                      aria-label="Ajouter l’étape"
+                    >
+                      <Plus size={18} />
+                    </button>
+                  </div>
+                </div>
+              </>
+            )}
+            {err && <p role="alert">{err}</p>}
+            <div className="modal-actions">
+              <button type="button" className="secondary" onClick={close}>
+                Annuler
+              </button>
+              <button className="primary" disabled={busy}>
+                {busy ? "Enregistrement…" : "Enregistrer"}
+              </button>
+            </div>
+          </form>
+        )}
+      </div>
+    </dialog>
+  );
+}
