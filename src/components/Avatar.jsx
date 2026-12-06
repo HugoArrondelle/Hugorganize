@@ -19,7 +19,13 @@ export default function Avatar({ p, people }) {
           5)
       }
     >
-      {p ? initials(p.name) : "–"}
+      {p?.avatar ? (
+        <img src={p.avatar} alt={p.name} />
+      ) : p ? (
+        initials(p.name)
+      ) : (
+        "–"
+      )}
     </span>
   );
 }

@@ -1,57 +1,82 @@
-import { createReviewState, reviewCycles } from "../shared/dcr.js";
+import { createReviewState, reviewCycles, firstReview } from "../shared/dcr.js";
+import { changeCycle } from "./review-cycle.mjs";
 import dcrRoutes from "./dcr.mjs";
+import teamRoutes from "./team-routes.mjs";
 import { Router } from "express";
 import { randomUUID } from "node:crypto";
-import { list, put, has, findTask, updateTask } from "./database.mjs";
+import { list, put, findTask, updateTask, findItem, db } from "./database.mjs";
+import { externalLinks } from "./auth.mjs";
+import {
+  isAdmin,
+  canSeeProject,
+  canEditTask,
+  canAssign,
+} from "./permissions.mjs";
 const app = Router();
 app.use(dcrRoutes);
+app.use(teamRoutes);
 const label = (v, max = 120) =>
-  typeof v === "string" && v.trim().length > 0 && v.trim().length <= max;
-app.get("/api/workspace", (_, res) =>
+  typeof v === "string" && v.trim().length > 0 && v.length <= max;
+app.get("/api/workspace", (req, res) => {
+  const projects = list("projects").filter((p) => canSeeProject(req.user, p));
+  const teams = list("teams").filter(
+    (t) => isAdmin(req.user) || req.user.teamIds.includes(t.id),
+  );
+  const people = list("people").filter(
+    (p) =>
+      isAdmin(req.user) ||
+      p.id === req.user.id ||
+      p.teamIds?.some((id) => req.user.teamIds.includes(id)),
+  );
+  const accounts = new Set(
+    db
+      .prepare("SELECT person FROM accounts")
+      .all()
+      .map((row) => row.person),
+  );
   res.set("Cache-Control", "no-store").json({
-    projects: list("projects"),
-    people: list("people"),
-    tasks: list("tasks"),
-  }),
-);
-app.post("/api/:kind", (req, res) => {
-  const { kind } = req.params,
-    b = req.body || {},
-    id = randomUUID();
-  let item;
-  if (kind === "people" && label(b.name, 60))
-    item = { id, name: b.name.trim() };
+    projects,
+    teams,
+    people: people.map((p) => ({ ...p, hasAccount: accounts.has(p.id) })),
+    tasks: list("tasks").filter((t) =>
+      projects.some((p) => p.id === t.project),
+    ),
+    me: req.user,
+    externalLinks: externalLinks(req.user.id),
+  });
+});
+app.post("/api/projects", (req, res) => {
+  if (!isAdmin(req.user))
+    return res
+      .status(403)
+      .json({ error: "Seul un admin peut créer un projet." });
+  const b = req.body || {};
   if (
-    kind === "projects" &&
-    label(b.name) &&
-    label(b.category, 30) &&
-    ["coral", "mint", "violet"].includes(b.color)
+    !label(b.name) ||
+    !label(b.category, 30) ||
+    !["coral", "mint", "violet"].includes(b.color) ||
+    !findItem("teams", b.teamId)
   )
-    item = {
-      id,
-      name: b.name.trim(),
-      category: b.category.trim(),
-      color: b.color,
-    };
-  if (kind === "tasks" && validTask(b)) item = taskData(b, id, 1);
-  if (!item)
     return res
       .status(400)
-      .json({ error: "Vérifiez les champs du formulaire." });
-  put(kind, item);
+      .json({ error: "Renseignez le projet et son équipe." });
+  const item = {
+    id: randomUUID(),
+    name: b.name.trim(),
+    category: b.category.trim(),
+    color: b.color,
+    teamId: b.teamId,
+  };
+  put("projects", item);
   res.status(201).json(item);
 });
 function validTask(b) {
   return (
     label(b.name) &&
-    (b.reviewCycle === undefined ||
-      Object.hasOwn(reviewCycles, b.reviewCycle)) &&
-    (!b.reviewCycle ||
-      b.reviewCycle === "none" ||
-      (label(b.manager) && has("people", b.manager) && b.status !== "done")) &&
-    (b.reviewCycle !== "none" || b.status !== "review") &&
-    has("projects", b.project) &&
-    (!b.person || has("people", b.person)) &&
+    (!b.reviewCycle || Object.hasOwn(reviewCycles, b.reviewCycle)) &&
+    findItem("projects", b.project) &&
+    (!b.person || findItem("people", b.person)) &&
+    typeof b.date === "string" &&
     /^\d{4}-\d{2}-\d{2}$/.test(b.date) &&
     !Number.isNaN(Date.parse(b.date)) &&
     ["todo", "doing", "review", "done"].includes(b.status) &&
@@ -83,37 +108,85 @@ function taskData(b, id, revision) {
       ...(s.date ? { date: s.date } : {}),
     })),
     revision,
-    ...(b.reviewCycle !== undefined ? { reviewCycle: b.reviewCycle } : {}),
-    ...(b.reviewCycle && b.reviewCycle !== "none"
-      ? {
-          dcr: {
-            ...createReviewState(b.reviewCycle, b.manager),
-            phase: b.status === "review" ? "reading" : "ready",
-          },
-        }
-      : {}),
+    reviewCycle: b.reviewCycle || "none",
   };
 }
-app.put("/api/tasks/:id", (req, res) => {
-  const prev = findTask(req.params.id);
-  if (!prev) return res.sendStatus(404);
-  if (prev.dcr)
+app.post("/api/tasks", (req, res) => {
+  const b = req.body || {},
+    project = findItem("projects", b.project);
+  if (!canSeeProject(req.user, project)) return res.sendStatus(404);
+  if (!isAdmin(req.user) && b.person !== req.user.id)
+    return res
+      .status(403)
+      .json({ error: "Assignez votre nouvelle tâche à votre profil." });
+  if (
+    !validTask(b) ||
+    !canAssign(b.person, project) ||
+    (b.reviewCycle && b.reviewCycle !== "none" && b.status === "done") ||
+    ((!b.reviewCycle || b.reviewCycle === "none") && b.status === "review")
+  )
     return res
       .status(400)
-      .json({ error: "Utilisez le suivi de relecture de cette étape." });
-  const b = req.body;
+      .json({ error: "Vérifiez la tâche, son cycle et son responsable." });
+  const next = changeCycle(null, taskData(b, randomUUID(), 1), req.user.id);
+  if (next.dcr && next.status === "review" && firstReview(next) === 2)
+    next.dcr.sentAt = new Date().toISOString();
+  put("tasks", next);
+  res.status(201).json(next);
+});
+app.put("/api/tasks/:id", (req, res) => {
+  const prev = findTask(req.params.id),
+    b = req.body || {};
+  if (!prev || !canSeeProject(req.user, findItem("projects", prev.project)))
+    return res.sendStatus(404);
+  if (!canEditTask(req.user, prev))
+    return res
+      .status(403)
+      .json({ error: "Vous pouvez modifier uniquement vos tâches." });
   if (prev.revision !== b.revision)
     return res.status(409).json({
-      error:
-        "Cette tâche a changé. Fermez la fenêtre puis rouvrez-la pour voir la dernière version.",
+      error: "Cette tâche a changé. Rechargez sa fiche avant de modifier.",
     });
-  if (!validTask(b))
+  if (
+    !isAdmin(req.user) &&
+    (b.person !== req.user.id || b.project !== prev.project)
+  )
+    return res.status(403).json({
+      error:
+        "Seul un admin peut réassigner ou déplacer une tâche vers un autre projet.",
+    });
+  const project = findItem("projects", b.project);
+  if (
+    !validTask(b) ||
+    !canSeeProject(req.user, project) ||
+    !canAssign(b.person, project)
+  )
     return res.status(400).json({ error: "Vérifiez les champs de la tâche." });
-  const next = {
-    ...taskData(b, prev.id, prev.revision + 1),
-    ...(prev.dcrId ? { dcrId: prev.dcrId } : {}),
-  };
+  const data = taskData(b, prev.id, prev.revision + 1);
+  data.reviewCycle =
+    b.reviewCycle ?? prev.reviewCycle ?? (prev.dcr ? "full" : "none");
+  if (data.reviewCycle === "none" && data.status === "review" && !prev.dcr)
+    return res
+      .status(400)
+      .json({ error: "Choisissez un cycle pour passer en relecture." });
+  const next = changeCycle(prev, data, req.user.id);
+  if (prev.dcrId) next.dcrId = prev.dcrId;
   updateTask(next);
   res.json(next);
+});
+app.post("/api/tasks/:id/claim", (req, res) => {
+  const task = findTask(req.params.id);
+  if (!task || !canSeeProject(req.user, findItem("projects", task.project)))
+    return res.sendStatus(404);
+  if (task.person)
+    return res.status(409).json({ error: "Cette tâche est déjà assignée." });
+  if (task.revision !== req.body?.revision)
+    return res
+      .status(409)
+      .json({ error: "Cette tâche a changé. Actualisez la page." });
+  task.person = req.user.id;
+  task.revision++;
+  updateTask(task);
+  res.json(task);
 });
 export default app;

@@ -1,0 +1,141 @@
+import { Router } from "express";
+import { randomUUID } from "node:crypto";
+import { list, put, findItem, saveItem, transaction, db } from "./database.mjs";
+import {
+  requireAdmin,
+  emailValid,
+  passwordValid,
+  hashPassword,
+} from "./auth.mjs";
+import { isAdmin } from "./permissions.mjs";
+const router = Router();
+const nameValid = (v) =>
+  typeof v === "string" && v.trim().length > 0 && v.length <= 60;
+function avatarValid(value) {
+  if (value === "") return true;
+  if (typeof value !== "string" || value.length > 400000) return false;
+  const m = value.match(
+    /^data:image\/(png|jpeg|webp);base64,([A-Za-z0-9+/]+={0,2})$/,
+  );
+  if (!m) return false;
+  const b = Buffer.from(m[2], "base64");
+  return m[1] === "png"
+    ? b.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]))
+    : m[1] === "jpeg"
+      ? b[0] === 255 && b[1] === 216 && b[2] === 255
+      : b.subarray(0, 4).toString() === "RIFF" &&
+        b.subarray(8, 12).toString() === "WEBP";
+}
+router.post("/api/teams", requireAdmin, (req, res) => {
+  if (!nameValid(req.body?.name))
+    return res.status(400).json({ error: "Indiquez le nom de l’équipe." });
+  const item = { id: randomUUID(), name: req.body.name.trim() };
+  put("teams", item);
+  res.status(201).json(item);
+});
+router.put("/api/teams/:id", requireAdmin, (req, res) => {
+  const prev = findItem("teams", req.params.id);
+  if (!prev) return res.sendStatus(404);
+  if (!nameValid(req.body?.name))
+    return res.status(400).json({ error: "Nom d’équipe invalide." });
+  const next = { ...prev, name: req.body.name.trim() };
+  saveItem("teams", next);
+  res.json(next);
+});
+async function savePerson(req, res) {
+  const prev = req.params.id ? findItem("people", req.params.id) : null;
+  if (req.params.id && !prev) return res.sendStatus(404);
+  if (!isAdmin(req.user) && prev?.id !== req.user.id)
+    return res
+      .status(403)
+      .json({ error: "Vous pouvez modifier uniquement votre profil." });
+  const b = req.body || {};
+  if (
+    !nameValid(b.name) ||
+    !emailValid(b.email) ||
+    (b.avatar !== undefined && !avatarValid(b.avatar))
+  )
+    return res.status(400).json({
+      error: "Vérifiez le nom, l’e-mail et la photo (JPEG, PNG ou WebP).",
+    });
+  const email = b.email.trim().toLowerCase();
+  if (
+    list("people").some(
+      (p) => p.id !== prev?.id && p.email?.toLowerCase() === email,
+    )
+  )
+    return res.status(409).json({ error: "Cet e-mail est déjà utilisé." });
+  const role = isAdmin(req.user) ? b.role || prev?.role || "user" : prev.role;
+  const teamIds = isAdmin(req.user)
+    ? b.teamIds || prev?.teamIds || []
+    : prev.teamIds;
+  if (
+    !["admin", "user"].includes(role) ||
+    !Array.isArray(teamIds) ||
+    !teamIds.every((id) => typeof id === "string" && findItem("teams", id))
+  )
+    return res.status(400).json({ error: "Rôle ou équipes invalides." });
+  if (
+    prev?.role === "admin" &&
+    role !== "admin" &&
+    !list("people").some(
+      (p) =>
+        p.id !== prev.id &&
+        p.role === "admin" &&
+        db.prepare("SELECT person FROM accounts WHERE person=?").get(p.id),
+    )
+  )
+    return res.status(400).json({ error: "Conservez au moins un admin." });
+  if (b.password && !isAdmin(req.user))
+    return res
+      .status(403)
+      .json({ error: "Utilisez le formulaire de changement de mot de passe." });
+  if (b.password && !passwordValid(b.password))
+    return res
+      .status(400)
+      .json({ error: "Le mot de passe doit contenir au moins 10 caractères." });
+  const hash = b.password ? await hashPassword(b.password) : null;
+  const next = {
+    ...prev,
+    id: prev?.id || randomUUID(),
+    name: b.name.trim(),
+    email,
+    role,
+    teamIds: [...new Set(teamIds)],
+    avatar: b.avatar ?? prev?.avatar ?? "",
+  };
+  transaction(() => {
+    if (prev) saveItem("people", next);
+    else put("people", next);
+    const old = db
+      .prepare("SELECT person FROM accounts WHERE person=?")
+      .get(next.id);
+    if (old)
+      db.prepare("UPDATE accounts SET email=? WHERE person=?").run(
+        email,
+        next.id,
+      );
+    if (hash) {
+      db.prepare(
+        "INSERT INTO accounts VALUES(?,?,?) ON CONFLICT(person) DO UPDATE SET password=excluded.password,email=excluded.email",
+      ).run(next.id, email, hash);
+      db.prepare("DELETE FROM sessions WHERE person=? AND person<>?").run(
+        next.id,
+        req.user.id,
+      );
+    }
+  });
+  res.status(prev ? 200 : 201).json(next);
+}
+router.post("/api/people", requireAdmin, savePerson);
+router.put("/api/people/:id", savePerson);
+router.put("/api/projects/:id/team", requireAdmin, (req, res) => {
+  const p = findItem("projects", req.params.id),
+    team = findItem("teams", req.body?.teamId);
+  if (!p || !team)
+    return res.status(400).json({ error: "Projet ou équipe introuvable." });
+  const next = { ...p, teamId: team.id };
+  saveItem("projects", next);
+  res.json(next);
+});
+export default router;

@@ -1,4 +1,5 @@
-import React, { useState } from "react";
+import { canModifyTask } from "../../shared/permissions";
+import React, { useState, useEffect } from "react";
 import { Plus, Trash2, CheckCheck, Save, CircleCheck } from "lucide-react";
 import { saveItem } from "../api";
 import { statuses } from "../tasks";
@@ -9,11 +10,16 @@ export default function TaskEditor({ task, projects, people, me, saved }) {
     ...task,
     steps: task.steps.map((s) => ({ ...s })),
   });
+  const [dirty, setDirty] = useState(false);
+  useEffect(() => {
+    if (!dirty) setForm({ ...task, steps: task.steps.map((s) => ({ ...s })) });
+  }, [task.id, task.revision, dirty]);
   const [step, setStep] = useState(""),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false),
     [success, setSuccess] = useState(false);
   function change(key, value) {
+    setDirty(true);
     setForm((f) => ({ ...f, [key]: value }));
     setSuccess(false);
   }
@@ -47,6 +53,7 @@ export default function TaskEditor({ task, projects, people, me, saved }) {
       setForm(result);
       setStep("");
       await saved();
+      setDirty(false);
       setSuccess(true);
     } catch (e) {
       setError(e.message);
@@ -56,7 +63,7 @@ export default function TaskEditor({ task, projects, people, me, saved }) {
   }
   return (
     <form className="task-editor" onSubmit={submit}>
-      <section className="surface">
+      <fieldset disabled={!canModifyTask(me, task) || busy} className="surface">
         <h2>Informations de la tâche</h2>
         <label>
           Nom de la tâche
@@ -71,6 +78,7 @@ export default function TaskEditor({ task, projects, people, me, saved }) {
           <label>
             Projet
             <select
+              disabled={me.role !== "admin"}
               value={form.project}
               onChange={(e) => change("project", e.target.value)}
             >
@@ -87,12 +95,14 @@ export default function TaskEditor({ task, projects, people, me, saved }) {
               value={form.person}
               onChange={(e) => change("person", e.target.value)}
             >
-              <option value="">Non assignée</option>
-              {people.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.name}
-                </option>
-              ))}
+              {me.role === "admin" && <option value="">Non assignée</option>}
+              {people
+                .filter((p) => me.role === "admin" || p.id === me.id)
+                .map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.name}
+                  </option>
+                ))}
             </select>
           </label>
         </div>
@@ -100,6 +110,10 @@ export default function TaskEditor({ task, projects, people, me, saved }) {
           <label>
             Statut
             <select
+              disabled={
+                Boolean(task.dcr) &&
+                form.reviewCycle === (task.reviewCycle || "full")
+              }
               aria-label="Statut"
               value={form.status}
               onChange={(e) => change("status", e.target.value)}
@@ -137,6 +151,7 @@ export default function TaskEditor({ task, projects, people, me, saved }) {
         <label>
           Cycle de relecture
           <select
+            aria-label="Cycle de relecture"
             value={form.reviewCycle || "none"}
             onChange={(e) => {
               change("reviewCycle", e.target.value);
@@ -151,8 +166,8 @@ export default function TaskEditor({ task, projects, people, me, saved }) {
             ))}
           </select>
         </label>
-      </section>
-      <section className="surface">
+      </fieldset>
+      <fieldset disabled={!canModifyTask(me, task) || busy} className="surface">
         <div className="section-head">
           <h2>
             <CheckCheck size={20} /> Étapes
@@ -221,20 +236,22 @@ export default function TaskEditor({ task, projects, people, me, saved }) {
             Ajouter
           </button>
         </div>
-      </section>
-      <div className="editor-footer">
-        {error && <p role="alert">{error}</p>}
-        {success && (
-          <span role="status">
-            <CircleCheck size={16} />
-            Modifications enregistrées
-          </span>
-        )}
-        <button disabled={busy} className="primary">
-          <Save size={16} />
-          {busy ? "Enregistrement…" : "Enregistrer les modifications"}
-        </button>
-      </div>
+      </fieldset>
+      {canModifyTask(me, task) && (
+        <div className="editor-footer">
+          {error && <p role="alert">{error}</p>}
+          {success && (
+            <span role="status">
+              <CircleCheck size={16} />
+              Modifications enregistrées
+            </span>
+          )}
+          <button disabled={busy} className="primary">
+            <Save size={16} />
+            {busy ? "Enregistrement…" : "Enregistrer les modifications"}
+          </button>
+        </div>
+      )}
     </form>
   );
 }

@@ -41,3 +41,19 @@ function transaction(fn) {
   }
 }
 export { list, put, has, findTask, updateTask, transaction };
+
+function findItem(kind, id) {
+  if (typeof id !== "string") return null;
+  const row = db
+    .prepare("SELECT data FROM items WHERE kind=? AND id=?")
+    .get(kind, id);
+  return row ? JSON.parse(row.data) : null;
+}
+function saveItem(kind, item) {
+  db.prepare("UPDATE items SET data=? WHERE kind=? AND id=?").run(
+    JSON.stringify(item),
+    kind,
+    item.id,
+  );
+}
+export { db, findItem, saveItem };

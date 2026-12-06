@@ -1,3 +1,5 @@
+import { accountRequest } from "../api";
+import { useState } from "react";
 import React from "react";
 import { ArrowRight, CheckCheck, Clock3, Layers, ScanEye } from "lucide-react";
 import Avatar from "../components/Avatar";
@@ -6,11 +8,28 @@ import { nextAction } from "../../shared/dcr";
 
 export default function ProjectOverview({
   project,
+  teams,
+  me,
+  refresh,
   tasks,
   people,
   edit,
   chooseView,
 }) {
+  const [teamError, setTeamError] = useState("");
+  async function assignTeam(teamId) {
+    try {
+      await accountRequest(
+        "projects/" + project.id + "/team",
+        { teamId },
+        "PUT",
+      );
+      await refresh();
+      setTeamError("");
+    } catch (e) {
+      setTeamError(e.message);
+    }
+  }
   const done = tasks.filter((t) => t.status === "done").length;
   const late = tasks.filter((t) => due(t) === "late");
   const next = tasks
@@ -21,6 +40,27 @@ export default function ProjectOverview({
   const members = people.filter((p) => tasks.some((t) => t.person === p.id));
   return (
     <div className="project-overview">
+      {me.role === "admin" ? (
+        <label className="project-team-choice">
+          Équipe du projet
+          <select
+            aria-label="Équipe du projet"
+            value={project.teamId}
+            onChange={(e) => assignTeam(e.target.value)}
+          >
+            {teams.map((t) => (
+              <option key={t.id} value={t.id}>
+                {t.name}
+              </option>
+            ))}
+          </select>
+        </label>
+      ) : (
+        <p className="muted">
+          {teams.find((t) => t.id === project.teamId)?.name}
+        </p>
+      )}
+      {teamError && <p role="alert">{teamError}</p>}
       <div className="metrics">
         {[
           [Layers, "Tâches", tasks.length, "board"],

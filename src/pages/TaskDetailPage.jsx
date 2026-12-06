@@ -1,3 +1,7 @@
+import ReviewHistory from "../components/ReviewHistory";
+import { canModifyTask } from "../../shared/permissions";
+import { accountRequest } from "../api";
+import { useState } from "react";
 import React from "react";
 import { ArrowLeft, CalendarDays, FolderOpen, UserRound } from "lucide-react";
 import TaskEditor from "../components/TaskEditor";
@@ -7,6 +11,7 @@ import { due, statuses, fmt, parse } from "../tasks";
 import {
   reviews,
   firstReview,
+  lastReview,
   reviewCycles,
   nextAction,
 } from "../../shared/dcr";
@@ -19,6 +24,17 @@ export default function TaskDetailPage({
   refresh,
   go,
 }) {
+  const [claimError, setClaimError] = useState("");
+  async function claim() {
+    try {
+      await accountRequest("tasks/" + task.id + "/claim", {
+        revision: task.revision,
+      });
+      await refresh();
+    } catch (e) {
+      setClaimError(e.message);
+    }
+  }
   const project = projects.find((p) => p.id === task.project);
   const person = people.find((p) => p.id === task.person);
   return (
@@ -27,16 +43,36 @@ export default function TaskDetailPage({
         <ArrowLeft size={16} />
         Retour à {project?.name}
       </button>
+      {!canModifyTask(me, task) && (
+        <p className="muted">
+          Consultation · seul le responsable ou un admin peut modifier cette
+          tâche.
+        </p>
+      )}
+      {!task.person && (
+        <button className="primary" onClick={claim}>
+          M’assigner cette tâche
+        </button>
+      )}
+      {claimError && <p role="alert">{claimError}</p>}
       <div className="task-detail-layout">
         <div>
           {task.dcr ? (
             <>
+              <TaskEditor
+                key={task.id + "-editor"}
+                task={task}
+                projects={projects}
+                people={people}
+                me={me}
+                saved={refresh}
+              />
               <section className="surface review-pipeline">
                 <h2>Parcours de relecture</h2>
                 <p className="muted">{nextAction(task)}</p>
                 <ol>
                   {reviews.map((name, i) =>
-                    i < firstReview(task) ? null : (
+                    i < firstReview(task) || i > lastReview(task) ? null : (
                       <li
                         key={name}
                         className={
@@ -66,14 +102,17 @@ export default function TaskDetailPage({
               />
             </>
           ) : (
-            <TaskEditor
-              key={task.id}
-              task={task}
-              projects={projects}
-              people={people}
-              me={me}
-              saved={refresh}
-            />
+            <>
+              <TaskEditor
+                key={task.id}
+                task={task}
+                projects={projects}
+                people={people}
+                me={me}
+                saved={refresh}
+              />
+              <ReviewHistory history={task.reviewHistory} people={people} />
+            </>
           )}
         </div>
         <section className="surface task-facts">
@@ -96,7 +135,11 @@ export default function TaskDetailPage({
           <div>
             <CalendarDays size={17} />
             <span>
-              <small>{task.dcr ? "Envoi au client" : "Échéance"}</small>
+              <small>
+                {task.dcr && task.reviewCycle !== "internal"
+                  ? "Envoi au client"
+                  : "Échéance"}
+              </small>
               <b className={due(task)}>
                 {fmt(parse(task.date), {
                   day: "numeric",

@@ -1,8 +1,16 @@
+import {
+  canEditTask,
+  canSeeProject,
+  canAssign,
+  isAdmin,
+} from "./permissions.mjs";
+import { findItem } from "./database.mjs";
 import { Router } from "express";
 import { randomUUID } from "node:crypto";
 import { findTask, has, put, transaction, updateTask } from "./database.mjs";
 import {
   actions,
+  lastReview,
   stages,
   nextReviewPosition,
   reviewCycles,
@@ -20,15 +28,20 @@ const validDate = (d) =>
 router.post("/api/projects/:id/dcr", (req, res) => {
   const project = req.params.id,
     { manager, items } = req.body || {};
-  if (!has("projects", project)) return res.sendStatus(404);
+  const projectData = findItem("projects", project);
+  if (!canSeeProject(req.user, projectData)) return res.sendStatus(404);
+  if (!isAdmin(req.user))
+    return res.status(403).json({ error: "Seul un admin peut créer une DCR." });
   if (
     !member(manager) ||
+    !canAssign(manager, projectData) ||
     !Array.isArray(items) ||
     items.length !== stages.length ||
     !items.every(
       (i) =>
         i &&
         member(i.person) &&
+        canAssign(i.person, projectData) &&
         validDate(i.date) &&
         (i.reviewCycle === undefined ||
           Object.hasOwn(reviewCycles, i.reviewCycle)),
@@ -70,7 +83,16 @@ router.post("/api/projects/:id/dcr", (req, res) => {
 router.post("/api/tasks/:id/review-position", (req, res) => {
   const task = findTask(req.params.id),
     b = req.body || {};
-  if (!task?.dcr) return res.sendStatus(404);
+  if (
+    !task?.dcr ||
+    !canSeeProject(req.user, findItem("projects", task.project))
+  )
+    return res.sendStatus(404);
+  if (!canEditTask(req.user, task))
+    return res
+      .status(403)
+      .json({ error: "Vous pouvez modifier uniquement vos tâches." });
+  b.actor = req.user.id;
   if (task.revision !== b.revision)
     return res
       .status(409)
@@ -91,7 +113,11 @@ router.post("/api/tasks/:id/review-position", (req, res) => {
       .status(400)
       .json({ error: "Déplacez le document vers la prochaine relecture." });
   const d = task.dcr;
-  if (b.target === 5 && ![d.manager, task.person].includes(b.actor))
+  if (
+    b.target === 5 &&
+    !isAdmin(req.user) &&
+    ![d.manager, task.person].includes(b.actor)
+  )
     return res
       .status(403)
       .json({ error: "Clôture réservée au responsable et au rédacteur." });
@@ -118,7 +144,16 @@ router.post("/api/tasks/:id/review-position", (req, res) => {
 router.post("/api/tasks/:id/review", (req, res) => {
   const task = findTask(req.params.id),
     b = req.body || {};
-  if (!task?.dcr) return res.sendStatus(404);
+  if (
+    !task?.dcr ||
+    !canSeeProject(req.user, findItem("projects", task.project))
+  )
+    return res.sendStatus(404);
+  if (!canEditTask(req.user, task))
+    return res
+      .status(403)
+      .json({ error: "Vous pouvez modifier uniquement vos tâches." });
+  b.actor = req.user.id;
   if (task.revision !== b.revision)
     return res
       .status(409)
@@ -128,7 +163,11 @@ router.post("/api/tasks/:id/review", (req, res) => {
     return res
       .status(400)
       .json({ error: "Transition indisponible pour cette étape." });
-  if (b.action === "close" && ![d.manager, task.person].includes(b.actor))
+  if (
+    b.action === "close" &&
+    !isAdmin(req.user) &&
+    ![d.manager, task.person].includes(b.actor)
+  )
     return res.status(403).json({
       error: "Le responsable ou le rédacteur doit enregistrer l’accord final.",
     });
@@ -160,7 +199,7 @@ router.post("/api/tasks/:id/review", (req, res) => {
     event.note = b.note.trim();
     d.phase = b.action === "remarks" ? "corrections" : "ready";
     d.newTag = true;
-    if (b.action === "resolve" && d.round < 3) {
+    if (b.action === "resolve" && d.round < lastReview(task)) {
       d.round++;
       d.reviewer = "";
     }

@@ -15,7 +15,12 @@ export default function WorkspaceDialog({
 }) {
   const { type, item } = modal,
     [form, setForm] = useState(
-      item || { name: "", category: "Design", color: "coral" },
+      item || {
+        name: "",
+        category: "Design",
+        color: "coral",
+        teamId: db.teams[0]?.id,
+      },
     ),
     [step, setStep] = useState(""),
     [err, setErr] = useState(""),
@@ -119,6 +124,21 @@ export default function WorkspaceDialog({
             {type === "project" && (
               <>
                 <label>
+                  Équipe
+                  <select
+                    required
+                    aria-label="Équipe"
+                    value={form.teamId || db.teams[0]?.id || ""}
+                    onChange={(e) => field("teamId", e.target.value)}
+                  >
+                    {db.teams.map((t) => (
+                      <option key={t.id} value={t.id}>
+                        {t.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label>
                   Catégorie
                   <input
                     required
@@ -188,12 +208,16 @@ export default function WorkspaceDialog({
                       value={form.person}
                       onChange={(e) => field("person", e.target.value)}
                     >
-                      <option value="">Non assignée</option>
-                      {db.people.map((p) => (
-                        <option key={p.id} value={p.id}>
-                          {p.name}
-                        </option>
-                      ))}
+                      {me.role === "admin" && (
+                        <option value="">Non assignée</option>
+                      )}
+                      {db.people
+                        .filter((p) => me.role === "admin" || p.id === me.id)
+                        .map((p) => (
+                          <option key={p.id} value={p.id}>
+                            {p.name}
+                          </option>
+                        ))}
                     </select>
                   </label>
                   <label>

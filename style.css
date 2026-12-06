@@ -1640,3 +1640,150 @@ p[role="alert"] {
 .overview-create {
   margin-bottom: 18px;
 }
+.login-page {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  max-width: none;
+  padding: 30px;
+}
+.login-card {
+  width: min(440px, 100%);
+  display: grid;
+  gap: 20px;
+}
+.login-card h1 {
+  font-size: 29px;
+  letter-spacing: -0.7px;
+}
+.login-card form {
+  margin-top: 5px;
+}
+.oauth-buttons {
+  display: grid;
+  gap: 10px;
+  border-top: 1px solid var(--border);
+  padding-top: 18px;
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.avatar {
+  overflow: hidden;
+}
+.avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.person-editor {
+  margin-top: 20px;
+}
+.photo-editor {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.photo-editor .avatar {
+  width: 70px;
+  height: 70px;
+  font-size: 23px;
+}
+.photo-editor input[type="file"] {
+  max-width: 220px;
+  font-size: 12px;
+}
+.person-editor fieldset {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+}
+.check-label {
+  display: flex !important;
+  align-items: center;
+  gap: 10px;
+}
+.team-toolbar {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+.team-summaries {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 16px;
+  margin-bottom: 25px;
+}
+.team-summaries p {
+  margin-top: 9px;
+}
+.person-card {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+}
+.person-card h3 {
+  margin: 0;
+}
+.person-card .avatar {
+  width: 60px;
+  height: 60px;
+  font-size: 20px;
+}
+.profile-security {
+  display: grid;
+  gap: 20px;
+  align-content: start;
+}
+.profile-security form {
+  margin-top: 20px;
+}
+.provider-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-content: space-between;
+  margin: 18px 0;
+  font-size: 13px;
+}
+.task-editor fieldset {
+  margin: 0;
+  min-width: 0;
+}
+.task-editor fieldset:disabled {
+  opacity: 0.8;
+}
+.task-detail-layout .review-pipeline {
+  margin-top: 20px;
+}
+[data-theme="dark"] .person-editor fieldset {
+  color: #e3e7ed;
+}
+.review-history {
+  margin-top: 20px;
+}
+.review-history ol {
+  padding-left: 22px;
+}
+.review-history li {
+  padding: 14px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+}
+.review-history li span {
+  display: block;
+  color: var(--muted);
+  margin: 7px 0;
+}
+.project-team-choice {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  font-size: 13px;
+  color: var(--muted);
+}

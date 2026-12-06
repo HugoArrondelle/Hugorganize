@@ -36,12 +36,14 @@ export default function Sidebar({
         <div className="side-rule" />
         <div className="side-label side-group">
           MES PROJETS
-          <button
-            title="Nouveau projet"
-            onClick={() => setModal({ type: "project" })}
-          >
-            <Plus size={15} />
-          </button>
+          {me.role === "admin" && (
+            <button
+              title="Nouveau projet"
+              onClick={() => setModal({ type: "project" })}
+            >
+              <Plus size={15} />
+            </button>
+          )}
         </div>
         <nav className="project-nav">
           {projects.map((p) => (
@@ -61,13 +63,15 @@ export default function Sidebar({
         className="profile"
         onClick={() => {
           setMobile(false);
-          setModal({ type: "profile" });
+          go("profile");
         }}
       >
         <Avatar p={me} people={people} />
         <span>
           <b>{me.name}</b>
-          <small>Membre de l’équipe</small>
+          <small>
+            {me.role === "admin" ? "Admin · toutes les équipes" : "Mon profil"}
+          </small>
         </span>
         <ChevronDown size={16} />
       </button>

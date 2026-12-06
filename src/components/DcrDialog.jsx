@@ -1,3 +1,4 @@
+import { canModifyTask } from "../../shared/permissions";
 import React, { useEffect, useRef, useState } from "react";
 import {
   reviewCycles,
@@ -76,11 +77,15 @@ export default function DcrDialog({
       stages.map(() => ({ person: me.id, date: "", reviewCycle: "full" })),
     ),
     [manager, setManager] = useState(me.id);
-  const options = task
-    ? actions(task).filter(
-        (a) => a !== "close" || [task.dcr.manager, task.person].includes(me.id),
-      )
-    : [];
+  const options =
+    task && canModifyTask(me, task)
+      ? actions(task).filter(
+          (a) =>
+            a !== "close" ||
+            me.role === "admin" ||
+            [task.dcr.manager, task.person].includes(me.id),
+        )
+      : [];
   const [action, setAction] = useState(initialAction || options[0]),
     [reviewer, setReviewer] = useState(task?.dcr.round < 2 ? me.id : ""),
     [note, setNote] = useState(""),

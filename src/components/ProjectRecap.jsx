@@ -1,6 +1,6 @@
 import React from "react";
 import { Check, Circle } from "lucide-react";
-import { reviews, firstReview } from "../../shared/dcr";
+import { reviews, firstReview, lastReview } from "../../shared/dcr";
 import { statuses, due, fmt, parse } from "../tasks";
 
 export default function ProjectRecap({ tasks, people, edit }) {
@@ -48,7 +48,8 @@ export default function ProjectRecap({ tasks, people, edit }) {
                   ))}
                   {task.dcr &&
                     reviews.map((label, round) =>
-                      round < firstReview(task) ? null : (
+                      round < firstReview(task) ||
+                      round > lastReview(task) ? null : (
                         <div
                           key={label}
                           className={

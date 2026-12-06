@@ -1,3 +1,4 @@
+import { canModifyTask } from "../../shared/permissions";
 import ProjectOverview from "./ProjectOverview";
 import ProjectRecap from "../components/ProjectRecap";
 import ProjectBadge, { projectStyle } from "../components/ProjectBadge";
@@ -15,6 +16,7 @@ export default function TasksPage({
   refresh,
   newDcr,
   projects,
+  teams,
   tasks,
   people,
   page,
@@ -36,6 +38,7 @@ export default function TasksPage({
     localStorage.setItem(preferenceKey, value);
     setView(value);
   }
+  const [teamFilter, setTeamFilter] = useState("all");
   const [projectFilter, setProjectFilter] = useState("all");
   const [focusId, setFocusId] = useState(null);
   const [boardError, setBoardError] = useState("");
@@ -44,7 +47,7 @@ export default function TasksPage({
     const task = rows.find(
       (t) => t.id === e.dataTransfer.getData("text/plain"),
     );
-    if (!task || task.status === status) return;
+    if (!task || task.status === status || !canModifyTask(me, task)) return;
     setBoardError("");
     try {
       if (task.dcr) {
@@ -98,6 +101,8 @@ export default function TasksPage({
     )
     .filter(
       (t) =>
+        (teamFilter === "all" ||
+          projects.find((p) => p.id === t.project)?.teamId === teamFilter) &&
         (projectFilter === "all" || t.project === projectFilter) &&
         (filter === "all" || t.status === filter) &&
         t.name.toLocaleLowerCase().includes(query.toLocaleLowerCase()),
@@ -105,6 +110,7 @@ export default function TasksPage({
     .sort((a, b) => a.date.localeCompare(b.date));
   const canCreateDcr =
     project &&
+    me.role === "admin" &&
     !tasks.some(
       (t) => t.project === project.id && (t.dcrId || (t.dcr && !t.reviewCycle)),
     );
@@ -159,6 +165,23 @@ export default function TasksPage({
         <div className="controls">
           {page === "allboard" && (
             <select
+              aria-label="Filtrer par équipe"
+              value={teamFilter}
+              onChange={(e) => {
+                setTeamFilter(e.target.value);
+                setProjectFilter("all");
+              }}
+            >
+              <option value="all">Toutes les équipes</option>
+              {teams.map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.name}
+                </option>
+              ))}
+            </select>
+          )}
+          {page === "allboard" && (
+            <select
               aria-label="Filtrer par projet"
               value={projectFilter}
               onChange={(e) => setProjectFilter(e.target.value)}
@@ -202,6 +225,9 @@ export default function TasksPage({
       )}
       {project && view === "overview" ? (
         <ProjectOverview
+          teams={teams}
+          me={me}
+          refresh={refresh}
           project={project}
           tasks={tasks.filter((t) => t.project === project.id)}
           people={people}
@@ -246,7 +272,7 @@ export default function TasksPage({
                 .filter((t) => t.status === v)
                 .map((t) => (
                   <button
-                    draggable
+                    draggable={canModifyTask(me, t)}
                     onDragStart={(e) =>
                       e.dataTransfer.setData("text/plain", t.id)
                     }
@@ -277,6 +303,23 @@ export default function TasksPage({
                       } else edit(t);
                     }}
                   >
+                    {page === "allboard" && (
+                      <select
+                        aria-label="Filtrer par équipe"
+                        value={teamFilter}
+                        onChange={(e) => {
+                          setTeamFilter(e.target.value);
+                          setProjectFilter("all");
+                        }}
+                      >
+                        <option value="all">Toutes les équipes</option>
+                        {teams.map((t) => (
+                          <option key={t.id} value={t.id}>
+                            {t.name}
+                          </option>
+                        ))}
+                      </select>
+                    )}
                     {page === "allboard" && (
                       <ProjectBadge id={t.project} projects={projects} />
                     )}

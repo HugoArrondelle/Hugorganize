@@ -1,3 +1,4 @@
+import ProfilePage from "./pages/ProfilePage";
 import TaskDetailPage from "./pages/TaskDetailPage";
 import DcrDialog, { ModalFrame } from "./components/DcrDialog";
 import { nextAction } from "../shared/dcr";
@@ -13,15 +14,12 @@ import DashboardPage from "./pages/DashboardPage";
 import TeamPage from "./pages/TeamPage";
 import TasksPage from "./pages/TasksPage";
 import ProjectsPage from "./pages/ProjectsPage";
-export default function App() {
+export default function App({ providers, logout }) {
   const [db, setDb] = useState(null),
     [error, setError] = useState(""),
     [page, setPage] = useState(location.hash.slice(1) || "dashboard"),
     [modal, setModal] = useState(null),
     [mobile, setMobile] = useState(false),
-    [profile, setProfile] = useState(
-      localStorage.getItem("hug-profile") || "u0",
-    ),
     [pop, setPop] = useState("");
   const req = useRef(0);
   async function refresh() {
@@ -62,6 +60,7 @@ export default function App() {
     window.addEventListener("keydown", esc);
     return () => window.removeEventListener("keydown", esc);
   }, []);
+  const profile = db?.me?.id;
   const lastProfile = useRef(null);
   useEffect(() => {
     if (!db || lastProfile.current === profile) return;
@@ -84,7 +83,7 @@ export default function App() {
       <main className="loading">{error || "Ouverture de votre espace…"}</main>
     );
   const { projects, people, tasks } = db,
-    me = people.find((p) => p.id === profile) || people[0],
+    me = db.me,
     detailTask = tasks.find((t) => "task/" + t.id === page),
     project = projects.find((p) => p.id === (detailTask?.project || page)),
     late = tasks.filter((t) => due(t) === "late");
@@ -98,17 +97,13 @@ export default function App() {
     project?.name ||
     {
       ...Object.fromEntries(nav.map(([k, v]) => [k, v])),
+      profile: "Mon profil",
       alltasks: "Toutes les tâches",
       late: "Tâches en retard",
       week: "Échéances de la semaine",
       doing: "Tâches en cours",
     }[page] ||
     "Tableau de bord";
-  const setMe = (id) => {
-    localStorage.setItem("hug-profile", id);
-    setProfile(id);
-    setPop("");
-  };
   function edit(t) {
     setPop("");
     setModal(null);
@@ -179,6 +174,10 @@ export default function App() {
               </p>
             </div>
             {!detailTask &&
+              page !== "profile" &&
+              page !== "team" &&
+              (me.role === "admin" ||
+                (page !== "projects" && page !== "dashboard")) &&
               (page === "team"
                 ? action("Ajouter un membre", () =>
                     setModal({ type: "member" }),
@@ -211,8 +210,18 @@ export default function App() {
               people={people}
               go={go}
             />
+          ) : page === "profile" ? (
+            <ProfilePage
+              me={me}
+              people={people}
+              teams={db.teams}
+              refresh={refresh}
+              providers={providers}
+              externalLinks={db.externalLinks}
+              logout={logout}
+            />
           ) : page === "team" ? (
-            <TeamPage people={people} tasks={tasks} />
+            <TeamPage {...db} me={me} refresh={refresh} />
           ) : (
             <TasksPage
               refresh={refresh}
@@ -262,7 +271,7 @@ export default function App() {
             db={db}
             me={me}
             close={() => setModal(null)}
-            pick={setMe}
+            pick={() => {}}
             saved={async () => {
               await refresh();
               setModal(null);

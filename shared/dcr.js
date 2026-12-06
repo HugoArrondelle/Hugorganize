@@ -11,6 +11,7 @@ export const reviews = [
   "Qualité client",
 ];
 export const labels = {
+  cycle: "Modification du cycle",
   move: "Déplacement de relecture",
   start: "Commencer le développement",
   reset: "Replacer à faire",
@@ -30,7 +31,7 @@ export function actions(task) {
   if (d.phase === "corrections") return ["resolve"];
   if (d.phase === "ready")
     return [d.round === 2 && !d.sentAt ? "send" : "submit"];
-  return ["remarks", d.round === 3 ? "close" : "approve"];
+  return ["remarks", d.round === lastReview(task) ? "close" : "approve"];
 }
 export function nextAction(t) {
   if (!t.dcr) return t.name;
@@ -47,6 +48,8 @@ export function nextAction(t) {
 }
 
 export function historyLabel(event) {
+  if (event.action === "cycle")
+    return reviewCycles[event.fromCycle] + " → " + reviewCycles[event.toCycle];
   if (event.action !== "move") return labels[event.action];
   const columns = ["Préparation", ...reviews, "Clos"];
   return columns[event.from] + " → " + columns[event.to];
@@ -56,13 +59,18 @@ export const reviewCycles = {
   none: "Aucune relecture",
   full: "Interne puis client",
   client: "Client uniquement",
+  internal: "Interne uniquement",
 };
 export function firstReview(task) {
   return task.reviewCycle === "client" ? 2 : 0;
 }
 export function nextReviewPosition(task) {
   if (task.status === "done") return null;
-  return task.status === "review" ? task.dcr.round + 2 : firstReview(task) + 1;
+  return task.status === "review"
+    ? task.dcr.round === lastReview(task)
+      ? 5
+      : task.dcr.round + 2
+    : firstReview(task) + 1;
 }
 export function createReviewState(cycle, manager) {
   return {
@@ -73,4 +81,17 @@ export function createReviewState(cycle, manager) {
     sentAt: null,
     history: [],
   };
+}
+
+export function lastReview(task) {
+  return task.reviewCycle === "internal" ? 1 : 3;
+}
+export function reviewRounds(cycle) {
+  return cycle === "none"
+    ? []
+    : cycle === "client"
+      ? [2, 3]
+      : cycle === "internal"
+        ? [0, 1]
+        : [0, 1, 2, 3];
 }

@@ -1,3 +1,4 @@
+import { canModifyTask } from "../../shared/permissions";
 import { postDcr } from "../api";
 import React, { useState } from "react";
 import { nextAction, reviews, nextReviewPosition } from "../../shared/dcr";
@@ -78,7 +79,9 @@ export default function ReviewBoard({
                     className={
                       "ticket" + (task.id === focusId ? " focused-task" : "")
                     }
-                    draggable={task.status !== "done"}
+                    draggable={
+                      task.status !== "done" && canModifyTask(me, task)
+                    }
                     onDragStart={(event) =>
                       event.dataTransfer.setData("text/plain", task.id)
                     }
