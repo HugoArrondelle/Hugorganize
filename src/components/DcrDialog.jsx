@@ -1,0 +1,232 @@
+import React, { useEffect, useRef, useState } from "react";
+import { stages, actions, reviews, labels, nextAction } from "../../shared/dcr";
+import { postDcr } from "../api";
+import { key } from "../tasks";
+export function ModalFrame({ title, close, children }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const el = ref.current;
+    el.showModal();
+    return () => el.close();
+  }, []);
+  return (
+    <dialog ref={ref} onCancel={close}>
+      <div className="dialog-inner">
+        <div className="dialog-title">
+          <h2>{title}</h2>
+          <button aria-label="Fermer" onClick={close}>
+            ✕
+          </button>
+        </div>
+        {children}
+      </div>
+    </dialog>
+  );
+}
+function MemberOptions({ people }) {
+  return people.map((p) => (
+    <option key={p.id} value={p.id}>
+      {p.name}
+    </option>
+  ));
+}
+export default function DcrDialog({
+  task,
+  project,
+  people,
+  me,
+  close,
+  saved,
+  initialAction,
+}) {
+  const [items, setItems] = useState(
+      stages.map(() => ({ person: me.id, date: "" })),
+    ),
+    [manager, setManager] = useState(me.id);
+  const options = task
+    ? actions(task).filter(
+        (a) => a !== "close" || [task.dcr.manager, task.person].includes(me.id),
+      )
+    : [];
+  const [action, setAction] = useState(initialAction || options[0]),
+    [tag, setTag] = useState(task?.dcr.tag || ""),
+    [reviewer, setReviewer] = useState(task?.dcr.round < 2 ? me.id : ""),
+    [note, setNote] = useState(""),
+    [err, setErr] = useState(""),
+    [busy, setBusy] = useState(false);
+  const person = (id) => people.find((p) => p.id === id)?.name || id;
+  async function submit(e) {
+    e.preventDefault();
+    if (busy) return;
+    setBusy(true);
+    try {
+      if (task)
+        await postDcr("tasks/" + task.id + "/review", {
+          action,
+          revision: task.revision,
+          actor: me.id,
+          tag,
+          reviewer,
+          note,
+        });
+      else await postDcr("projects/" + project.id + "/dcr", { manager, items });
+      await saved();
+    } catch (e) {
+      setErr(e.message);
+      setBusy(false);
+    }
+  }
+  function change(i, k, v) {
+    setItems(items.map((item, j) => (j === i ? { ...item, [k]: v } : item)));
+  }
+  return (
+    <ModalFrame title={task ? task.name : "Nouvelle DCR"} close={close}>
+      <form onSubmit={submit}>
+        {!task ? (
+          <>
+            <label>
+              Responsable DCR
+              <select
+                value={manager}
+                onChange={(e) => setManager(e.target.value)}
+              >
+                <MemberOptions people={people} />
+              </select>
+            </label>
+            {stages.map((s, i) => (
+              <fieldset key={s}>
+                <legend>{s}</legend>
+                <label>
+                  Rédacteur
+                  <select
+                    value={items[i].person}
+                    onChange={(e) => change(i, "person", e.target.value)}
+                  >
+                    <MemberOptions people={people} />
+                  </select>
+                </label>
+                <label>
+                  Échéance d’envoi au client
+                  <input
+                    type="date"
+                    required
+                    value={items[i].date}
+                    onChange={(e) => change(i, "date", e.target.value)}
+                  />
+                </label>
+              </fieldset>
+            ))}
+          </>
+        ) : (
+          <>
+            <p>
+              {nextAction(task)}
+              {task.dcr.phase === "reading" && task.status !== "done"
+                ? " · " + person(task.dcr.reviewer)
+                : ""}
+            </p>
+            <small>
+              Rédacteur · {person(task.person)}
+              <br />
+              Responsable · {person(task.dcr.manager)}
+              <br />
+              Envoi prévu · {task.date}
+              {task.dcr.sentAt && (
+                <>
+                  <br />
+                  Mail envoyé ·{" "}
+                  {new Date(task.dcr.sentAt).toLocaleString("fr-FR")} · {key(new Date(task.dcr.sentAt)) > task.date ? "Envoi en retard" : "Envoi dans les délais"}
+                </>
+              )}
+            </small>
+            {options.length > 0 && (
+              <label>
+                Action
+                <select
+                  aria-label="Action"
+                  value={action}
+                  onChange={(e) => setAction(e.target.value)}
+                >
+                  {options.map((a) => (
+                    <option value={a} key={a}>
+                      {labels[a]}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+            {["submit", "send"].includes(action) && (
+              <>
+                <label>
+                  Tag du document
+                  <input
+                    required
+                    maxLength={120}
+                    value={tag}
+                    onChange={(e) => setTag(e.target.value)}
+                  />
+                </label>
+                <label>
+                  Relecteur · {reviews[task.dcr.round]}
+                  {task.dcr.round < 2 ? (
+                    <select
+                      value={reviewer}
+                      onChange={(e) => setReviewer(e.target.value)}
+                    >
+                      <MemberOptions people={people} />
+                    </select>
+                  ) : (
+                    <input
+                      required
+                      maxLength={120}
+                      value={reviewer}
+                      onChange={(e) => setReviewer(e.target.value)}
+                    />
+                  )}
+                </label>
+              </>
+            )}
+            {["remarks", "resolve"].includes(action) && (
+              <label>
+                {action === "remarks" ? "Remarques" : "Corrections validées"}
+                <textarea
+                  required
+                  maxLength={2000}
+                  value={note}
+                  onChange={(e) => setNote(e.target.value)}
+                />
+              </label>
+            )}
+            {task.dcr.history.length > 0 && (
+              <details>
+                <summary>Historique ({task.dcr.history.length})</summary>
+                <ol>
+                  {task.dcr.history.map((v, i) => (
+                    <li key={i}>
+                      <b>{labels[v.action]}</b> · {person(v.actor)}
+                      <br />
+                      {new Date(v.at).toLocaleString("fr-FR")}
+                      {v.tag && (
+                        <>
+                          {" "}
+                          · {reviews[v.round]} · {v.tag} · {person(v.reviewer)}
+                        </>
+                      )}
+                      {v.note && <p>{v.note}</p>}
+                    </li>
+                  ))}
+                </ol>
+              </details>
+            )}
+          </>
+        )}
+        {err && <p role="alert">{err}</p>}
+        {(!task || options.length > 0) && (
+          <button disabled={busy} className="primary">
+            {task ? "Enregistrer" : "Créer les quatre étapes"}
+          </button>
+        )}
+      </form>
+    </ModalFrame>
+  );
+}

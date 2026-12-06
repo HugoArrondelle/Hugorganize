@@ -1,0 +1,45 @@
+export const stages = [
+  "Voie A Marcel développement",
+  "Voie B Marcel développement",
+  "Checklist",
+  "Document FDL",
+];
+export const reviews = [
+  "Technique interne",
+  "Qualité interne",
+  "Technique client",
+  "Qualité client",
+];
+export const labels = {
+  start: "Commencer le développement",
+  reset: "Replacer à faire",
+  submit: "Soumettre le tag en relecture",
+  send: "Enregistrer l’envoi du mail au client",
+  remarks: "Consigner les remarques",
+  resolve: "Valider les corrections",
+  approve: "Valider la relecture",
+  close: "Enregistrer l’accord final et clore",
+};
+export function actions(task) {
+  const d = task.dcr;
+  if (task.status === "todo") return ["start"];
+  if (task.status === "doing") return ["reset", "submit"];
+  if (task.status === "done") return [];
+  if (d.phase === "corrections") return ["resolve"];
+  if (d.phase === "ready")
+    return [d.round === 2 && !d.sentAt ? "send" : "submit"];
+  return ["remarks", d.round === 3 ? "close" : "approve"];
+}
+export function nextAction(t) {
+  if (!t.dcr) return t.name;
+  const d = t.dcr;
+  if (t.status === "done") return "Clos";
+  if (t.status !== "review") return "Préparer le document";
+  if (d.phase === "corrections")
+    return "Traiter les remarques · " + reviews[d.round];
+  if (d.phase === "ready")
+    return d.round === 2 && !d.sentAt
+      ? "Prêt à envoyer au client"
+      : "Soumettre un tag · " + reviews[d.round];
+  return "Relecture · " + reviews[d.round];
+}

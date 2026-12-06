@@ -1,3 +1,5 @@
+import DcrDialog, { ModalFrame } from "./components/DcrDialog";
+import { nextAction } from "../shared/dcr";
 import React, { useEffect, useState, useRef } from "react";
 import { Plus } from "lucide-react";
 import { key, due } from "./tasks";
@@ -59,6 +61,23 @@ export default function App() {
     window.addEventListener("keydown", esc);
     return () => window.removeEventListener("keydown", esc);
   }, []);
+  const lastProfile = useRef(null);
+  useEffect(() => {
+    if (!db || lastProfile.current === profile) return;
+    lastProfile.current = profile;
+    if (db.tasks.some((t) => personalLate(t, profile)))
+      setModal({ type: "overdue" });
+  }, [db, profile]);
+  function personalLate(t, id) {
+    return (
+      due(t) === "late" &&
+      (t.person === id || t.dcr?.manager === id || t.dcr?.reviewer === id)
+    );
+  }
+  async function saved() {
+    await refresh();
+    setModal(null);
+  }
   if (!db)
     return (
       <main className="loading">{error || "Ouverture de votre espace…"}</main>
@@ -87,9 +106,9 @@ export default function App() {
     setProfile(id);
     setPop("");
   };
-  function edit(t) {
+  function edit(t, initialAction) {
     setPop("");
-    setModal({ type: "task", item: t });
+    setModal({ type: t.dcr ? "review" : "task", item: t, initialAction });
   }
   function addTask() {
     setModal({
@@ -174,6 +193,8 @@ export default function App() {
             <TeamPage people={people} tasks={tasks} />
           ) : (
             <TasksPage
+              refresh={refresh}
+              newDcr={() => setModal({ type: "dcr", project })}
               key={page}
               {...db}
               page={page}
@@ -184,18 +205,48 @@ export default function App() {
           )}
         </main>
       </div>
-      {modal && (
-        <WorkspaceDialog
-          modal={modal}
-          db={db}
+      {modal?.type === "overdue" ? (
+        <ModalFrame title="Mes actions en retard" close={() => setModal(null)}>
+          <div className="profiles">
+            {tasks
+              .filter((t) => personalLate(t, me.id))
+              .sort((a, b) => a.date.localeCompare(b.date))
+              .map((t) => (
+                <button key={t.id} onClick={() => edit(t)}>
+                  <span>
+                    <b>{t.name}</b> ·{" "}
+                    {projects.find((p) => p.id === t.project)?.name}
+                    <br />
+                    {t.dcr ? nextAction(t) : "Échéance"} · {t.date}
+                  </span>
+                </button>
+              ))}
+          </div>
+        </ModalFrame>
+      ) : ["review", "dcr"].includes(modal?.type) ? (
+        <DcrDialog
+          task={modal.item}
+          initialAction={modal.initialAction}
+          project={modal.project}
+          people={people}
           me={me}
           close={() => setModal(null)}
-          pick={setMe}
-          saved={async () => {
-            await refresh();
-            setModal(null);
-          }}
+          saved={saved}
         />
+      ) : (
+        modal && (
+          <WorkspaceDialog
+            modal={modal}
+            db={db}
+            me={me}
+            close={() => setModal(null)}
+            pick={setMe}
+            saved={async () => {
+              await refresh();
+              setModal(null);
+            }}
+          />
+        )
       )}
     </div>
   );

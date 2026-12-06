@@ -1,0 +1,128 @@
+import { Router } from "express";
+import { randomUUID } from "node:crypto";
+import { findTask, has, put, transaction, updateTask } from "./database.mjs";
+import { actions, stages } from "../shared/dcr.js";
+const router = Router();
+const text = (v, max = 120) =>
+  typeof v === "string" && v.trim().length > 0 && v.length <= max;
+const member = (id) => text(id) && has("people", id);
+const validDate = (d) =>
+  typeof d === "string" &&
+  /^\d{4}-\d{2}-\d{2}$/.test(d) &&
+  Number.isFinite(Date.parse(d)) &&
+  new Date(d).toISOString().slice(0, 10) === d;
+router.post("/api/projects/:id/dcr", (req, res) => {
+  const project = req.params.id,
+    { manager, items } = req.body || {};
+  if (!has("projects", project)) return res.sendStatus(404);
+  if (
+    !member(manager) ||
+    !Array.isArray(items) ||
+    items.length !== stages.length ||
+    !items.every((i) => i && member(i.person) && validDate(i.date))
+  )
+    return res
+      .status(400)
+      .json({
+        error: "Indiquez un rédacteur et une échéance pour chaque étape.",
+      });
+  const id = "dcr-" + project;
+  if (has("dcr", id))
+    return res.status(409).json({ error: "Ce projet possède déjà une DCR." });
+  transaction(() => {
+    put("dcr", { id, project });
+    stages.forEach((name, index) =>
+      put("tasks", {
+        id: randomUUID(),
+        project,
+        name,
+        person: items[index].person,
+        date: items[index].date,
+        status: "todo",
+        steps: [],
+        revision: 1,
+        dcr: {
+          manager,
+          round: 0,
+          phase: "ready",
+          tag: "",
+          reviewer: "",
+          sentAt: null,
+          history: [],
+        },
+      }),
+    );
+  });
+  res.sendStatus(201);
+});
+router.post("/api/tasks/:id/review", (req, res) => {
+  const task = findTask(req.params.id),
+    b = req.body || {};
+  if (!task?.dcr) return res.sendStatus(404);
+  if (task.revision !== b.revision)
+    return res
+      .status(409)
+      .json({ error: "Cette étape a changé. Rouvrez sa fiche." });
+  const d = task.dcr;
+  if (!actions(task).includes(b.action) || !member(b.actor))
+    return res
+      .status(400)
+      .json({ error: "Transition indisponible pour cette étape." });
+  if (b.action === "close" && ![d.manager, task.person].includes(b.actor))
+    return res
+      .status(403)
+      .json({
+        error:
+          "Le responsable ou le rédacteur doit enregistrer l’accord final.",
+      });
+  const event = {
+    action: b.action,
+    actor: b.actor,
+    at: new Date().toISOString(),
+    round: d.round,
+    tag: d.tag,
+    reviewer: d.reviewer,
+  };
+  if (b.action === "submit" || b.action === "send") {
+    if (
+      !text(b.tag) ||
+      !text(b.reviewer) ||
+      (d.round < 2 && !member(b.reviewer))
+    )
+      return res
+        .status(400)
+        .json({ error: "Indiquez le tag et le relecteur." });
+    if (d.newTag && d.tag === b.tag.trim())
+      return res
+        .status(400)
+        .json({ error: "Saisissez un nouveau tag après correction." });
+    d.tag = event.tag = b.tag.trim();
+    d.reviewer = event.reviewer = b.reviewer.trim();
+    d.phase = "reading";
+    d.newTag = false;
+    task.status = "review";
+    if (b.action === "send") d.sentAt = event.at;
+  } else if (b.action === "remarks" || b.action === "resolve") {
+    if (!text(b.note, 2000))
+      return res
+        .status(400)
+        .json({ error: "Précisez les remarques ou les corrections validées." });
+    event.note = b.note.trim();
+    d.phase = b.action === "remarks" ? "corrections" : "ready";
+    d.newTag = true;
+    if (b.action === "resolve" && d.round < 3) {
+      d.round++;
+      d.reviewer = "";
+    }
+  } else if (b.action === "approve") {
+    d.round++;
+    d.phase = "ready";
+    d.reviewer = "";
+  } else if (b.action === "close") task.status = "done";
+  else task.status = b.action === "start" ? "doing" : "todo";
+  d.history.push(event);
+  task.revision++;
+  updateTask(task);
+  res.json(task);
+});
+export default router;

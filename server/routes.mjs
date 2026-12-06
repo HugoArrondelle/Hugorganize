@@ -1,7 +1,9 @@
+import dcrRoutes from "./dcr.mjs";
 import { Router } from "express";
 import { randomUUID } from "node:crypto";
 import { list, put, has, findTask, updateTask } from "./database.mjs";
 const app = Router();
+app.use(dcrRoutes);
 const label = (v, max = 120) =>
   typeof v === "string" && v.trim().length > 0 && v.trim().length <= max;
 app.get("/api/workspace", (_, res) =>
@@ -45,7 +47,7 @@ function validTask(b) {
     (!b.person || has("people", b.person)) &&
     /^\d{4}-\d{2}-\d{2}$/.test(b.date) &&
     !Number.isNaN(Date.parse(b.date)) &&
-    ["todo", "doing", "done"].includes(b.status) &&
+    ["todo", "doing", "review", "done"].includes(b.status) &&
     Array.isArray(b.steps) &&
     b.steps.length <= 100 &&
     b.steps.every((s) => s && label(s.name) && typeof s.done === "boolean")
@@ -66,6 +68,10 @@ function taskData(b, id, revision) {
 app.put("/api/tasks/:id", (req, res) => {
   const prev = findTask(req.params.id);
   if (!prev) return res.sendStatus(404);
+  if (prev.dcr)
+    return res
+      .status(400)
+      .json({ error: "Utilisez le suivi de relecture de cette étape." });
   const b = req.body;
   if (prev.revision !== b.revision)
     return res.status(409).json({

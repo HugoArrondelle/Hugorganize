@@ -918,3 +918,37 @@ p[role="alert"] {
     font-size: 18px;
   }
 }
+@media (min-width: 861px) {
+  .board {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (min-width: 601px) and (max-width: 860px) {
+  .board {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.ticket[draggable] {
+  cursor: grab;
+}
+.pill.review {
+  color: #7854a0;
+  background: #f1eafa;
+}
+.dialog-inner fieldset {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  display: grid;
+  gap: 8px;
+}
+.dialog-inner legend {
+  font-weight: 650;
+}
+.dialog-inner details li {
+  font-size: 13px;
+  margin: 9px 0;
+}
+.dialog-inner textarea {
+  min-height: 70px;
+  font: inherit;
+}
