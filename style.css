@@ -82,8 +82,12 @@ aside {
 }
 .side-scroll {
   overflow: auto;
+  scrollbar-width: none;
   padding: 28px 14px;
   flex: 1;
+}
+.side-scroll::-webkit-scrollbar {
+  display: none;
 }
 .side-label {
   font-size: 10px;
