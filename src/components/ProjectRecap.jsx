@@ -86,6 +86,7 @@ export default function ProjectRecap({
               <th>Étapes et suivi</th>
               <th>Échéance</th>
               <th>Statut</th>
+              {me.role === "admin" && <th className="task-actions-cell"><span className="sr-only">Actions</span></th>}
             </tr>
           </thead>
           <tbody>
@@ -97,7 +98,6 @@ export default function ProjectRecap({
                 }
               >
                 <td>
-                  <DeleteControl me={me} path={"tasks/" + task.id} label="Supprimer la tâche" description={"Supprimer définitivement « " + task.name + " » et son suivi ?"} refresh={refresh} />
                   <button className="task-name" onClick={() => edit(task)}>
                     {task.name}
                   </button>
@@ -234,6 +234,9 @@ export default function ProjectRecap({
                 <td>
                   <TaskStatusSelect task={task} me={me} refresh={refresh} />
                 </td>
+                {me.role === "admin" && <td className="task-actions-cell">
+                  <DeleteControl iconOnly subtle me={me} path={"tasks/" + task.id} label="Supprimer la tâche" description={"Supprimer définitivement « " + task.name + " » et son suivi ?"} refresh={refresh} />
+                </td>}
               </tr>
             ))}
           </tbody>

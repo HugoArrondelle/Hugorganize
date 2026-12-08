@@ -21,8 +21,7 @@ export default function ProjectTaskList({
           className={due(task) === "late" ? "task-overdue" : ""}
           key={task.id}
         >
-          <div className="list-task-head">
-            <DeleteControl me={me} path={"tasks/" + task.id} label="Supprimer la tâche" description={"Supprimer définitivement « " + task.name + " » et son suivi ?"} refresh={refresh} />
+          <div className={"list-task-head" + (me.role === "admin" ? " has-task-actions" : "")}>
             <button className="list-task-title" onClick={() => edit(task)}>
               <ChevronRight size={17} />
               <span>
@@ -55,6 +54,7 @@ export default function ProjectTaskList({
             <span className={"pill " + task.status}>
               {statuses[task.status]}
             </span>
+            <DeleteControl iconOnly subtle me={me} path={"tasks/" + task.id} label="Supprimer la tâche" description={"Supprimer définitivement « " + task.name + " » et son suivi ?"} refresh={refresh} />
           </div>
           {(task.steps.length > 0 || task.dcr) && (
             <details>

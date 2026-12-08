@@ -242,7 +242,7 @@ export default function TaskEditor({ task, projects, people, me, saved }) {
       </fieldset>
       {canModifyTask(me, task) && (
         <div className="editor-footer">
-          <DeleteControl me={me} path={"tasks/" + task.id} label="Supprimer la tâche" description={"Supprimer définitivement « " + task.name + " » et son suivi ?"} refresh={saved} after={() => { window.location.hash = task.project; }} />
+          <DeleteControl iconOnly subtle me={me} path={"tasks/" + task.id} label="Supprimer la tâche" description={"Supprimer définitivement « " + task.name + " » et son suivi ?"} refresh={saved} after={() => { window.location.hash = task.project; }} />
           {error && <p role="alert">{error}</p>}
           {success && (
             <span role="status">
