@@ -1,4 +1,5 @@
 import CopyProjectControl from "./components/CopyProjectControl";
+import RenameProjectControl from "./components/RenameProjectControl";
 import OverdueDialog from "./components/OverdueDialog";
 import ArchiveControl from "./components/ArchiveControl";
 import { projectStatuses } from "../shared/projects";
@@ -217,6 +218,7 @@ export default function App({ providers, logout, switchProfile }) {
                   Projet archivé · consultation des tâches et de l’historique.
                 </p>
               )}
+              <RenameProjectControl key={project.id} project={project} me={me} refresh={refresh} />
               <CopyProjectControl
                 project={project}
                 teams={db.teams}

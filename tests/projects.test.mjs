@@ -80,6 +80,15 @@ test("Projet terminé automatiquement, archivage groupé, consultation et restau
     201,
   );
   await user("auth/select", { person: "u1" });
+  const beforeRename = await admin("workspace");
+  await user("projects/" + project.id + "/name", { name: "Interdit" }, "PUT", 403);
+  for (const name of ["   ", "x".repeat(121), null])
+    await admin("projects/" + project.id + "/name", { name }, "PUT", 400);
+  const renamed = await admin("projects/" + project.id + "/name", { name: "  Livraison renommée  " }, "PUT");
+  assert.equal(renamed.name, "Livraison renommée");
+  const afterRename = await admin("workspace");
+  assert.equal(afterRename.projects.find((p) => p.id === project.id).name, renamed.name);
+  assert.deepEqual(afterRename.tasks, beforeRename.tasks);
   await user(
     "projects/" + project.id + "/archive",
     { archived: true },
@@ -160,6 +169,7 @@ test("Projet terminé automatiquement, archivage groupé, consultation et restau
   assert.equal((await admin("projects/archive-completed", {})).count, 2);
   assert.equal((await admin("projects/archive-completed", {})).count, 0);
   assert.equal(await status(project.id), "archived");
+  await admin("projects/" + project.id + "/name", { name: "Archive renommée" }, "PUT", 409);
   const archived = (await user("workspace")).projects.find(
     (p) => p.id === project.id,
   );

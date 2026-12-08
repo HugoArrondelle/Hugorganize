@@ -6,6 +6,18 @@ import { list, findItem, saveItem, transaction, put } from "./database.mjs";
 import { requireAdmin } from "./auth.mjs";
 import { projectStatus } from "../shared/projects.js";
 const router = Router();
+router.put("/api/projects/:id/name", requireAdmin, (req, res) => {
+  const project = findItem("projects", req.params.id);
+  if (!project) return res.sendStatus(404);
+  if (project.archivedAt)
+    return res.status(409).json({ error: "Restaurez le projet avant de le renommer." });
+  const name = req.body?.name;
+  if (typeof name !== "string" || !name.trim() || name.length > 120)
+    return res.status(400).json({ error: "Saisissez un nom de projet de 1 à 120 caractères." });
+  const next = { ...project, name: name.trim() };
+  saveItem("projects", next);
+  res.json({ ...next, status: projectStatus(next, list("tasks")) });
+});
 router.post("/api/projects/archive-completed", requireAdmin, (req, res) => {
   let count = 0;
   transaction(() => {
