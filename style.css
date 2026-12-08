@@ -2319,3 +2319,26 @@ tr.task-overdue > td {
   font-size: 12px;
   padding: 8px;
 }
+.blue { --ink: #5496db; }
+.rose { --ink: #db73a5; }
+.amber { --ink: #d3a133; }
+.teal { --ink: #309eaa; }
+.indigo { --ink: #7779d6; }
+.delete-control { color: var(--danger); margin: 4px; }
+.delete-actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 24px; }
+.danger-button { background: var(--danger); color: white; }
+.collapse-menu { margin: 8px; }
+@media (min-width: 861px) {
+  :root.sidebar-collapsed { --side: 76px; }
+  .sidebar-collapsed aside .brand { font-size: 0; padding: 0 20px; }
+  .sidebar-collapsed aside nav button { justify-content: center; padding: 12px; }
+  .sidebar-collapsed aside nav button span,
+  .sidebar-collapsed aside .side-label,
+  .sidebar-collapsed aside .profile span,
+  .sidebar-collapsed aside .profile > svg { display: none; }
+  .sidebar-collapsed aside .profile { padding: 18px; }
+  .sidebar-collapsed aside .side-scroll { padding: 16px 8px; }
+  .sidebar-collapsed aside .theme-toggle { font-size: 0; }
+}
+
+@media (max-width: 860px) { .collapse-menu { display: none; } }

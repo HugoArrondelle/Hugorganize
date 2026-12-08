@@ -1,11 +1,36 @@
+import { projectColors } from "../shared/colors.js";
 import { randomUUID } from "node:crypto";
 import { createReviewState } from "../shared/dcr.js";
 import { canAssign } from "./permissions.mjs";
 import { Router } from "express";
-import { list, findItem, saveItem, transaction, put } from "./database.mjs";
+import { list, findItem, saveItem, transaction, put, db } from "./database.mjs";
 import { requireAdmin } from "./auth.mjs";
 import { projectStatus } from "../shared/projects.js";
 const router = Router();
+router.delete("/api/tasks/:id", requireAdmin, (req, res) => {
+  const task = findItem("tasks", req.params.id);
+  if (!task) return res.sendStatus(404);
+  db.prepare("DELETE FROM items WHERE kind='tasks' AND id=?").run(task.id);
+  res.sendStatus(204);
+});
+router.delete("/api/projects/:id", requireAdmin, (req, res) => {
+  const project = findItem("projects", req.params.id);
+  if (!project) return res.sendStatus(404);
+  transaction(() => {
+    for (const kind of ["tasks", "dcr"])
+      for (const item of list(kind).filter((t) => t.project === project.id))
+        db.prepare("DELETE FROM items WHERE kind=? AND id=?").run(kind, item.id);
+    db.prepare("DELETE FROM items WHERE kind='projects' AND id=?").run(project.id);
+  });
+  res.sendStatus(204);
+});
+router.put("/api/projects/:id/color", requireAdmin, (req, res) => {
+  const project = findItem("projects", req.params.id);
+  if (!project) return res.sendStatus(404);
+  if (!Object.hasOwn(projectColors, req.body?.color)) return res.status(400).json({error: "Couleur invalide."});
+  saveItem("projects", {...project, color: req.body.color});
+  res.sendStatus(204);
+});
 router.put("/api/projects/:id/name", requireAdmin, (req, res) => {
   const project = findItem("projects", req.params.id);
   if (!project) return res.sendStatus(404);

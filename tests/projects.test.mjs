@@ -302,4 +302,34 @@ test("Projet terminé automatiquement, archivage groupé, consultation et restau
     "POST",
     409,
   );
+  // Administrative deletion must preserve unrelated records and revoke access.
+  for (const path of ["tasks/" + task.id, "projects/" + dcrCopy.id, "teams/" + teamId, "people/u0", "teams/" + teamId + "/members/u1"])
+    await user(path, {}, "DELETE", 403);
+  await admin("projects/" + dcrCopy.id + "/color", {color: "teal"}, "PUT", 204);
+  await admin("projects/" + dcrCopy.id + "/color", {color: "invalid"}, "PUT", 400);
+  await admin("tasks/" + copiedStages[0].id, {}, "DELETE", 204);
+  assert.ok(!(await admin("workspace")).tasks.some((t) => t.id === copiedStages[0].id));
+  await admin("projects/" + dcrCopy.id, {}, "DELETE", 204);
+  const afterDelete = await admin("workspace");
+  assert.ok(!afterDelete.projects.some((p) => p.id === dcrCopy.id));
+  assert.ok(!afterDelete.tasks.some((t) => t.project === dcrCopy.id));
+  assert.ok(afterDelete.projects.some((p) => p.id === dcrProject.id));
+  assert.ok(!db.prepare("SELECT data FROM items WHERE kind='dcr'").all().some((row) => JSON.parse(row.data).project === dcrCopy.id));
+  await admin("teams/" + teamId, {}, "DELETE", 409);
+  const emptyTeam = await admin("teams", {name: "À supprimer"}, "POST", 201);
+  await admin("teams/" + emptyTeam.id, {name: "Renommée"}, "PUT");
+  const member = await admin("people", {name: "Temporaire", email: "", role: "user", teamIds: [emptyTeam.id]}, "POST", 201);
+  await admin("teams/" + emptyTeam.id + "/members/" + member.id, {}, "DELETE", 204);
+  assert.deepEqual((await admin("workspace")).people.find((p) => p.id === member.id).teamIds, []);
+  await admin("teams/" + emptyTeam.id, {}, "DELETE", 204);
+  await admin("people/" + member.id, {name: member.name, email: "", role: "user", teamIds: [teamId]}, "PUT");
+  const assignedTask = await admin("tasks", {name: "À réattribuer", project: dcrProject.id, person: member.id, date: "2028-04-04", status: "todo", steps: [], reviewCycle: "none"}, "POST", 201);
+  const removedClient = client();
+  await removedClient("auth/select", {person: member.id});
+  await admin("people/" + member.id, {}, "DELETE", 204);
+  await removedClient("workspace", undefined, "GET", 401);
+  assert.equal((await admin("workspace")).tasks.find((t) => t.id === assignedTask.id).person, "");
+  assert.ok(!(await admin("workspace")).people.some((p) => p.id === member.id));
+  await admin("people/u0", {}, "DELETE", 409);
+
 });

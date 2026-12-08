@@ -14,6 +14,7 @@ export default function ThemeToggle() {
   return (
     <button
       className="theme-toggle"
+      aria-label={theme === "dark" ? "Mode clair" : "Mode sombre"}
       onClick={toggle}
       aria-pressed={theme === "dark"}
     >

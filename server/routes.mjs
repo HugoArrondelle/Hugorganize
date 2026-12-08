@@ -1,3 +1,4 @@
+import { projectColors } from "../shared/colors.js";
 import taskProgress from "./task-progress.mjs";
 import projectRoutes from "./project-routes.mjs";
 import { projectStatus } from "../shared/projects.js";
@@ -67,7 +68,7 @@ app.post("/api/projects", (req, res) => {
   if (
     !label(b.name) ||
     !label(b.category, 30) ||
-    !["coral", "mint", "violet"].includes(b.color) ||
+    !Object.hasOwn(projectColors, b.color) ||
     !findItem("teams", b.teamId)
   )
     return res

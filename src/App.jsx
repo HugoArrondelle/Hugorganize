@@ -1,3 +1,5 @@
+import DeleteControl from "./components/DeleteControl";
+import ProjectColorControl from "./components/ProjectColorControl";
 import CopyProjectControl from "./components/CopyProjectControl";
 import RenameProjectControl from "./components/RenameProjectControl";
 import OverdueDialog from "./components/OverdueDialog";
@@ -227,6 +229,8 @@ export default function App({ providers, logout, switchProfile }) {
                 go={go}
               />
               <ArchiveControl project={project} me={me} refresh={refresh} />
+              <ProjectColorControl project={project} me={me} refresh={refresh} />
+              <DeleteControl me={me} path={"projects/" + project.id} label="Supprimer le projet" description={"Supprimer définitivement « " + project.name + " », toutes ses tâches et ses relectures ?"} refresh={refresh} after={() => go("projects")} />
             </div>
           )}
           {page.startsWith("task/") ? (

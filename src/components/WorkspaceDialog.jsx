@@ -1,4 +1,5 @@
 import { reviewCycles } from "../../shared/dcr";
+import { projectColors } from "../../shared/colors";
 import React, { useEffect, useState, useRef } from "react";
 import { Plus, Check, X } from "lucide-react";
 import Avatar from "./Avatar";
@@ -154,9 +155,7 @@ export default function WorkspaceDialog({
                     value={form.color}
                     onChange={(e) => field("color", e.target.value)}
                   >
-                    <option value="coral">Corail</option>
-                    <option value="mint">Sauge</option>
-                    <option value="violet">Lavande</option>
+                    {Object.entries(projectColors).map(([id, [label]]) => <option key={id} value={id}>{label}</option>)}
                   </select>
                 </label>
               </>

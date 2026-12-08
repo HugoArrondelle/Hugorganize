@@ -1,0 +1,1 @@
+export const projectColors = { coral: ["Corail", "#ee855f"], mint: ["Sauge", "#77a992"], violet: ["Lavande", "#aa97ca"], blue: ["Bleu", "#5496db"], rose: ["Rose", "#db73a5"], amber: ["Ambre", "#d3a133"], teal: ["Turquoise", "#309eaa"], indigo: ["Indigo", "#7779d6"] };

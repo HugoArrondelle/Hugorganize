@@ -268,6 +268,7 @@ export default function TasksPage({
         />
       ) : project && view === "list" ? (
         <ProjectTaskList
+          me={me} refresh={refresh}
           mosaic={layout === "mosaic"}
           tasks={rows}
           people={people}

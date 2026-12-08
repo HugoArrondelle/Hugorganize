@@ -1,5 +1,5 @@
 import ThemeToggle from "./ThemeToggle";
-import React from "react";
+import React, { useState } from "react";
 import { ChevronDown, Plus } from "lucide-react";
 import Avatar from "./Avatar";
 import { nav } from "../navigation";
@@ -14,23 +14,31 @@ export default function Sidebar({
   people,
   me,
 }) {
+  const [collapsed, setCollapsed] = useState(() => localStorage.getItem("hug-sidebar-collapsed") === "true");
+  React.useEffect(() => {
+    document.documentElement.classList.toggle("sidebar-collapsed", collapsed);
+    localStorage.setItem("hug-sidebar-collapsed", String(collapsed));
+    return () => document.documentElement.classList.remove("sidebar-collapsed");
+  }, [collapsed]);
   return (
     <aside className={mobile ? "open" : ""}>
       <button className="brand" onClick={() => go("dashboard")}>
         <img src="/mark.svg" alt="" />
         Hugorganize
       </button>
+      <button className="collapse-menu secondary" aria-expanded={!collapsed} aria-label={collapsed ? "Développer le menu" : "Réduire le menu"} onClick={() => setCollapsed(!collapsed)}>{collapsed ? "»" : "« Réduire le menu"}</button>
       <div className="side-scroll">
         <div className="side-label">ESPACE DE TRAVAIL</div>
         <nav>
           {nav.map(([id, text, I]) => (
             <button
               key={id}
+              title={text}
               className={page === id ? "active" : ""}
               onClick={() => go(id)}
             >
               <I size={18} />
-              {text}
+              <span>{text}</span>
             </button>
           ))}
         </nav>
@@ -53,10 +61,11 @@ export default function Sidebar({
               <button
                 className={page === p.id ? "chosen" : ""}
                 key={p.id}
+                title={p.name}
                 onClick={() => go(p.id)}
               >
                 <i className={"dot " + p.color} />
-                {p.name}
+                <span>{p.name}</span>
               </button>
             ))}
         </nav>

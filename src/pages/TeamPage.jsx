@@ -1,3 +1,4 @@
+import DeleteControl from "../components/DeleteControl";
 import React, { useState } from "react";
 import Avatar from "../components/Avatar";
 import { ModalFrame } from "../components/DcrDialog";
@@ -74,9 +75,11 @@ export default function TeamPage({
                 · {projects.filter((p) => p.teamId === t.id).length} projets
               </p>
               {admin && (
+                <>
+                <DeleteControl me={me} path={"teams/" + t.id} label="Supprimer l’équipe" description={"Supprimer « " + t.name + " » ? Les profils sont conservés. Une équipe contenant des projets doit d’abord être vidée."} refresh={refresh} after={() => setTeam("all")} />
                 <button className="link" onClick={() => setTeamForm(t)}>
                   Renommer
-                </button>
+                </button></>
               )}
             </section>
           ))}
@@ -88,6 +91,10 @@ export default function TeamPage({
             <article className="person-card" key={p.id}>
               <Avatar p={p} people={people} />
               <h3>{p.name}</h3>
+              {admin && <>
+                {p.teamIds.map((id) => <DeleteControl key={id} me={me} path={"teams/" + id + "/members/" + p.id} label={"Retirer de " + (teams.find((t) => t.id === id)?.name || id)} description={"Retirer « " + p.name + " » de cette équipe ? Ses tâches dans cette équipe seront non assignées. Son profil sera conservé."} refresh={refresh} />)}
+                {p.id !== me.id && <DeleteControl me={me} path={"people/" + p.id} label="Supprimer le profil" description={"Supprimer définitivement « " + p.name + " » et ses accès ? Ses tâches seront conservées et non assignées."} refresh={refresh} />}
+              </>}
               <span
                 className={"pill " + (p.role === "admin" ? "review" : "todo")}
               >

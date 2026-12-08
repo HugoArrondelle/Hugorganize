@@ -1,3 +1,4 @@
+import DeleteControl from "./DeleteControl";
 import Avatar from "./Avatar";
 import TaskStatusSelect from "./TaskStatusSelect";
 import { canModifyTask } from "../../shared/permissions";
@@ -96,6 +97,7 @@ export default function ProjectRecap({
                 }
               >
                 <td>
+                  <DeleteControl me={me} path={"tasks/" + task.id} label="Supprimer la tâche" description={"Supprimer définitivement « " + task.name + " » et son suivi ?"} refresh={refresh} />
                   <button className="task-name" onClick={() => edit(task)}>
                     {task.name}
                   </button>

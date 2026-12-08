@@ -9,6 +9,46 @@ import {
 } from "./auth.mjs";
 import { isAdmin } from "./permissions.mjs";
 const router = Router();
+function releaseAssignments(person, teamId) {
+  const projects = list("projects").filter((p) => !teamId || p.teamId === teamId).map((p) => p.id);
+  for (const task of list("tasks")) {
+    if (!projects.includes(task.project)) continue;
+    let next = {...task};
+    if (task.person === person) next.person = "";
+    if (task.dcr?.manager === person) next.dcr = {...task.dcr, manager: ""};
+    if (JSON.stringify(next) !== JSON.stringify(task)) saveItem("tasks", {...next, revision: (task.revision || 0) + 1});
+  }
+}
+router.delete("/api/teams/:id/members/:person", requireAdmin, (req, res) => {
+  const person = findItem("people", req.params.person);
+  if (!findItem("teams", req.params.id) || !person) return res.sendStatus(404);
+  transaction(() => {
+    saveItem("people", {...person, teamIds: person.teamIds.filter((id) => id !== req.params.id)});
+    releaseAssignments(person.id, req.params.id);
+  });
+  res.sendStatus(204);
+});
+router.delete("/api/teams/:id", requireAdmin, (req, res) => {
+  if (!findItem("teams", req.params.id)) return res.sendStatus(404);
+  if (list("projects").some((p) => p.teamId === req.params.id)) return res.status(409).json({error: "Déplacez ou supprimez les projets de cette équipe avant de la supprimer (archives comprises)."});
+  transaction(() => {
+    for (const person of list("people")) saveItem("people", {...person, teamIds: person.teamIds.filter((id) => id !== req.params.id)});
+    db.prepare("DELETE FROM items WHERE kind='teams' AND id=?").run(req.params.id);
+  });
+  res.sendStatus(204);
+});
+router.delete("/api/people/:id", requireAdmin, (req, res) => {
+  const person = findItem("people", req.params.id);
+  if (!person) return res.sendStatus(404);
+  if (person.id === req.user.id) return res.status(409).json({error: "Vous ne pouvez pas supprimer votre propre profil."});
+  if (person.role === "admin" && !list("people").some((p) => p.id !== person.id && p.role === "admin" && db.prepare("SELECT person FROM accounts WHERE person=?").get(p.id))) return res.status(409).json({error: "Conservez au moins un admin avec des identifiants."});
+  transaction(() => {
+    releaseAssignments(person.id);
+    for (const table of ["sessions", "external_accounts", "accounts"]) db.prepare("DELETE FROM " + table + " WHERE person=?").run(person.id);
+    db.prepare("DELETE FROM items WHERE kind='people' AND id=?").run(person.id);
+  });
+  res.sendStatus(204);
+});
 const nameValid = (v) =>
   typeof v === "string" && v.trim().length > 0 && v.length <= 60;
 function avatarValid(value) {

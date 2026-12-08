@@ -1,3 +1,4 @@
+import DeleteControl from "./DeleteControl";
 import React from "react";
 import { ChevronRight, CalendarDays } from "lucide-react";
 import { nextAction, labels, reviews, historyLabel } from "../../shared/dcr";
@@ -9,6 +10,7 @@ export default function ProjectTaskList({
   people,
   edit,
   mosaic = false,
+  me, refresh,
 }) {
   const person = (id) => people.find((member) => member.id === id)?.name || id;
   return (
@@ -20,6 +22,7 @@ export default function ProjectTaskList({
           key={task.id}
         >
           <div className="list-task-head">
+            <DeleteControl me={me} path={"tasks/" + task.id} label="Supprimer la tâche" description={"Supprimer définitivement « " + task.name + " » et son suivi ?"} refresh={refresh} />
             <button className="list-task-title" onClick={() => edit(task)}>
               <ChevronRight size={17} />
               <span>
