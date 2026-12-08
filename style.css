@@ -2327,7 +2327,27 @@ tr.task-overdue > td {
 .delete-control { color: var(--danger); margin: 4px; }
 .delete-actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 24px; }
 .danger-button { background: var(--danger); color: white; }
-.collapse-menu { margin: 8px; }
+.collapse-menu {
+  position: absolute;
+  top: 88px;
+  right: -14px;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: #fff;
+  color: var(--muted);
+  box-shadow: 0 2px 6px #2027330d;
+  z-index: 1;
+}
+.collapse-menu:hover { color: var(--accent); border-color: var(--accent); }
+[data-theme="dark"] .collapse-menu { background: #1d232d; }
+.person-card { position: relative; }
+.person-card-action { position: absolute; top: 12px; right: 12px; }
+.person-card > h3 { padding-right: 28px; }
 @media (min-width: 861px) {
   :root.sidebar-collapsed { --side: 76px; }
   .sidebar-collapsed aside .brand { font-size: 0; padding: 0 20px; }

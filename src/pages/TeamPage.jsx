@@ -91,10 +91,11 @@ export default function TeamPage({
             <article className="person-card" key={p.id}>
               <Avatar p={p} people={people} />
               <h3>{p.name}</h3>
-              {admin && <>
-                {p.teamIds.map((id) => <DeleteControl subtle key={id} me={me} path={"teams/" + id + "/members/" + p.id} label={"Retirer de " + (teams.find((t) => t.id === id)?.name || id)} description={"Retirer « " + p.name + " » de cette équipe ? Ses tâches dans cette équipe seront non assignées. Son profil sera conservé."} refresh={refresh} />)}
-                {p.id !== me.id && <DeleteControl subtle me={me} path={"people/" + p.id} label="Supprimer le profil" description={"Supprimer définitivement « " + p.name + " » et ses accès ? Ses tâches seront conservées et non assignées."} refresh={refresh} />}
-              </>}
+              {admin && p.id !== me.id && (
+                <div className="person-card-action">
+                  <DeleteControl iconOnly subtle me={me} path={"people/" + p.id} label={"Supprimer le profil de " + p.name} description={"Supprimer définitivement « " + p.name + " » et ses accès ? Ses tâches seront conservées et non assignées."} refresh={refresh} />
+                </div>
+              )}
               <span
                 className={"pill " + (p.role === "admin" ? "review" : "todo")}
               >
