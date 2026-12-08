@@ -1,13 +1,13 @@
 import React from "react";
 import { ArrowUpRight, CalendarDays } from "lucide-react";
-import { fmt, parse, daysLate } from "../tasks";
+import { fmt, parse, daysLate, taskDeadline } from "../tasks";
 import { nextAction } from "../../shared/dcr";
 export default function OverdueList({ tasks, projects, people, edit }) {
   return (
     <div className="overdue-items">
       {tasks
         .slice()
-        .sort((a, b) => a.date.localeCompare(b.date))
+        .sort((a, b) => taskDeadline(a).localeCompare(taskDeadline(b)))
         .map((task) => (
           <button
             className="overdue-task"
@@ -28,12 +28,12 @@ export default function OverdueList({ tasks, projects, people, edit }) {
             </div>
             <span className="overdue-date">
               <strong>
-                {daysLate(task.date)} jour{daysLate(task.date) > 1 ? "s" : ""}{" "}
-                de retard
+                {daysLate(taskDeadline(task))} jour
+                {daysLate(taskDeadline(task)) > 1 ? "s" : ""} de retard
               </strong>
               <small>
                 <CalendarDays size={14} />
-                {fmt(parse(task.date), {
+                {fmt(parse(taskDeadline(task)), {
                   day: "numeric",
                   month: "long",
                   year: "numeric",

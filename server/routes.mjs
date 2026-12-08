@@ -1,3 +1,6 @@
+import templateRoutes from "./template-routes.mjs";
+import taskDetails, { blocked } from "./task-details.mjs";
+import safetyRoutes from "./safety-routes.mjs";
 import { projectColors } from "../shared/colors.js";
 import taskProgress from "./task-progress.mjs";
 import projectRoutes from "./project-routes.mjs";
@@ -17,6 +20,9 @@ import {
   canAssign,
 } from "./permissions.mjs";
 const app = Router();
+app.use(safetyRoutes);
+app.use(taskDetails);
+app.use(templateRoutes);
 app.use(dcrRoutes);
 app.use(teamRoutes);
 app.use(projectRoutes);
@@ -51,6 +57,7 @@ app.get("/api/workspace", (req, res) => {
       .filter((t) => projects.some((p) => p.id === t.project))
       .map((t) => ({
         ...t,
+        blocked: blocked(t),
         projectArchived: Boolean(
           projects.find((p) => p.id === t.project).archivedAt,
         ),
@@ -185,6 +192,18 @@ app.put("/api/tasks/:id", (req, res) => {
     project.archivedAt
   )
     return res.status(400).json({ error: "Vérifiez les champs de la tâche." });
+  if (
+    b.project !== prev.project &&
+    (prev.dcrId ||
+      prev.details?.dependencies?.length ||
+      list("tasks").some((t) => t.details?.dependencies?.includes(prev.id)))
+  )
+    return res
+      .status(409)
+      .json({
+        error:
+          "Retirez les dépendances avant de déplacer la tâche. Une étape DCR reste dans son projet.",
+      });
   const data = taskData(b, prev.id, prev.revision + 1);
   data.reviewCycle =
     b.reviewCycle ?? prev.reviewCycle ?? (prev.dcr ? "full" : "none");
@@ -192,7 +211,20 @@ app.put("/api/tasks/:id", (req, res) => {
     return res
       .status(400)
       .json({ error: "Choisissez un cycle pour passer en relecture." });
+  if (
+    prev.status !== data.status &&
+    !["todo"].includes(data.status) &&
+    blocked(prev)
+  )
+    return res
+      .status(409)
+      .json({
+        error:
+          "Cette tâche est bloquée. Levez le blocage ou terminez ses dépendances.",
+      });
   const next = changeCycle(prev, data, req.user.id);
+  if (prev.details) next.details = prev.details;
+  if (prev.comments) next.comments = prev.comments;
   if (prev.dcrId) next.dcrId = prev.dcrId;
   updateTask(next);
   res.json(next);

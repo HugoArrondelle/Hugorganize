@@ -1,3 +1,4 @@
+import { blocked } from "./task-details.mjs";
 import { Router } from "express";
 import { findTask, findItem, updateTask } from "./database.mjs";
 import { canEditTask, canSeeProject } from "./permissions.mjs";
@@ -14,6 +15,13 @@ router.post("/api/tasks/:id/progress", (req, res) => {
     return res
       .status(409)
       .json({ error: "Cette tâche a changé. Actualisez la vue." });
+  if (b.value !== "todo" && blocked(task))
+    return res
+      .status(409)
+      .json({
+        error:
+          "Cette tâche est bloquée. Levez le blocage ou terminez ses dépendances.",
+      });
   const cycle = task.reviewCycle || (task.dcr ? "full" : "none"),
     rounds = reviewRounds(cycle);
   const options = [

@@ -1,3 +1,5 @@
+import TaskDetailsPanel from "../components/TaskDetailsPanel";
+import { AuditList } from "./SafetyPage";
 import ReviewHistory from "../components/ReviewHistory";
 import { canModifyTask } from "../../shared/permissions";
 import { accountRequest } from "../api";
@@ -18,6 +20,7 @@ import {
 
 export default function TaskDetailPage({
   task,
+  tasks,
   projects,
   people,
   me,
@@ -170,6 +173,16 @@ export default function TaskDetailPage({
           )}
         </section>
       </div>
+      <TaskDetailsPanel
+        key={task.id}
+        task={task}
+        tasks={tasks}
+        projects={projects}
+        people={people}
+        me={me}
+        refresh={refresh}
+      />
+      <AuditList item={task.id} people={people} />
     </div>
   );
 }

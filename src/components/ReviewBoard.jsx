@@ -156,6 +156,27 @@ export default function ReviewBoard({
                               onClick={() => edit(task)}
                             >
                               <b>{task.name}</b>
+                              {task.blocked && (
+                                <span className="overdue-badge">Bloquée</span>
+                              )}
+                              {task.status === "review" &&
+                                task.details?.reviews?.[task.dcr?.round] && (
+                                  <small>
+                                    Retour attendu :{" "}
+                                    {task.details.reviews[task.dcr.round]
+                                      .date || "À définir"}{" "}
+                                    ·{" "}
+                                    {people.find(
+                                      (p) =>
+                                        p.id ===
+                                        task.details.reviews[task.dcr.round]
+                                          .person,
+                                    )?.name ||
+                                      task.details.reviews[task.dcr.round]
+                                        .contact ||
+                                      "Non assignée"}
+                                  </small>
+                                )}
                               <span>{nextAction(task)}</span>
                               <div>
                                 <Avatar

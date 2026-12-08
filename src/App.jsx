@@ -1,3 +1,5 @@
+import PlanningPage, { ReminderBanner } from "./pages/PlanningPage";
+import SafetyPage from "./pages/SafetyPage";
 import DeleteControl from "./components/DeleteControl";
 import ProjectColorControl from "./components/ProjectColorControl";
 import CopyProjectControl from "./components/CopyProjectControl";
@@ -78,7 +80,10 @@ export default function App({ providers, logout, switchProfile }) {
     return (
       !t.projectArchived &&
       due(t) === "late" &&
-      (t.person === id || t.dcr?.manager === id || t.dcr?.reviewer === id)
+      (t.person === id ||
+        t.dcr?.manager === id ||
+        t.dcr?.reviewer === id ||
+        t.details?.reviews?.[t.dcr?.round]?.person === id)
     );
   }
   async function saved() {
@@ -105,6 +110,7 @@ export default function App({ providers, logout, switchProfile }) {
     project?.name ||
     {
       ...Object.fromEntries(nav.map(([k, v]) => [k, v])),
+      "planning/alerts": "Mes rappels",
       profile: "Mon profil",
       alltasks: "Toutes les tâches",
       late: "Tâches en retard",
@@ -184,6 +190,8 @@ export default function App({ providers, logout, switchProfile }) {
             </div>
             {!detailTask &&
               page !== "profile" &&
+              page !== "safety" &&
+              !page.startsWith("planning") &&
               page !== "team" &&
               !project?.archivedAt &&
               (page === "projects" ||
@@ -201,6 +209,9 @@ export default function App({ providers, logout, switchProfile }) {
                     )
                   : action("Nouvelle tâche", addTask))}
           </div>
+          {page === "dashboard" && (
+            <ReminderBanner tasks={tasks} me={me} go={go} />
+          )}
           {project && (
             <div className="project-lifecycle">
               <span
@@ -220,7 +231,12 @@ export default function App({ providers, logout, switchProfile }) {
                   Projet archivé · consultation des tâches et de l’historique.
                 </p>
               )}
-              <RenameProjectControl key={project.id} project={project} me={me} refresh={refresh} />
+              <RenameProjectControl
+                key={project.id}
+                project={project}
+                me={me}
+                refresh={refresh}
+              />
               <CopyProjectControl
                 project={project}
                 teams={db.teams}
@@ -229,14 +245,30 @@ export default function App({ providers, logout, switchProfile }) {
                 go={go}
               />
               <ArchiveControl project={project} me={me} refresh={refresh} />
-              <ProjectColorControl project={project} me={me} refresh={refresh} />
-              <DeleteControl me={me} path={"projects/" + project.id} label="Supprimer le projet" description={"Supprimer définitivement « " + project.name + " », toutes ses tâches et ses relectures ?"} refresh={refresh} after={() => go("projects")} />
+              <ProjectColorControl
+                project={project}
+                me={me}
+                refresh={refresh}
+              />
+              <DeleteControl
+                me={me}
+                path={"projects/" + project.id}
+                label="Supprimer le projet"
+                description={
+                  "Déplacer dans la corbeille « " +
+                  project.name +
+                  " », toutes ses tâches et ses relectures ?"
+                }
+                refresh={refresh}
+                after={() => go("projects")}
+              />
             </div>
           )}
           {page.startsWith("task/") ? (
             detailTask ? (
               <TaskDetailPage
                 task={detailTask}
+                tasks={tasks}
                 projects={projects}
                 people={people}
                 me={me}
@@ -264,6 +296,21 @@ export default function App({ providers, logout, switchProfile }) {
               tasks={tasks}
               people={people}
               go={go}
+            />
+          ) : page.startsWith("planning") ? (
+            <PlanningPage
+              key={page}
+              {...db}
+              refresh={refresh}
+              go={go}
+              initialTab={page === "planning/alerts" ? "alerts" : "search"}
+            />
+          ) : page === "safety" ? (
+            <SafetyPage
+              me={me}
+              refresh={refresh}
+              people={people}
+              teams={db.teams}
             />
           ) : page === "profile" ? (
             <ProfilePage

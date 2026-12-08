@@ -117,3 +117,25 @@ npm run build
 ```
 
 Les tests d’intégration couvrent les permissions serveur, les équipes, les comptes et les changements de cycle. Les tests OAuth utilisent des fournisseurs simulés avec des jetons signés. Les connexions réelles Google et Microsoft nécessitent les identifiants de vos applications.
+
+## Protection des données et pilotage
+
+Les admins disposent de **Données et historique** :
+
+- La suppression d’une tâche ou d’un projet le déplace dans la corbeille. Un projet y conserve ses tâches, sa DCR et ses relectures. Restaurer une tâche nécessite que son projet existe. Si l’équipe d’un projet à restaurer a disparu, choisir une autre équipe dans la corbeille. Les profils supprimés ne sont pas recréés et leurs anciennes tâches sont désassignées. Il n’y a pas de purge automatique.
+- Télécharger une sauvegarde JSON exporte toutes les données persistantes, les comptes (mots de passe hachés), les associations OAuth, l’historique, les modèles et la corbeille. Les sessions et les états de connexion temporaires sont exclus. Le fichier est confidentiel ; le conserver dans un emplacement privé. Cette sauvegarde est manuelle.
+- Restaurer le fichier vérifie son intégrité et ses références, crée une copie préalable dans `.data/backups` (ou `HUGORGANIZE_DATA/backups`), remplace les données dans une transaction et déconnecte les sessions. Se reconnecter avec un compte admin présent dans la sauvegarde. Les secrets OAuth de `.env` ne sont pas exportés et doivent être configurés séparément sur une nouvelle machine.
+- L’historique est enregistré côté serveur, à partir de cette version. Il n’est pas reconstitué pour les modifications antérieures. Les 500 derniers événements autorisés sont affichés, avec auteur, date, champs modifiés et avant/après des champs principaux. La fiche de tâche donne accès à son propre historique.
+
+La fiche de tâche comprend **Organisation et blocages** : motif de blocage, dépendances sans boucle dans le même projet, estimation en heures, responsable et retour attendu pour chaque relecture du cycle. Un contact client peut être renseigné pour les étapes Airbus. Les blocages empêchent les transitions d’avancement côté serveur. Les tâches peuvent revenir à faire et leur suivi peut être modifié pour lever le blocage. Une dépendance supprimée reste bloquante jusqu’à sa restauration ou son retrait de la liste des dépendances. Les commentaires et les liens HTTP/HTTPS sont conservés dans la fiche ; les liens n’importent pas les documents.
+
+**Pilotage** regroupe :
+
+- Une recherche sur tous les projets accessibles, les noms de tâches, étapes et responsables ; des filtres par projet, personne, statut, relecture, blocage et retard. Les filtres nommés sont conservés par profil dans le navigateur.
+- Des actions groupées avec confirmation sur 100 tâches maximum : échéance pour ses propres tâches, réassignation et déplacement pour les admins. Le déplacement respecte les équipes et refuse les tâches DCR ou liées par une dépendance. Chaque lot est atomique et vérifie les révisions pour éviter d’écraser une modification concurrente.
+- Un export CSV UTF-8 avec BOM et séparateur point-virgule, compatible Excel. Il reprend les résultats filtrés et neutralise les valeurs pouvant être interprétées comme des formules.
+- Un planning hebdomadaire des échéances et une charge indicative. La charge additionne les estimations des tâches ouvertes dont l’échéance est dans la semaine ; elle n’est pas un calcul de temps passé ou de répartition de la durée. Les tâches non estimées et les surcharges sont signalées ; la capacité indicative est réglable.
+- Des rappels dans l’application ouverte, à J−1, J−3, J−7 ou le jour même, pour ses tâches et ses relectures assignées. Un bandeau sur le dashboard donne accès aux rappels. Ils sont désactivables ; les retards gardent leur alerte distincte. Préférences conservées dans le navigateur, sans mail ni notification système.
+- Des modèles admins de projet, DCR et tâche, créés depuis l’existant. Les copies repartent à faire et sans responsable/commentaire ; les échéances gardent leur décalage. Les dépendances internes sont remappées et un projet ne peut recevoir qu’une DCR.
+
+Les accès directs des utilisateurs simples restent inchangés : l’auteur d’une modification correspond au profil sélectionné. Les admins restent authentifiés. Les sauvegardes ne remplacent pas une politique de sauvegarde hors du serveur.

@@ -268,7 +268,8 @@ export default function TasksPage({
         />
       ) : project && view === "list" ? (
         <ProjectTaskList
-          me={me} refresh={refresh}
+          me={me}
+          refresh={refresh}
           mosaic={layout === "mosaic"}
           tasks={rows}
           people={people}
@@ -330,6 +331,9 @@ export default function TasksPage({
                       <ProjectBadge id={t.project} projects={projects} />
                     )}
                     <b>{t.name}</b>
+                    {t.blocked && (
+                      <span className="overdue-badge">Bloquée</span>
+                    )}
                     {t.dcr ? (
                       <span>
                         {nextAction(t)}

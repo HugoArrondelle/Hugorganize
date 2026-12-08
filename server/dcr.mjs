@@ -1,3 +1,4 @@
+import { blocked } from "./task-details.mjs";
 import {
   canEditTask,
   canSeeProject,
@@ -140,6 +141,10 @@ router.post("/api/tasks/:id/review-position", (req, res) => {
   if (b.target === 3 && !d.sentAt) d.sentAt = at;
   d.reviewer = "";
   task.revision++;
+  if (blocked(task))
+    return res
+      .status(409)
+      .json({ error: "Levez le blocage avant de faire avancer cette tâche." });
   updateTask(task);
   res.json(task);
 });
@@ -213,6 +218,10 @@ router.post("/api/tasks/:id/review", (req, res) => {
   else task.status = b.action === "start" ? "doing" : "todo";
   d.history.push(event);
   task.revision++;
+  if (blocked(task))
+    return res
+      .status(409)
+      .json({ error: "Levez le blocage avant de faire avancer cette tâche." });
   updateTask(task);
   res.json(task);
 });

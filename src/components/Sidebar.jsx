@@ -14,7 +14,9 @@ export default function Sidebar({
   people,
   me,
 }) {
-  const [collapsed, setCollapsed] = useState(() => localStorage.getItem("hug-sidebar-collapsed") === "true");
+  const [collapsed, setCollapsed] = useState(
+    () => localStorage.getItem("hug-sidebar-collapsed") === "true",
+  );
   React.useEffect(() => {
     document.documentElement.classList.toggle("sidebar-collapsed", collapsed);
     localStorage.setItem("hug-sidebar-collapsed", String(collapsed));
@@ -26,21 +28,35 @@ export default function Sidebar({
         <img src="/mark.svg" alt="" />
         Hugorganize
       </button>
-      <button className="collapse-menu" title={collapsed ? "Développer le menu" : "Réduire le menu"} aria-expanded={!collapsed} aria-label={collapsed ? "Développer le menu" : "Réduire le menu"} onClick={() => setCollapsed(!collapsed)}>{collapsed ? <ChevronRight size={16} aria-hidden="true" /> : <ChevronLeft size={16} aria-hidden="true" />}</button>
+      <button
+        className="collapse-menu"
+        title={collapsed ? "Développer le menu" : "Réduire le menu"}
+        aria-expanded={!collapsed}
+        aria-label={collapsed ? "Développer le menu" : "Réduire le menu"}
+        onClick={() => setCollapsed(!collapsed)}
+      >
+        {collapsed ? (
+          <ChevronRight size={16} aria-hidden="true" />
+        ) : (
+          <ChevronLeft size={16} aria-hidden="true" />
+        )}
+      </button>
       <div className="side-scroll">
         <div className="side-label">ESPACE DE TRAVAIL</div>
         <nav>
-          {nav.map(([id, text, I]) => (
-            <button
-              key={id}
-              title={text}
-              className={page === id ? "active" : ""}
-              onClick={() => go(id)}
-            >
-              <I size={18} />
-              <span>{text}</span>
-            </button>
-          ))}
+          {nav
+            .filter(([id]) => id !== "safety" || me.role === "admin")
+            .map(([id, text, I]) => (
+              <button
+                key={id}
+                title={text}
+                className={page === id ? "active" : ""}
+                onClick={() => go(id)}
+              >
+                <I size={18} />
+                <span>{text}</span>
+              </button>
+            ))}
         </nav>
         <div className="side-rule" />
         <div className="side-label side-group">

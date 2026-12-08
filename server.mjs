@@ -1,3 +1,4 @@
+import { trackChanges } from "./server/change-context.mjs";
 import { auth, attachUser, requireUser, sameOrigin } from "./server/auth.mjs";
 import { oauth } from "./server/oauth.mjs";
 import { migrateTeams } from "./server/permissions.mjs";
@@ -6,6 +7,7 @@ import { resolve } from "node:path";
 import routes from "./server/routes.mjs";
 import { seedWorkspace } from "./server/seed.mjs";
 const app = express();
+app.use("/api/backup/restore", express.json({ limit: "30mb" }));
 app.use(express.json({ limit: "700kb" }));
 seedWorkspace();
 migrateTeams();
@@ -14,6 +16,7 @@ app.use("/api", sameOrigin);
 app.use("/api/auth/oauth", oauth);
 app.use("/api/auth", auth);
 app.use("/api", requireUser);
+app.use(trackChanges);
 app.use(routes);
 app.use("/api", (_, res) =>
   res.status(404).json({

@@ -10,7 +10,8 @@ export default function ProjectTaskList({
   people,
   edit,
   mosaic = false,
-  me, refresh,
+  me,
+  refresh,
 }) {
   const person = (id) => people.find((member) => member.id === id)?.name || id;
   return (
@@ -21,11 +22,17 @@ export default function ProjectTaskList({
           className={due(task) === "late" ? "task-overdue" : ""}
           key={task.id}
         >
-          <div className={"list-task-head" + (me.role === "admin" ? " has-task-actions" : "")}>
+          <div
+            className={
+              "list-task-head" +
+              (me.role === "admin" ? " has-task-actions" : "")
+            }
+          >
             <button className="list-task-title" onClick={() => edit(task)}>
               <ChevronRight size={17} />
               <span>
                 <b>{task.name}</b>
+                {task.blocked && <span className="overdue-badge">Bloquée</span>}
                 <small>
                   {task.dcr
                     ? nextAction(task)
@@ -54,7 +61,19 @@ export default function ProjectTaskList({
             <span className={"pill " + task.status}>
               {statuses[task.status]}
             </span>
-            <DeleteControl iconOnly subtle me={me} path={"tasks/" + task.id} label="Supprimer la tâche" description={"Supprimer définitivement « " + task.name + " » et son suivi ?"} refresh={refresh} />
+            <DeleteControl
+              iconOnly
+              subtle
+              me={me}
+              path={"tasks/" + task.id}
+              label="Supprimer la tâche"
+              description={
+                "Déplacer dans la corbeille « " +
+                task.name +
+                " » et son suivi ?"
+              }
+              refresh={refresh}
+            />
           </div>
           {(task.steps.length > 0 || task.dcr) && (
             <details>

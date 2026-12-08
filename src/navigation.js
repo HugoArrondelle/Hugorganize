@@ -3,6 +3,8 @@ import {
   FolderOpen,
   SquareCheckBig,
   Users,
+  ShieldCheck,
+  CalendarDays,
   Columns3,
 } from "lucide-react";
 export const nav = [
@@ -10,5 +12,7 @@ export const nav = [
   ["projects", "Projets", FolderOpen],
   ["allboard", "Tableau global", Columns3],
   ["tasks", "Mes tâches", SquareCheckBig],
+  ["planning", "Pilotage", CalendarDays],
   ["team", "Équipe", Users],
+  ["safety", "Données et historique", ShieldCheck],
 ];

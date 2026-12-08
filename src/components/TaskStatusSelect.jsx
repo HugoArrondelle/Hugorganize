@@ -27,6 +27,14 @@ export default function TaskStatusSelect({ task, me, refresh }) {
       onClick={(e) => e.stopPropagation()}
       onKeyDown={(e) => e.stopPropagation()}
     >
+      {task.blocked && (
+        <span
+          className="overdue-badge"
+          title={task.details?.blockedReason || "En attente des dépendances"}
+        >
+          Bloquée
+        </span>
+      )}
       <select
         aria-label={"Statut de " + task.name}
         value={progressValue(task)}
