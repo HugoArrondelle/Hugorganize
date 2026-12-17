@@ -139,3 +139,16 @@ La fiche de tâche comprend **Organisation et blocages** : motif de blocage, dé
 - Des modèles admins de projet, DCR et tâche, créés depuis l’existant. Les copies repartent à faire et sans responsable/commentaire ; les échéances gardent leur décalage. Les dépendances internes sont remappées et un projet ne peut recevoir qu’une DCR.
 
 Les accès directs des utilisateurs simples restent inchangés : l’auteur d’une modification correspond au profil sélectionné. Les admins restent authentifiés. Les sauvegardes ne remplacent pas une politique de sauvegarde hors du serveur.
+
+
+## Lancer sur Windows avec un double-clic
+
+1. Installer **Node.js 24 LTS** (ou plus récent) depuis https://nodejs.org, avec npm inclus.
+2. Télécharger ou cloner le projet complet. Pour un ZIP GitHub, extraire le dossier avant de lancer l’application.
+3. Double-cliquer sur **Lancer Hugorganize.cmd** à la racine du dossier.
+
+Le premier lancement installe automatiquement les dépendances (Internet nécessaire). Les lancements suivants réutilisent cette installation, sauf après une modification des dépendances ou un changement de plateforme/version majeure de Node.js. Le lanceur compile l’interface, démarre le serveur et ouvre le navigateur lorsque l’application répond, sur `http://localhost:3000` par défaut. Il réutilise une instance de Hugorganize déjà démarrée sur ce port et signale si une autre application l’occupe. Le port peut être configuré avec la variable d’environnement `PORT`.
+
+Conserver la fenêtre du lanceur ouverte ; **Ctrl + C** arrête le serveur. Fermer seulement l’onglet du navigateur n’arrête pas l’application. Les données restent dans `.data/workspace.sqlite` (ou `HUGORGANIZE_DATA` si configuré). Un raccourci Windows vers le fichier `.cmd` peut être placé sur le Bureau ; le projet complet doit rester dans son dossier. Ce lanceur utilise une adresse locale même si `.env` contient un `APP_URL` d’hébergement.
+
+Ce fichier de lancement ne contient pas l’application à lui seul et n’est pas un installateur Windows autonome.
