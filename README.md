@@ -152,3 +152,7 @@ Le premier lancement installe automatiquement les dépendances (Internet nécess
 Conserver la fenêtre du lanceur ouverte ; **Ctrl + C** arrête le serveur. Fermer seulement l’onglet du navigateur n’arrête pas l’application. Les données restent dans `.data/workspace.sqlite` (ou `HUGORGANIZE_DATA` si configuré). Un raccourci Windows vers le fichier `.cmd` peut être placé sur le Bureau ; le projet complet doit rester dans son dossier. Ce lanceur utilise une adresse locale même si `.env` contient un `APP_URL` d’hébergement.
 
 Ce fichier de lancement ne contient pas l’application à lui seul et n’est pas un installateur Windows autonome.
+
+## Personnaliser l’affichage
+
+L’icône d’engrenage en haut à droite ouvre **Paramètres de l’application**. Chaque profil peut afficher ou masquer les rubriques du menu gauche, la liste « Mes projets » et la date dans la barre du haut. Les changements sont immédiats et mémorisés dans ce navigateur pour le profil sélectionné. **Réinitialiser l’affichage** remet les réglages par défaut. Les paramètres restent accessibles même si toutes les rubriques sont masquées ; le logo ramène au tableau de bord. Ces réglages personnalisent la navigation et ne modifient pas les droits d’accès aux données.

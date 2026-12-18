@@ -13,6 +13,7 @@ export default function Sidebar({
   projects,
   people,
   me,
+  preferences,
 }) {
   const [collapsed, setCollapsed] = useState(
     () => localStorage.getItem("hug-sidebar-collapsed") === "true",
@@ -45,7 +46,11 @@ export default function Sidebar({
         <div className="side-label">ESPACE DE TRAVAIL</div>
         <nav>
           {nav
-            .filter(([id]) => id !== "safety" || me.role === "admin")
+            .filter(
+              ([id]) =>
+                (id !== "safety" || me.role === "admin") &&
+                !preferences.hiddenMenu.includes(id),
+            )
             .map(([id, text, I]) => (
               <button
                 key={id}
@@ -58,33 +63,37 @@ export default function Sidebar({
               </button>
             ))}
         </nav>
-        <div className="side-rule" />
-        <div className="side-label side-group">
-          MES PROJETS
-          {me.role === "admin" && (
-            <button
-              title="Nouveau projet"
-              onClick={() => setModal({ type: "project" })}
-            >
-              <Plus size={15} />
-            </button>
-          )}
-        </div>
-        <nav className="project-nav">
-          {projects
-            .filter((p) => !p.archivedAt)
-            .map((p) => (
-              <button
-                className={page === p.id ? "chosen" : ""}
-                key={p.id}
-                title={p.name}
-                onClick={() => go(p.id)}
-              >
-                <i className={"dot " + p.color} />
-                <span>{p.name}</span>
-              </button>
-            ))}
-        </nav>
+        {preferences.showProjects && (
+          <>
+            <div className="side-rule" />
+            <div className="side-label side-group">
+              MES PROJETS
+              {me.role === "admin" && (
+                <button
+                  title="Nouveau projet"
+                  onClick={() => setModal({ type: "project" })}
+                >
+                  <Plus size={15} />
+                </button>
+              )}
+            </div>
+            <nav className="project-nav">
+              {projects
+                .filter((p) => !p.archivedAt)
+                .map((p) => (
+                  <button
+                    className={page === p.id ? "chosen" : ""}
+                    key={p.id}
+                    title={p.name}
+                    onClick={() => go(p.id)}
+                  >
+                    <i className={"dot " + p.color} />
+                    <span>{p.name}</span>
+                  </button>
+                ))}
+            </nav>
+          </>
+        )}
       </div>
       <ThemeToggle />
       <button

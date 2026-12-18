@@ -2610,3 +2610,124 @@ tr.task-overdue > td {
 .task-workspace > .feature-section {
   margin-top: 24px;
 }
+.settings-trigger {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
+  color: var(--muted);
+  flex-shrink: 0;
+}
+.settings-trigger:hover {
+  background: #80808012;
+  color: var(--accent);
+}
+.settings-dialog {
+  width: min(600px, calc(100vw - 24px));
+}
+.settings-intro {
+  line-height: 1.6;
+  margin-bottom: 24px;
+}
+.settings-section {
+  margin: 20px 0;
+}
+.settings-section h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  margin-bottom: 8px;
+}
+.settings-section > p {
+  font-size: 12px;
+  line-height: 1.5;
+  margin-bottom: 12px;
+}
+.settings-options {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.settings-options .setting-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  margin: 0;
+  cursor: pointer;
+}
+.setting-row + .setting-row {
+  border-top: 1px solid var(--border);
+}
+.setting-icon {
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+}
+.setting-label {
+  display: grid;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+}
+.setting-label b {
+  font-size: 13px;
+  font-weight: 550;
+}
+.setting-label small {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.4;
+}
+.setting-row input[role="switch"] {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 38px;
+  min-width: 38px;
+  height: 22px;
+  border: 0;
+  border-radius: 20px;
+  padding: 0;
+  margin: 0;
+  background: #8b939f;
+  position: relative;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.setting-row input[role="switch"]::before {
+  content: "";
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  top: 3px;
+  left: 3px;
+  background: white;
+  transition: transform 0.15s;
+}
+.setting-row input[role="switch"]:checked {
+  background: var(--accent);
+}
+.setting-row input[role="switch"]:checked::before {
+  transform: translateX(16px);
+}
+.setting-row input[role="switch"]:focus-visible {
+  outline: 3px solid #ec8c72;
+  outline-offset: 3px;
+}
+.settings-footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: space-between;
+  border-top: 1px solid var(--border);
+  padding-top: 20px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .setting-row input[role="switch"],
+  .setting-row input[role="switch"]::before {
+    transition: none;
+  }
+}

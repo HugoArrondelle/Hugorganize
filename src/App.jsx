@@ -1,3 +1,5 @@
+import SettingsDialog from "./components/SettingsDialog";
+import useInterfacePreferences from "./hooks/useInterfacePreferences";
 import PlanningPage, { ReminderBanner } from "./pages/PlanningPage";
 import SafetyPage from "./pages/SafetyPage";
 import DeleteControl from "./components/DeleteControl";
@@ -69,6 +71,8 @@ export default function App({ providers, logout, switchProfile }) {
     return () => window.removeEventListener("keydown", esc);
   }, []);
   const profile = db?.me?.id;
+  const { preferences, updatePreferences, storageError } =
+    useInterfacePreferences(profile);
   const lastProfile = useRef(null);
   useEffect(() => {
     if (!db || lastProfile.current === profile) return;
@@ -152,6 +156,7 @@ export default function App({ providers, logout, switchProfile }) {
         />
       )}
       <Sidebar
+        preferences={preferences}
         switchProfile={switchProfile}
         mobile={mobile}
         go={go}
@@ -164,6 +169,11 @@ export default function App({ providers, logout, switchProfile }) {
       />
       <div className="workspace">
         <Header
+          showDate={preferences.showDate}
+          openSettings={() => {
+            setPop("");
+            setModal({ type: "settings" });
+          }}
           title={title}
           late={late}
           pop={pop}
@@ -338,7 +348,15 @@ export default function App({ providers, logout, switchProfile }) {
           )}
         </main>
       </div>
-      {modal?.type === "overdue" ? (
+      {modal?.type === "settings" ? (
+        <SettingsDialog
+          me={me}
+          preferences={preferences}
+          updatePreferences={updatePreferences}
+          storageError={storageError}
+          close={() => setModal(null)}
+        />
+      ) : modal?.type === "overdue" ? (
         <OverdueDialog
           tasks={tasks.filter((t) => personalLate(t, me.id))}
           projects={projects}

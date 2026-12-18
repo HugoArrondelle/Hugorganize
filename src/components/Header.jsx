@@ -5,9 +5,19 @@ import {
   Bell,
   Menu,
   PanelLeft,
+  Settings,
 } from "lucide-react";
 import { fmt, parse } from "../tasks";
-export default function Header({ title, late, pop, setPop, setMobile, edit }) {
+export default function Header({
+  title,
+  late,
+  pop,
+  setPop,
+  setMobile,
+  edit,
+  openSettings,
+  showDate = true,
+}) {
   return (
     <header>
       <button
@@ -24,15 +34,17 @@ export default function Header({ title, late, pop, setPop, setMobile, edit }) {
         <b>{title}</b>
       </div>
       <div className="header-end">
-        <span className="top-date">
-          <CalendarDays size={15} />
-          {fmt(new Date(), {
-            weekday: "short",
-            day: "numeric",
-            month: "long",
-            year: "numeric",
-          })}
-        </span>
+        {showDate && (
+          <span className="top-date">
+            <CalendarDays size={15} />
+            {fmt(new Date(), {
+              weekday: "short",
+              day: "numeric",
+              month: "long",
+              year: "numeric",
+            })}
+          </span>
+        )}
         <button
           aria-label="Notifications"
           className="bell"
@@ -40,6 +52,15 @@ export default function Header({ title, late, pop, setPop, setMobile, edit }) {
         >
           <Bell size={19} />
           {late.length > 0 && <i />}
+        </button>
+        <button
+          className="settings-trigger"
+          aria-label="Paramètres de l’application"
+          title="Paramètres"
+          aria-haspopup="dialog"
+          onClick={openSettings}
+        >
+          <Settings size={19} aria-hidden="true" />
         </button>
       </div>
       {pop && (
