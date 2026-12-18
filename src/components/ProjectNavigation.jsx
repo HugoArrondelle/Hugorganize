@@ -4,7 +4,6 @@ import ActionDropdown from "./ActionDropdown";
 import { statuses } from "../tasks";
 export default function ProjectNavigation({
   view,
-  taskView,
   layout,
   chooseView,
   chooseDisplay,
@@ -22,7 +21,7 @@ export default function ProjectNavigation({
   function selectSection(next) {
     setQuery("");
     setFilter("all");
-    chooseView(next === "tasks" ? taskView : next);
+    chooseView(next === "tasks" ? "board" : next);
   }
   const add = !archived && (
     <ActionDropdown
@@ -66,8 +65,8 @@ export default function ProjectNavigation({
         >
           {[
             ["overview", "Vue d’ensemble"],
-            ["tasks", "Tâches"],
-            ["reviews", "Relectures"],
+            ["tasks", "Tableau des tâches"],
+            ["reviews", "Tableau des relectures"],
           ].map(([value, label]) => (
             <button
               key={value}

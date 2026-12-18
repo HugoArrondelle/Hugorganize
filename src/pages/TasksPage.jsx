@@ -35,20 +35,7 @@ export default function TasksPage({
       ? saved
       : "overview";
   });
-  const taskViewKey = "hug-project-task-view-" + me.id;
-  const [taskView, setTaskView] = useState(() => {
-    const saved = localStorage.getItem(taskViewKey);
-    return ["board", "list", "recap"].includes(saved)
-      ? saved
-      : ["board", "list", "recap"].includes(view)
-        ? view
-        : "board";
-  });
   function chooseView(value) {
-    if (["board", "list", "recap"].includes(value)) {
-      setTaskView(value);
-      localStorage.setItem(taskViewKey, value);
-    }
     localStorage.setItem(preferenceKey, value);
     setView(value);
   }
@@ -127,7 +114,6 @@ export default function TasksPage({
         <ProjectNavigation
           {...{
             view,
-            taskView,
             layout,
             chooseView,
             chooseDisplay,

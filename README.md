@@ -159,6 +159,6 @@ L’icône d’engrenage en haut à droite ouvre **Paramètres de l’applicatio
 
 ## Navigation dans un projet
 
-La page projet utilise trois onglets : **Vue d’ensemble**, **Tâches** et **Relectures**. Dans Tâches, le sélecteur d’affichage donne accès au tableau, à la liste, à la mosaïque et au récapitulatif. Le dernier affichage choisi est conservé par profil dans le navigateur. Les anciennes préférences d’affichage sont reprises.
+La page projet utilise trois onglets : **Vue d’ensemble**, **Tableau des tâches** et **Tableau des relectures**. Cliquer sur chacun des deux tableaux ouvre directement son board. Dans Tableau des tâches, le sélecteur d’affichage donne accès au tableau, à la liste, à la mosaïque et au récapitulatif. Le dernier affichage choisi est conservé au rechargement, par profil dans le navigateur. Les anciennes préférences d’affichage sont reprises.
 
 La recherche et le filtre de statut apparaissent dans Tâches et Relectures. **Ajouter** regroupe la création d’une tâche et, pour les admins lorsqu’elle est disponible, d’une DCR. Les admins retrouvent renommer, couleur, copier, archiver/restaurer et supprimer dans le menu **⋯** à côté du titre. L’archivage reste réservé aux projets terminés et les projets archivés restent consultables sans création de tâches.
