@@ -1,13 +1,9 @@
+import ProjectActions from "./components/ProjectActions";
 import SettingsDialog from "./components/SettingsDialog";
 import useInterfacePreferences from "./hooks/useInterfacePreferences";
 import PlanningPage, { ReminderBanner } from "./pages/PlanningPage";
 import SafetyPage from "./pages/SafetyPage";
-import DeleteControl from "./components/DeleteControl";
-import ProjectColorControl from "./components/ProjectColorControl";
-import CopyProjectControl from "./components/CopyProjectControl";
-import RenameProjectControl from "./components/RenameProjectControl";
 import OverdueDialog from "./components/OverdueDialog";
-import ArchiveControl from "./components/ArchiveControl";
 import { projectStatuses } from "../shared/projects";
 import ProfilePage from "./pages/ProfilePage";
 import TaskDetailPage from "./pages/TaskDetailPage";
@@ -185,7 +181,23 @@ export default function App({ providers, logout, switchProfile }) {
           {error && <p role="alert">{error}</p>}
           <div className="page-head">
             <div>
-              <h1>{title}</h1>
+              <div className="project-heading">
+                <h1>{title}</h1>
+                {project && !detailTask && (
+                  <span
+                    className={
+                      "pill " +
+                      (project.status === "completed"
+                        ? "done"
+                        : project.archivedAt
+                          ? "todo"
+                          : "doing")
+                    }
+                  >
+                    {projectStatuses[project.status]}
+                  </span>
+                )}
+              </div>
               <p>
                 {page === "dashboard"
                   ? "Une vue d’ensemble de vos projets et des priorités de l’équipe."
@@ -198,7 +210,18 @@ export default function App({ providers, logout, switchProfile }) {
                         : "Suivez les tâches et mettez à jour leur avancement."}
               </p>
             </div>
-            {!detailTask &&
+            {project && !detailTask && (
+              <ProjectActions
+                key={project.id}
+                project={project}
+                teams={db.teams}
+                me={me}
+                refresh={refresh}
+                go={go}
+              />
+            )}
+            {!project &&
+              !detailTask &&
               page !== "profile" &&
               page !== "safety" &&
               !page.startsWith("planning") &&
@@ -222,57 +245,10 @@ export default function App({ providers, logout, switchProfile }) {
           {page === "dashboard" && (
             <ReminderBanner tasks={tasks} me={me} go={go} />
           )}
-          {project && (
-            <div className="project-lifecycle">
-              <span
-                className={
-                  "pill " +
-                  (project.status === "completed"
-                    ? "done"
-                    : project.archivedAt
-                      ? "todo"
-                      : "doing")
-                }
-              >
-                {projectStatuses[project.status]}
-              </span>
-              {project.archivedAt && (
-                <p className="muted">
-                  Projet archivé · consultation des tâches et de l’historique.
-                </p>
-              )}
-              <RenameProjectControl
-                key={project.id}
-                project={project}
-                me={me}
-                refresh={refresh}
-              />
-              <CopyProjectControl
-                project={project}
-                teams={db.teams}
-                me={me}
-                refresh={refresh}
-                go={go}
-              />
-              <ArchiveControl project={project} me={me} refresh={refresh} />
-              <ProjectColorControl
-                project={project}
-                me={me}
-                refresh={refresh}
-              />
-              <DeleteControl
-                me={me}
-                path={"projects/" + project.id}
-                label="Supprimer le projet"
-                description={
-                  "Déplacer dans la corbeille « " +
-                  project.name +
-                  " », toutes ses tâches et ses relectures ?"
-                }
-                refresh={refresh}
-                after={() => go("projects")}
-              />
-            </div>
+          {project?.archivedAt && !detailTask && (
+            <p className="muted project-archive-note">
+              Projet archivé · consultation des tâches et de l’historique.
+            </p>
           )}
           {page.startsWith("task/") ? (
             detailTask ? (
@@ -337,6 +313,7 @@ export default function App({ providers, logout, switchProfile }) {
           ) : (
             <TasksPage
               refresh={refresh}
+              newTask={addTask}
               newDcr={() => setModal({ type: "dcr", project })}
               key={page + me.id}
               {...db}

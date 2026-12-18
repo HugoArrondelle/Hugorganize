@@ -156,3 +156,9 @@ Ce fichier de lancement ne contient pas l’application à lui seul et n’est p
 ## Personnaliser l’affichage
 
 L’icône d’engrenage en haut à droite ouvre **Paramètres de l’application**. Chaque profil peut afficher ou masquer les rubriques du menu gauche, la liste « Mes projets » et la date dans la barre du haut. Les changements sont immédiats et mémorisés dans ce navigateur pour le profil sélectionné. **Réinitialiser l’affichage** remet les réglages par défaut. Les paramètres restent accessibles même si toutes les rubriques sont masquées ; le logo ramène au tableau de bord. Ces réglages personnalisent la navigation et ne modifient pas les droits d’accès aux données.
+
+## Navigation dans un projet
+
+La page projet utilise trois onglets : **Vue d’ensemble**, **Tâches** et **Relectures**. Dans Tâches, le sélecteur d’affichage donne accès au tableau, à la liste, à la mosaïque et au récapitulatif. Le dernier affichage choisi est conservé par profil dans le navigateur. Les anciennes préférences d’affichage sont reprises.
+
+La recherche et le filtre de statut apparaissent dans Tâches et Relectures. **Ajouter** regroupe la création d’une tâche et, pour les admins lorsqu’elle est disponible, d’une DCR. Les admins retrouvent renommer, couleur, copier, archiver/restaurer et supprimer dans le menu **⋯** à côté du titre. L’archivage reste réservé aux projets terminés et les projets archivés restent consultables sans création de tâches.

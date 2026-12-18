@@ -1,3 +1,4 @@
+import ProjectNavigation from "../components/ProjectNavigation";
 import { canModifyTask } from "../../shared/permissions";
 import ProjectOverview from "./ProjectOverview";
 import ProjectRecap from "../components/ProjectRecap";
@@ -7,7 +8,7 @@ import ProjectTaskList from "../components/ProjectTaskList";
 import { nextAction } from "../../shared/dcr";
 import { accountRequest } from "../api";
 import React, { useState } from "react";
-import { ListTodo, Search, List, LayoutGrid } from "lucide-react";
+import { ListTodo, Search } from "lucide-react";
 import TaskTable from "../components/TaskTable";
 import Avatar from "../components/Avatar";
 import { statuses, fmt, parse, due, inWeek } from "../tasks";
@@ -15,6 +16,7 @@ export default function TasksPage({
   project,
   refresh,
   newDcr,
+  newTask,
   projects,
   teams,
   tasks,
@@ -33,7 +35,20 @@ export default function TasksPage({
       ? saved
       : "overview";
   });
+  const taskViewKey = "hug-project-task-view-" + me.id;
+  const [taskView, setTaskView] = useState(() => {
+    const saved = localStorage.getItem(taskViewKey);
+    return ["board", "list", "recap"].includes(saved)
+      ? saved
+      : ["board", "list", "recap"].includes(view)
+        ? view
+        : "board";
+  });
   function chooseView(value) {
+    if (["board", "list", "recap"].includes(value)) {
+      setTaskView(value);
+      localStorage.setItem(taskViewKey, value);
+    }
     localStorage.setItem(preferenceKey, value);
     setView(value);
   }
@@ -46,6 +61,12 @@ export default function TasksPage({
   function chooseLayout(value) {
     setLayout(value);
     localStorage.setItem(layoutKey, value);
+  }
+  function chooseDisplay(value) {
+    if (value === "mosaic" || value === "list") {
+      chooseLayout(value);
+      chooseView("list");
+    } else chooseView(value);
   }
   const [teamFilter, setTeamFilter] = useState("all");
   const [projectFilter, setProjectFilter] = useState("all");
@@ -103,51 +124,23 @@ export default function TasksPage({
   return (
     <>
       {project && (
-        <div
-          className="view-tabs"
-          role="group"
-          aria-label="Affichage du projet"
-        >
-          {[
-            ["overview", "Dashboard du projet"],
-            ["recap", "Récapitulatif"],
-            ["board", "Tableau des tâches"],
-            ["list", "Liste des tâches"],
-            ["reviews", "Tableau des relectures"],
-          ].map(([value, label]) => (
-            <button
-              key={value}
-              aria-pressed={view === value}
-              onClick={() => chooseView(value)}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-      )}
-      {project && view === "list" && (
-        <div
-          className="layout-toggle"
-          role="group"
-          aria-label="Affichage de la liste"
-        >
-          <button
-            aria-label="Vue en liste"
-            title="Vue en liste"
-            aria-pressed={layout === "list"}
-            onClick={() => chooseLayout("list")}
-          >
-            <List size={18} />
-          </button>
-          <button
-            aria-label="Vue en mosaïque"
-            title="Vue en mosaïque"
-            aria-pressed={layout === "mosaic"}
-            onClick={() => chooseLayout("mosaic")}
-          >
-            <LayoutGrid size={18} />
-          </button>
-        </div>
+        <ProjectNavigation
+          {...{
+            view,
+            taskView,
+            layout,
+            chooseView,
+            chooseDisplay,
+            query,
+            setQuery,
+            filter,
+            setFilter,
+            canCreateDcr,
+            newTask,
+            newDcr,
+          }}
+          archived={Boolean(project.archivedAt)}
+        />
       )}
       {page === "allboard" && (
         <div className="project-legend" aria-label="Légende des projets">
@@ -166,13 +159,8 @@ export default function TasksPage({
             ))}
         </div>
       )}
-      {canCreateDcr && view === "overview" && (
-        <button className="secondary overview-create" onClick={newDcr}>
-          Nouvelle DCR
-        </button>
-      )}
       {boardError && <p role="alert">{boardError}</p>}
-      {!(project && view === "overview") && (
+      {!project && (
         <div className="controls">
           {page === "allboard" && (
             <select
@@ -206,11 +194,6 @@ export default function TasksPage({
                   </option>
                 ))}
             </select>
-          )}
-          {canCreateDcr && (
-            <button className="secondary" onClick={newDcr}>
-              Nouvelle DCR
-            </button>
           )}
 
           <div>
