@@ -23,6 +23,7 @@ export default function WorkspaceDialog({
         teamId: db.teams[0]?.id,
       },
     ),
+    [showSteps, setShowSteps] = useState(false),
     [step, setStep] = useState(""),
     [err, setErr] = useState(""),
     [busy, setBusy] = useState(false);
@@ -47,7 +48,7 @@ export default function WorkspaceDialog({
     setErr("");
     try {
       const data =
-        type === "task" && step.trim()
+        type === "task" && showSteps && step.trim()
           ? {
               ...form,
               steps: [...form.steps, { name: step.trim(), done: false }],
@@ -140,6 +141,14 @@ export default function WorkspaceDialog({
                   </select>
                 </label>
                 <label>
+                  Échéance du projet (facultative)
+                  <input
+                    type="date"
+                    value={form.deadline || ""}
+                    onChange={(event) => field("deadline", event.target.value)}
+                  />
+                </label>
+                <label>
                   Catégorie
                   <input
                     required
@@ -155,7 +164,11 @@ export default function WorkspaceDialog({
                     value={form.color}
                     onChange={(e) => field("color", e.target.value)}
                   >
-                    {Object.entries(projectColors).map(([id, [label]]) => <option key={id} value={id}>{label}</option>)}
+                    {Object.entries(projectColors).map(([id, [label]]) => (
+                      <option key={id} value={id}>
+                        {label}
+                      </option>
+                    ))}
                   </select>
                 </label>
               </>
@@ -267,62 +280,73 @@ export default function WorkspaceDialog({
                       ))}
                   </select>
                 </label>
-                <div className="step-list">
-                  <b>Étapes</b>
-                  {form.steps.map((s, i) => (
-                    <div key={i}>
-                      <label>
-                        <input
-                          type="checkbox"
-                          checked={s.done}
-                          onChange={() =>
+                <label className="check-label steps-option">
+                  <input
+                    type="checkbox"
+                    aria-label="Plusieurs étapes"
+                    checked={showSteps}
+                    onChange={(event) => setShowSteps(event.target.checked)}
+                  />
+                  Plusieurs étapes
+                </label>
+                {showSteps && (
+                  <div className="step-list">
+                    <b>Étapes</b>
+                    {form.steps.map((s, i) => (
+                      <div key={i}>
+                        <label>
+                          <input
+                            type="checkbox"
+                            checked={s.done}
+                            onChange={() =>
+                              field(
+                                "steps",
+                                form.steps.map((v, j) =>
+                                  j === i ? { ...v, done: !v.done } : v,
+                                ),
+                              )
+                            }
+                          />
+                          {s.name}
+                        </label>
+                        <button
+                          aria-label={"Supprimer l’étape " + s.name}
+                          type="button"
+                          onClick={() =>
                             field(
                               "steps",
-                              form.steps.map((v, j) =>
-                                j === i ? { ...v, done: !v.done } : v,
-                              ),
+                              form.steps.filter((_, j) => i !== j),
                             )
                           }
-                        />
-                        {s.name}
-                      </label>
+                        >
+                          <X size={15} />
+                        </button>
+                      </div>
+                    ))}
+                    <div>
+                      <input
+                        aria-label="Nouvelle étape"
+                        placeholder="Ajouter une étape…"
+                        maxLength={120}
+                        value={step}
+                        onChange={(e) => setStep(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter") {
+                            e.preventDefault();
+                            addStep();
+                          }
+                        }}
+                      />
                       <button
-                        aria-label={"Supprimer l’étape " + s.name}
                         type="button"
-                        onClick={() =>
-                          field(
-                            "steps",
-                            form.steps.filter((_, j) => i !== j),
-                          )
-                        }
+                        onClick={addStep}
+                        aria-label="Ajouter l’étape"
                       >
-                        <X size={15} />
+                        <Plus size={18} />
                       </button>
                     </div>
-                  ))}
-                  <div>
-                    <input
-                      aria-label="Nouvelle étape"
-                      placeholder="Ajouter une étape…"
-                      maxLength={120}
-                      value={step}
-                      onChange={(e) => setStep(e.target.value)}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter") {
-                          e.preventDefault();
-                          addStep();
-                        }
-                      }}
-                    />
-                    <button
-                      type="button"
-                      onClick={addStep}
-                      aria-label="Ajouter l’étape"
-                    >
-                      <Plus size={18} />
-                    </button>
                   </div>
-                </div>
+                )}
               </>
             )}
             {err && <p role="alert">{err}</p>}

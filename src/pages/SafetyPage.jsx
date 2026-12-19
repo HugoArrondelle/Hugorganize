@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { accountRequest } from "../api";
 import { ModalFrame } from "../components/DcrDialog";
-export function AuditList({ item, people = [] }) {
+export function AuditList({ item, people = [], hideTitle = false }) {
   const [entries, setEntries] = useState([]),
     [error, setError] = useState("");
   useEffect(() => {
@@ -22,6 +22,7 @@ export function AuditList({ item, people = [] }) {
   const labels = {
     name: "Nom",
     date: "Échéance",
+    deadline: "Échéance du projet",
     status: "Statut",
     person: "Responsable",
     steps: "Étapes",
@@ -38,7 +39,7 @@ export function AuditList({ item, people = [] }) {
       : String(v || "—");
   return (
     <section className="surface feature-section">
-      <h2>Historique des modifications</h2>
+      {!hideTitle && <h2>Historique des modifications</h2>}
       {error && <p role="alert">{error}</p>}
       {!entries.length && (
         <p className="muted">Aucune modification enregistrée.</p>

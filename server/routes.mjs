@@ -1,5 +1,5 @@
 import templateRoutes from "./template-routes.mjs";
-import taskDetails, { blocked } from "./task-details.mjs";
+import taskDetails, { blocked, dateValid } from "./task-details.mjs";
 import safetyRoutes from "./safety-routes.mjs";
 import { projectColors } from "../shared/colors.js";
 import taskProgress from "./task-progress.mjs";
@@ -75,6 +75,7 @@ app.post("/api/projects", (req, res) => {
   if (
     !label(b.name) ||
     !label(b.category, 30) ||
+    (b.deadline !== undefined && b.deadline !== "" && !dateValid(b.deadline)) ||
     !Object.hasOwn(projectColors, b.color) ||
     !findItem("teams", b.teamId)
   )
@@ -85,6 +86,7 @@ app.post("/api/projects", (req, res) => {
     id: randomUUID(),
     name: b.name.trim(),
     category: b.category.trim(),
+    deadline: b.deadline || "",
     color: b.color,
     teamId: b.teamId,
   };
@@ -198,12 +200,10 @@ app.put("/api/tasks/:id", (req, res) => {
       prev.details?.dependencies?.length ||
       list("tasks").some((t) => t.details?.dependencies?.includes(prev.id)))
   )
-    return res
-      .status(409)
-      .json({
-        error:
-          "Retirez les dépendances avant de déplacer la tâche. Une étape DCR reste dans son projet.",
-      });
+    return res.status(409).json({
+      error:
+        "Retirez les dépendances avant de déplacer la tâche. Une étape DCR reste dans son projet.",
+    });
   const data = taskData(b, prev.id, prev.revision + 1);
   data.reviewCycle =
     b.reviewCycle ?? prev.reviewCycle ?? (prev.dcr ? "full" : "none");
@@ -216,12 +216,10 @@ app.put("/api/tasks/:id", (req, res) => {
     !["todo"].includes(data.status) &&
     blocked(prev)
   )
-    return res
-      .status(409)
-      .json({
-        error:
-          "Cette tâche est bloquée. Levez le blocage ou terminez ses dépendances.",
-      });
+    return res.status(409).json({
+      error:
+        "Cette tâche est bloquée. Levez le blocage ou terminez ses dépendances.",
+    });
   const next = changeCycle(prev, data, req.user.id);
   if (prev.details) next.details = prev.details;
   if (prev.comments) next.comments = prev.comments;

@@ -81,13 +81,25 @@ test("Projet terminé automatiquement, archivage groupé, consultation et restau
   );
   await user("auth/select", { person: "u1" });
   const beforeRename = await admin("workspace");
-  await user("projects/" + project.id + "/name", { name: "Interdit" }, "PUT", 403);
+  await user(
+    "projects/" + project.id + "/name",
+    { name: "Interdit" },
+    "PUT",
+    403,
+  );
   for (const name of ["   ", "x".repeat(121), null])
     await admin("projects/" + project.id + "/name", { name }, "PUT", 400);
-  const renamed = await admin("projects/" + project.id + "/name", { name: "  Livraison renommée  " }, "PUT");
+  const renamed = await admin(
+    "projects/" + project.id + "/name",
+    { name: "  Livraison renommée  " },
+    "PUT",
+  );
   assert.equal(renamed.name, "Livraison renommée");
   const afterRename = await admin("workspace");
-  assert.equal(afterRename.projects.find((p) => p.id === project.id).name, renamed.name);
+  assert.equal(
+    afterRename.projects.find((p) => p.id === project.id).name,
+    renamed.name,
+  );
   assert.deepEqual(afterRename.tasks, beforeRename.tasks);
   await user(
     "projects/" + project.id + "/archive",
@@ -169,7 +181,12 @@ test("Projet terminé automatiquement, archivage groupé, consultation et restau
   assert.equal((await admin("projects/archive-completed", {})).count, 2);
   assert.equal((await admin("projects/archive-completed", {})).count, 0);
   assert.equal(await status(project.id), "archived");
-  await admin("projects/" + project.id + "/name", { name: "Archive renommée" }, "PUT", 409);
+  await admin(
+    "projects/" + project.id + "/name",
+    { name: "Archive renommée" },
+    "PUT",
+    409,
+  );
   const archived = (await user("workspace")).projects.find(
     (p) => p.id === project.id,
   );
@@ -303,33 +320,194 @@ test("Projet terminé automatiquement, archivage groupé, consultation et restau
     409,
   );
   // Administrative deletion must preserve unrelated records and revoke access.
-  for (const path of ["tasks/" + task.id, "projects/" + dcrCopy.id, "teams/" + teamId, "people/u0", "teams/" + teamId + "/members/u1"])
+  for (const path of [
+    "tasks/" + task.id,
+    "projects/" + dcrCopy.id,
+    "teams/" + teamId,
+    "people/u0",
+    "teams/" + teamId + "/members/u1",
+  ])
     await user(path, {}, "DELETE", 403);
-  await admin("projects/" + dcrCopy.id + "/color", {color: "teal"}, "PUT", 204);
-  await admin("projects/" + dcrCopy.id + "/color", {color: "invalid"}, "PUT", 400);
+  await admin(
+    "projects/" + dcrCopy.id + "/color",
+    { color: "teal" },
+    "PUT",
+    204,
+  );
+  await admin(
+    "projects/" + dcrCopy.id + "/color",
+    { color: "invalid" },
+    "PUT",
+    400,
+  );
   await admin("tasks/" + copiedStages[0].id, {}, "DELETE", 204);
-  assert.ok(!(await admin("workspace")).tasks.some((t) => t.id === copiedStages[0].id));
+  assert.ok(
+    !(await admin("workspace")).tasks.some((t) => t.id === copiedStages[0].id),
+  );
   await admin("projects/" + dcrCopy.id, {}, "DELETE", 204);
   const afterDelete = await admin("workspace");
   assert.ok(!afterDelete.projects.some((p) => p.id === dcrCopy.id));
   assert.ok(!afterDelete.tasks.some((t) => t.project === dcrCopy.id));
   assert.ok(afterDelete.projects.some((p) => p.id === dcrProject.id));
-  assert.ok(!db.prepare("SELECT data FROM items WHERE kind='dcr'").all().some((row) => JSON.parse(row.data).project === dcrCopy.id));
+  assert.ok(
+    !db
+      .prepare("SELECT data FROM items WHERE kind='dcr'")
+      .all()
+      .some((row) => JSON.parse(row.data).project === dcrCopy.id),
+  );
   await admin("teams/" + teamId, {}, "DELETE", 409);
-  const emptyTeam = await admin("teams", {name: "À supprimer"}, "POST", 201);
-  await admin("teams/" + emptyTeam.id, {name: "Renommée"}, "PUT");
-  const member = await admin("people", {name: "Temporaire", email: "", role: "user", teamIds: [emptyTeam.id]}, "POST", 201);
-  await admin("teams/" + emptyTeam.id + "/members/" + member.id, {}, "DELETE", 204);
-  assert.deepEqual((await admin("workspace")).people.find((p) => p.id === member.id).teamIds, []);
+  const emptyTeam = await admin("teams", { name: "À supprimer" }, "POST", 201);
+  await admin("teams/" + emptyTeam.id, { name: "Renommée" }, "PUT");
+  const member = await admin(
+    "people",
+    { name: "Temporaire", email: "", role: "user", teamIds: [emptyTeam.id] },
+    "POST",
+    201,
+  );
+  await admin(
+    "teams/" + emptyTeam.id + "/members/" + member.id,
+    {},
+    "DELETE",
+    204,
+  );
+  assert.deepEqual(
+    (await admin("workspace")).people.find((p) => p.id === member.id).teamIds,
+    [],
+  );
   await admin("teams/" + emptyTeam.id, {}, "DELETE", 204);
-  await admin("people/" + member.id, {name: member.name, email: "", role: "user", teamIds: [teamId]}, "PUT");
-  const assignedTask = await admin("tasks", {name: "À réattribuer", project: dcrProject.id, person: member.id, date: "2028-04-04", status: "todo", steps: [], reviewCycle: "none"}, "POST", 201);
+  await admin(
+    "people/" + member.id,
+    { name: member.name, email: "", role: "user", teamIds: [teamId] },
+    "PUT",
+  );
+  const assignedTask = await admin(
+    "tasks",
+    {
+      name: "À réattribuer",
+      project: dcrProject.id,
+      person: member.id,
+      date: "2028-04-04",
+      status: "todo",
+      steps: [],
+      reviewCycle: "none",
+    },
+    "POST",
+    201,
+  );
   const removedClient = client();
-  await removedClient("auth/select", {person: member.id});
+  await removedClient("auth/select", { person: member.id });
   await admin("people/" + member.id, {}, "DELETE", 204);
   await removedClient("workspace", undefined, "GET", 401);
-  assert.equal((await admin("workspace")).tasks.find((t) => t.id === assignedTask.id).person, "");
+  assert.equal(
+    (await admin("workspace")).tasks.find((t) => t.id === assignedTask.id)
+      .person,
+    "",
+  );
   assert.ok(!(await admin("workspace")).people.some((p) => p.id === member.id));
   await admin("people/u0", {}, "DELETE", 409);
 
+  const datedProject = await admin(
+    "projects",
+    {
+      name: "Échéance indépendante",
+      category: "Dev",
+      color: "mint",
+      teamId,
+      deadline: "2028-05-04",
+    },
+    "POST",
+    201,
+  );
+  assert.equal(datedProject.deadline, "2028-05-04");
+  await admin(
+    "projects",
+    {
+      name: "Date invalide",
+      category: "Dev",
+      color: "mint",
+      teamId,
+      deadline: "2027-02-29",
+    },
+    "POST",
+    400,
+  );
+  const datedTask = await admin(
+    "tasks",
+    {
+      name: "Livrable",
+      project: datedProject.id,
+      person: "u1",
+      date: "2028-04-04",
+      status: "done",
+      steps: [{ name: "Étape conservée", done: true }],
+      reviewCycle: "none",
+    },
+    "POST",
+    201,
+  );
+  await user(
+    "projects/" + datedProject.id + "/deadline",
+    { deadline: "2028-06-01" },
+    "PUT",
+    403,
+  );
+  await admin(
+    "projects/" + datedProject.id + "/deadline",
+    { deadline: "2028-02-30" },
+    "PUT",
+    400,
+  );
+  await admin(
+    "projects/" + datedProject.id + "/deadline",
+    { deadline: "2028-06-01", previousDeadline: "2028-05-03" },
+    "PUT",
+    409,
+  );
+  const cleared = await admin(
+    "projects/" + datedProject.id + "/deadline",
+    { deadline: "", previousDeadline: "2028-05-04" },
+    "PUT",
+  );
+  assert.equal(cleared.deadline, "");
+  await admin(
+    "projects/" + datedProject.id + "/deadline",
+    { deadline: "2028-05-04" },
+    "PUT",
+  );
+  assert.equal(
+    (await admin("workspace")).tasks.find((t) => t.id === datedTask.id).date,
+    "2028-04-04",
+  );
+  const shifted = await admin(
+    "projects/" + datedProject.id + "/copy",
+    { name: "Copie datée", teamId, startDate: "2029-01-01", keepPeople: false },
+    "POST",
+    201,
+  );
+  assert.equal(shifted.deadline, "2029-01-31");
+  const datedTemplate = await admin(
+    "templates",
+    { name: "Modèle daté", kind: "project", source: datedProject.id },
+    "POST",
+    201,
+  );
+  const appliedTemplate = await admin(
+    "templates/" + datedTemplate.id + "/apply",
+    { name: "Projet depuis modèle daté", teamId, date: "2029-01-01" },
+    "POST",
+    201,
+  );
+  assert.equal(
+    (await admin("workspace")).projects.find(
+      (p) => p.id === appliedTemplate.project,
+    ).deadline,
+    "2029-01-31",
+  );
+  await admin("projects/" + datedProject.id + "/archive", { archived: true });
+  await admin(
+    "projects/" + datedProject.id + "/deadline",
+    { deadline: "2028-06-01" },
+    "PUT",
+    409,
+  );
 });

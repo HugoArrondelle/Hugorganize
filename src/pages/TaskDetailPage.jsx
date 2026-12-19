@@ -1,3 +1,5 @@
+import TaskDisclosure from "../components/TaskDisclosure";
+import ProjectDeadlineBadge from "../components/ProjectDeadlineBadge";
 import TaskDetailsPanel from "../components/TaskDetailsPanel";
 import { AuditList } from "./SafetyPage";
 import ReviewHistory from "../components/ReviewHistory";
@@ -41,7 +43,7 @@ export default function TaskDetailPage({
   const project = projects.find((p) => p.id === task.project);
   const person = people.find((p) => p.id === task.person);
   return (
-    <div className="task-workspace">
+    <div key={task.id} className="task-workspace">
       <button className="link back-link" onClick={() => go(task.project)}>
         <ArrowLeft size={16} />
         Retour à {project?.name}
@@ -115,7 +117,6 @@ export default function TaskDetailPage({
                 me={me}
                 saved={refresh}
               />
-              <ReviewHistory history={task.reviewHistory} people={people} />
             </>
           )}
         </div>
@@ -158,6 +159,13 @@ export default function TaskDetailPage({
             </span>
           </div>
           <div>
+            <CalendarDays size={17} />
+            <span>
+              <small>Échéance du projet</small>
+              <ProjectDeadlineBadge project={project} showEmpty />
+            </span>
+          </div>
+          <div>
             <UserRound size={17} />
             <span>
               <small>Relectures</small>
@@ -182,7 +190,25 @@ export default function TaskDetailPage({
         me={me}
         refresh={refresh}
       />
-      <AuditList item={task.id} people={people} />
+      {!task.dcr && !!task.reviewHistory?.length && (
+        <TaskDisclosure
+          title="Historique des relectures"
+          description={`${task.reviewHistory.length} événement${task.reviewHistory.length > 1 ? "s" : ""}`}
+        >
+          <ReviewHistory
+            history={task.reviewHistory}
+            people={people}
+            hideTitle
+          />
+        </TaskDisclosure>
+      )}
+      <TaskDisclosure
+        title="Historique des modifications"
+        description="Qui a modifié cette tâche et quand"
+        lazy
+      >
+        <AuditList item={task.id} people={people} hideTitle />
+      </TaskDisclosure>
     </div>
   );
 }

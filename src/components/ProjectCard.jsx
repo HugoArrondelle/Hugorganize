@@ -1,3 +1,4 @@
+import ProjectDeadlineBadge from "./ProjectDeadlineBadge";
 import { projectStatuses } from "../../shared/projects";
 import React from "react";
 import { SquareCheckBig } from "lucide-react";
@@ -25,6 +26,7 @@ export default function ProjectCard({ project: p, tasks, people, go }) {
       </div>
       <div className="project-body">
         <h3>{p.name}</h3>
+        <ProjectDeadlineBadge project={p} />
         <div className="progress-meta">
           <span>Progression</span>
           <strong>{pct} %</strong>

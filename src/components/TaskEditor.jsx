@@ -12,6 +12,7 @@ export default function TaskEditor({ task, projects, people, me, saved }) {
     steps: task.steps.map((s) => ({ ...s })),
   });
   const [dirty, setDirty] = useState(false);
+  const [showSteps, setShowSteps] = useState(false);
   useEffect(() => {
     if (!dirty) setForm({ ...task, steps: task.steps.map((s) => ({ ...s })) });
   }, [task.id, task.revision, dirty]);
@@ -46,9 +47,10 @@ export default function TaskEditor({ task, projects, people, me, saved }) {
       const data = {
         ...form,
         manager: me.id,
-        steps: step.trim()
-          ? [...form.steps, { name: step.trim(), done: false }]
-          : form.steps,
+        steps:
+          showSteps && step.trim()
+            ? [...form.steps, { name: step.trim(), done: false }]
+            : form.steps,
       };
       const result = await saveItem("task", task.id, data);
       setForm(result);
@@ -170,76 +172,98 @@ export default function TaskEditor({ task, projects, people, me, saved }) {
           </select>
         </label>
       </fieldset>
-      <fieldset disabled={!canModifyTask(me, task) || busy} className="surface">
-        <div className="section-head">
-          <h2>
-            <CheckCheck size={20} /> Étapes
-          </h2>
-          <span className="muted">
-            {form.steps.filter((s) => s.done).length}/{form.steps.length}{" "}
-            terminées
-          </span>
-        </div>
-        <div className="editor-steps">
-          {form.steps.map((s, i) => (
-            <div
-              key={i}
-              className={"editor-step " + (s.done ? "finished" : "")}
-            >
-              <input
-                type="checkbox"
-                aria-label={"Terminer " + s.name}
-                checked={s.done}
-                onChange={(e) => updateStep(i, "done", e.target.checked)}
-              />
-              <input
-                aria-label={"Nom de l’étape " + (i + 1)}
-                required
-                maxLength={120}
-                value={s.name}
-                onChange={(e) => updateStep(i, "name", e.target.value)}
-              />
-              <input
-                type="date"
-                aria-label={"Échéance de l’étape " + (i + 1)}
-                value={s.date || ""}
-                onChange={(e) => updateStep(i, "date", e.target.value)}
-              />
-              <button
-                type="button"
-                aria-label={"Supprimer " + s.name}
-                onClick={() =>
-                  change(
-                    "steps",
-                    form.steps.filter((_, j) => i !== j),
-                  )
-                }
+      <label className="check-label steps-option">
+        <input
+          type="checkbox"
+          aria-label="Plusieurs étapes"
+          checked={showSteps}
+          aria-controls="task-steps-editor"
+          onChange={(event) => setShowSteps(event.target.checked)}
+        />
+        Plusieurs étapes
+        {form.steps.length > 0 && (
+          <small className="muted">
+            {form.steps.length} étape{form.steps.length > 1 ? "s" : ""}{" "}
+            enregistrée{form.steps.length > 1 ? "s" : ""}
+          </small>
+        )}
+      </label>
+      {showSteps && (
+        <fieldset
+          id="task-steps-editor"
+          disabled={!canModifyTask(me, task) || busy}
+          className="surface"
+        >
+          <div className="section-head">
+            <h2>
+              <CheckCheck size={20} /> Étapes
+            </h2>
+            <span className="muted">
+              {form.steps.filter((s) => s.done).length}/{form.steps.length}{" "}
+              terminées
+            </span>
+          </div>
+          <div className="editor-steps">
+            {form.steps.map((s, i) => (
+              <div
+                key={i}
+                className={"editor-step " + (s.done ? "finished" : "")}
               >
-                <Trash2 size={16} />
-              </button>
-            </div>
-          ))}
-        </div>
-        <div className="add-step">
-          <input
-            aria-label="Nouvelle étape"
-            placeholder="Ajouter une étape…"
-            maxLength={120}
-            value={step}
-            onChange={(e) => setStep(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") {
-                e.preventDefault();
-                addStep();
-              }
-            }}
-          />
-          <button type="button" className="secondary" onClick={addStep}>
-            <Plus size={16} />
-            Ajouter
-          </button>
-        </div>
-      </fieldset>
+                <input
+                  type="checkbox"
+                  aria-label={"Terminer " + s.name}
+                  checked={s.done}
+                  onChange={(e) => updateStep(i, "done", e.target.checked)}
+                />
+                <input
+                  aria-label={"Nom de l’étape " + (i + 1)}
+                  required
+                  maxLength={120}
+                  value={s.name}
+                  onChange={(e) => updateStep(i, "name", e.target.value)}
+                />
+                <input
+                  type="date"
+                  aria-label={"Échéance de l’étape " + (i + 1)}
+                  value={s.date || ""}
+                  onChange={(e) => updateStep(i, "date", e.target.value)}
+                />
+                <button
+                  type="button"
+                  aria-label={"Supprimer " + s.name}
+                  onClick={() =>
+                    change(
+                      "steps",
+                      form.steps.filter((_, j) => i !== j),
+                    )
+                  }
+                >
+                  <Trash2 size={16} />
+                </button>
+              </div>
+            ))}
+          </div>
+          <div className="add-step">
+            <input
+              aria-label="Nouvelle étape"
+              placeholder="Ajouter une étape…"
+              maxLength={120}
+              value={step}
+              onChange={(e) => setStep(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  addStep();
+                }
+              }}
+            />
+            <button type="button" className="secondary" onClick={addStep}>
+              <Plus size={16} />
+              Ajouter
+            </button>
+          </div>
+        </fieldset>
+      )}
       {canModifyTask(me, task) && (
         <div className="editor-footer">
           <DeleteControl

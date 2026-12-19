@@ -1,10 +1,10 @@
 import React from "react";
 import { historyLabel } from "../../shared/dcr";
-export default function ReviewHistory({ history, people }) {
+export default function ReviewHistory({ history, people, hideTitle = false }) {
   if (!history?.length) return null;
   return (
     <section className="surface review-history">
-      <h2>Historique des relectures</h2>
+      {!hideTitle && <h2>Historique des relectures</h2>}
       <ol>
         {history.map((event, index) => (
           <li key={index}>

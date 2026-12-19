@@ -150,6 +150,7 @@ router.get("/api/audit", (req, res) => {
                 "status",
                 "person",
                 "reviewCycle",
+                "deadline",
                 "teamId",
                 "color",
               ].includes(f),
@@ -256,7 +257,12 @@ router.post("/api/backup/restore", requireAdmin, (req, res) => {
           !["todo", "doing", "review", "done"].includes(item.status))
       )
         throw Error();
-      if (item.kind === "projects" && !has("teams", item.teamId)) throw Error();
+      if (
+        item.kind === "projects" &&
+        (!has("teams", item.teamId) ||
+          (item.deadline && !dateValid(item.deadline)))
+      )
+        throw Error();
       if (
         item.kind === "people" &&
         (!Array.isArray(item.teamIds) ||

@@ -1,3 +1,4 @@
+import TaskDisclosure from "./TaskDisclosure";
 import React, { useEffect, useState } from "react";
 import { accountRequest } from "../api";
 import { canModifyTask } from "../../shared/permissions";
@@ -89,8 +90,14 @@ export default function TaskDetailsPanel({
   );
   return (
     <div className="feature-stack">
-      <section className="surface feature-section">
-        <h2>Organisation et blocages</h2>
+      <TaskDisclosure
+        title="Organisation et blocages"
+        description={
+          task.blocked
+            ? "Tâche bloquée · ouvrir le suivi"
+            : "Dépendances, charge et échéances de relecture"
+        }
+      >
         {(task.details?.blockedReason || waiting.length > 0) && (
           <p className="overdue-badge">
             Bloquée ·{" "}
@@ -206,9 +213,11 @@ export default function TaskDetailsPanel({
           </fieldset>
         </form>
         {error && <p role="alert">{error}</p>}
-      </section>
-      <section className="surface feature-section">
-        <h2>Commentaires et documents</h2>
+      </TaskDisclosure>
+      <TaskDisclosure
+        title="Commentaires et documents"
+        description={`${(task.comments || []).length} commentaire${(task.comments || []).length > 1 ? "s" : ""}`}
+      >
         {!(task.comments || []).length && (
           <p className="muted">Aucun commentaire.</p>
         )}
@@ -251,7 +260,7 @@ export default function TaskDetailsPanel({
             </button>
           </form>
         )}
-      </section>
+      </TaskDisclosure>
     </div>
   );
 }

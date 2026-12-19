@@ -1,3 +1,4 @@
+import { dateValid } from "./task-details.mjs";
 import { moveToTrash } from "./safety-routes.mjs";
 import { projectColors } from "../shared/colors.js";
 import { randomUUID } from "node:crypto";
@@ -8,6 +9,29 @@ import { list, findItem, saveItem, transaction, put, db } from "./database.mjs";
 import { requireAdmin } from "./auth.mjs";
 import { projectStatus } from "../shared/projects.js";
 const router = Router();
+router.put("/api/projects/:id/deadline", requireAdmin, (req, res) => {
+  const project = findItem("projects", req.params.id);
+  if (!project) return res.sendStatus(404);
+  if (project.archivedAt)
+    return res
+      .status(409)
+      .json({ error: "Restaurez le projet avant de modifier son échéance." });
+  const b = req.body || {};
+  if (b.deadline !== "" && !dateValid(b.deadline))
+    return res.status(400).json({ error: "Échéance du projet invalide." });
+  if (
+    b.previousDeadline !== undefined &&
+    b.previousDeadline !== (project.deadline || "")
+  )
+    return res
+      .status(409)
+      .json({
+        error: "L’échéance a changé. Fermez puis rouvrez ce formulaire.",
+      });
+  const next = { ...project, deadline: b.deadline };
+  saveItem("projects", next);
+  res.json(next);
+});
 router.delete("/api/tasks/:id", requireAdmin, (req, res) => {
   const task = findItem("tasks", req.params.id);
   if (!task) return res.sendStatus(404);
@@ -124,6 +148,7 @@ router.post("/api/projects/:id/copy", requireAdmin, (req, res) => {
     category: source.category,
     color: source.color,
     teamId: b.teamId,
+    deadline: source.deadline ? shift(source.deadline) : "",
   };
   const isDcr = (t) => Boolean(t.dcrId || (t.dcr && !t.reviewCycle));
   const dcrId = "dcr-" + project.id;

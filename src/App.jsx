@@ -1,3 +1,4 @@
+import ProjectDeadlineBadge from "./components/ProjectDeadlineBadge";
 import ProjectActions from "./components/ProjectActions";
 import SettingsDialog from "./components/SettingsDialog";
 import useInterfacePreferences from "./hooks/useInterfacePreferences";
@@ -209,6 +210,9 @@ export default function App({ providers, logout, switchProfile }) {
                         ? project.category
                         : "Suivez les tâches et mettez à jour leur avancement."}
               </p>
+              {project && !detailTask && (
+                <ProjectDeadlineBadge project={project} />
+              )}
             </div>
             {project && !detailTask && (
               <ProjectActions

@@ -76,12 +76,9 @@ router.post("/api/templates/:id/apply", requireAdmin, (req, res) => {
     project.name.length > 120 ||
     !findItem("teams", project.teamId)
   )
-    return res
-      .status(400)
-      .json({
-        error:
-          "Vérifiez le nom du projet, son équipe et le projet cible actif.",
-      });
+    return res.status(400).json({
+      error: "Vérifiez le nom du projet, son équipe et le projet cible actif.",
+    });
   const dcr =
     template.kind === "dcr" ||
     (template.kind === "project" && template.tasks.some((t) => t.dcrId));
@@ -100,6 +97,7 @@ router.post("/api/templates/:id/apply", requireAdmin, (req, res) => {
   const dcrId = "dcr-" + project.id;
   transaction(() => {
     if (template.kind === "project") {
+      if (project.deadline) project.deadline = shift(project.deadline);
       delete project.archivedAt;
       delete project.archivedBy;
       delete project.status;

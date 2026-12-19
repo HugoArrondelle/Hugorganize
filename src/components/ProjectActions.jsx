@@ -1,3 +1,4 @@
+import ProjectDeadlineControl from "./ProjectDeadlineControl";
 import React from "react";
 import { Ellipsis } from "lucide-react";
 import ActionDropdown from "./ActionDropdown";
@@ -16,6 +17,7 @@ export default function ProjectActions({ project, teams, me, refresh, go }) {
     >
       <p className="dropdown-heading">Paramètres du projet</p>
       <RenameProjectControl project={project} me={me} refresh={refresh} />
+      <ProjectDeadlineControl project={project} me={me} refresh={refresh} />
       <label className="project-color-setting">
         Couleur du projet
         <ProjectColorControl project={project} me={me} refresh={refresh} />
