@@ -25,7 +25,7 @@ Changer de profil ferme la session précédente. Une session user ne reçoit pas
 
 Ce fonctionnement permet à toute personne ayant accès à l’application de sélectionner n’importe quel profil user. Les permissions serveur s’appliquent aux tâches et équipes du profil choisi. L’identité de la personne qui sélectionne un user est déclarative.
 
-La gestion des identifiants, de l’e-mail et des associations Google/Microsoft exige une authentification. Les users en accès direct peuvent modifier leur nom et leur photo.
+La gestion des identifiants, de l’e-mail et des associations Google/Microsoft exige une authentification. Les users en accès direct peuvent modifier leur nom et leur avatar.
 
 ## Livraisons fonctionnelles
 
@@ -55,7 +55,7 @@ Le tableau des relectures regroupe les documents par cycle. Un cycle interne aff
 
 ### Profils et équipes
 
-Chaque profil contient un nom, un e-mail, une photo et un rôle. Les photos JPEG, PNG et WebP sont recadrées et redimensionnées dans le navigateur, puis stockées dans la base.
+Chaque profil contient un nom, un e-mail, un avatar et un rôle. Une galerie de 12 portraits SVG locaux permet de choisir son avatar, avec une option pour conserver seulement ses initiales. L’import de photos n’est plus proposé. Les anciennes photos restent conservées tant qu’un autre avatar n’est pas choisi.
 
 L’admin crée plusieurs équipes, rattache les personnes à une ou plusieurs équipes et choisit l’équipe de chaque projet dans son dashboard. Le tableau global peut être filtré par équipe.
 
@@ -63,7 +63,7 @@ L’admin crée plusieurs équipes, rattache les personnes à une ou plusieurs �
 
 - Un admin gère toutes les équipes, tous les profils et toutes les tâches.
 - Un user consulte les projets et tâches de ses équipes, modifie ses propres tâches et peut prendre une tâche libre.
-- Un user peut modifier son nom et sa photo sans mot de passe. Les équipes, l’e-mail et le rôle sont gérés par un admin.
+- Un user peut modifier son nom et son avatar sans mot de passe. Les équipes, l’e-mail et le rôle sont gérés par un admin.
 - Un profil user fonctionne sans mot de passe et peut être créé sans e-mail. Un profil admin nécessite un e-mail et des identifiants de connexion.
 - Le serveur vérifie les permissions à chaque requête. Changer les données envoyées par le navigateur ne permet pas de choisir une autre identité.
 - Le dernier admin disposant d’un compte actif doit conserver son rôle.
@@ -127,7 +127,7 @@ Les admins disposent de **Données et historique** :
 - Restaurer le fichier vérifie son intégrité et ses références, crée une copie préalable dans `.data/backups` (ou `HUGORGANIZE_DATA/backups`), remplace les données dans une transaction et déconnecte les sessions. Se reconnecter avec un compte admin présent dans la sauvegarde. Les secrets OAuth de `.env` ne sont pas exportés et doivent être configurés séparément sur une nouvelle machine.
 - L’historique est enregistré côté serveur, à partir de cette version. Il n’est pas reconstitué pour les modifications antérieures. Les 500 derniers événements autorisés sont affichés, avec auteur, date, champs modifiés et avant/après des champs principaux. La fiche de tâche donne accès à son propre historique.
 
-La fiche de tâche comprend **Organisation et blocages** : motif de blocage, dépendances sans boucle dans le même projet, estimation en heures, responsable et retour attendu pour chaque relecture du cycle. Un contact client peut être renseigné pour les étapes Airbus. Les blocages empêchent les transitions d’avancement côté serveur. Les tâches peuvent revenir à faire et leur suivi peut être modifié pour lever le blocage. Une dépendance supprimée reste bloquante jusqu’à sa restauration ou son retrait de la liste des dépendances. Les commentaires et les liens HTTP/HTTPS sont conservés dans la fiche ; les liens n’importent pas les documents.
+La fiche de tâche comprend **Organisation et blocages** : motif de blocage, dépendances sans boucle dans le même projet, estimation en heures, responsable et retour attendu pour chaque relecture du cycle. Un contact client peut être renseigné pour les étapes Airbus. Les blocages empêchent les transitions d’avancement côté serveur. Les tâches peuvent revenir à faire et leur suivi peut être modifié pour lever le blocage. Une dépendance supprimée reste bloquante jusqu’à sa restauration ou son retrait de la liste des dépendances. Les commentaires texte sont conservés dans la fiche. Leur auteur ou un admin peut les modifier ou les supprimer sur un projet actif, avec contrôle de révision et journalisation. La suppression demande confirmation. Les liens documentaires ne sont plus proposés ni affichés ; les anciennes données de liens restent conservées dans les sauvegardes.
 
 **Pilotage** regroupe :
 
@@ -159,12 +159,12 @@ L’icône d’engrenage en haut à droite ouvre **Paramètres de l’applicatio
 
 ## Navigation dans un projet
 
-La page projet utilise trois onglets : **Vue d’ensemble**, **Tableau des tâches** et **Tableau des relectures**. Cliquer sur chacun des deux tableaux ouvre directement son board. Dans Tableau des tâches, le sélecteur d’affichage donne accès au tableau, à la liste, à la mosaïque et au récapitulatif. Le dernier affichage choisi est conservé au rechargement, par profil dans le navigateur. Les anciennes préférences d’affichage sont reprises.
+La page projet utilise quatre onglets : **Vue d’ensemble**, **Récapitulatif**, **Tableau des tâches** et **Tableau des relectures**. Cliquer sur chacun des deux tableaux ouvre directement son board. Le récapitulatif dispose de son propre onglet pour un accès direct. Dans Tableau des tâches, le sélecteur d’affichage donne accès au tableau, à la liste et à la mosaïque. Le dernier affichage choisi est conservé au rechargement, par profil dans le navigateur. Les anciennes préférences d’affichage sont reprises.
 
 La recherche et le filtre de statut apparaissent dans Tâches et Relectures. **Ajouter** regroupe la création d’une tâche et, pour les admins lorsqu’elle est disponible, d’une DCR. Les admins retrouvent renommer, couleur, copier, archiver/restaurer et supprimer dans le menu **⋯** à côté du titre. L’archivage reste réservé aux projets terminés et les projets archivés restent consultables sans création de tâches.
 
 ## Fiche tâche et échéance projet
 
-La fiche tâche ouvre les sections **Organisation et blocages**, **Commentaires et documents** et les historiques repliées. Cliquer sur leur titre les déplie ; les modifications en cours restent conservées en les repliant. L’historique des modifications est chargé lors de sa première ouverture. La case **Plusieurs étapes**, dans la création et la modification des tâches, affiche la zone des étapes à la demande ; la décocher ne supprime pas les étapes enregistrées.
+La fiche tâche ouvre les sections **Organisation et blocages**, **Commentaires** et les historiques repliées. Cliquer sur leur titre les déplie ; les modifications en cours restent conservées en les repliant. L’historique des modifications est chargé lors de sa première ouverture. La case **Plusieurs étapes**, dans la création et la modification des tâches, affiche la zone des étapes à la demande ; la décocher ne supprime pas les étapes enregistrées.
 
 Une échéance facultative peut être définie à la création d’un projet ou modifiée par un admin depuis **⋯ → Échéance du projet** (hors archives). Elle apparaît sur les cartes projet, sous le titre du projet et dans la fiche de ses tâches. Cette date reste indépendante des échéances des tâches et des relectures. Une date dépassée est mise en évidence pour un projet actif, sans changer automatiquement son statut. Le champ peut être vidé pour retirer l’échéance. Lors d’une copie ou de l’utilisation d’un modèle de projet, elle suit le même décalage que les tâches.

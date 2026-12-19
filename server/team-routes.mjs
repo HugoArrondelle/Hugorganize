@@ -1,3 +1,4 @@
+import { isPresetAvatar } from "../shared/avatars.js";
 import { Router } from "express";
 import { randomUUID } from "node:crypto";
 import { list, put, findItem, saveItem, transaction, db } from "./database.mjs";
@@ -48,12 +49,10 @@ router.delete("/api/teams/:id/members/:person", requireAdmin, (req, res) => {
 router.delete("/api/teams/:id", requireAdmin, (req, res) => {
   if (!findItem("teams", req.params.id)) return res.sendStatus(404);
   if (list("projects").some((p) => p.teamId === req.params.id))
-    return res
-      .status(409)
-      .json({
-        error:
-          "Déplacez ou supprimez les projets de cette équipe avant de la supprimer (archives comprises).",
-      });
+    return res.status(409).json({
+      error:
+        "Déplacez ou supprimez les projets de cette équipe avant de la supprimer (archives comprises).",
+    });
   transaction(() => {
     for (const person of list("people"))
       saveItem("people", {
@@ -95,20 +94,14 @@ router.delete("/api/people/:id", requireAdmin, (req, res) => {
 });
 const nameValid = (v) =>
   typeof v === "string" && v.trim().length > 0 && v.length <= 60;
-function avatarValid(value) {
-  if (value === "") return true;
-  if (typeof value !== "string" || value.length > 400000) return false;
-  const m = value.match(
-    /^data:image\/(png|jpeg|webp);base64,([A-Za-z0-9+/]+={0,2})$/,
+function avatarValid(value, previous) {
+  return (
+    value === "" ||
+    isPresetAvatar(value) ||
+    (typeof value === "string" &&
+      value === previous &&
+      value.startsWith("data:image/"))
   );
-  if (!m) return false;
-  const b = Buffer.from(m[2], "base64");
-  return m[1] === "png"
-    ? b.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]))
-    : m[1] === "jpeg"
-      ? b[0] === 255 && b[1] === 216 && b[2] === 255
-      : b.subarray(0, 4).toString() === "RIFF" &&
-        b.subarray(8, 12).toString() === "WEBP";
 }
 router.post("/api/teams", requireAdmin, (req, res) => {
   if (!nameValid(req.body?.name))
@@ -150,11 +143,11 @@ async function savePerson(req, res) {
     (b.email !== "" && !emailValid(b.email)) ||
     ((effectiveRole === "admin" || hasAccount || b.password) &&
       !emailValid(b.email)) ||
-    (b.avatar !== undefined && !avatarValid(b.avatar))
+    (b.avatar !== undefined && !avatarValid(b.avatar, prev?.avatar))
   )
     return res.status(400).json({
       error:
-        "Vérifiez le nom, l’e-mail et la photo. Un admin doit avoir un e-mail valide.",
+        "Vérifiez le nom, l’e-mail et l’avatar. Un admin doit avoir un e-mail valide.",
     });
   const email = b.email.trim().toLowerCase();
   if (

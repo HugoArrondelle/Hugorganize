@@ -1,3 +1,4 @@
+import CommentsPanel from "./CommentsPanel";
 import TaskDisclosure from "./TaskDisclosure";
 import React, { useEffect, useState } from "react";
 import { accountRequest } from "../api";
@@ -21,9 +22,7 @@ export default function TaskDetailsPanel({
   const [form, setForm] = useState(initial),
     [dirty, setDirty] = useState(false),
     [busy, setBusy] = useState(false),
-    [error, setError] = useState(""),
-    [body, setBody] = useState(""),
-    [url, setUrl] = useState("");
+    [error, setError] = useState("");
   useEffect(() => {
     if (!dirty) setForm(initial());
   }, [task.id, task.revision, dirty]);
@@ -59,25 +58,6 @@ export default function TaskDetailsPanel({
         "PUT",
       );
       setDirty(false);
-      await refresh();
-    } catch (e) {
-      setError(e.message);
-    } finally {
-      setBusy(false);
-    }
-  }
-  async function comment(e) {
-    e.preventDefault();
-    setBusy(true);
-    setError("");
-    try {
-      await accountRequest("tasks/" + task.id + "/comments", {
-        revision: task.revision,
-        body,
-        url,
-      });
-      setBody("");
-      setUrl("");
       await refresh();
     } catch (e) {
       setError(e.message);
@@ -214,53 +194,7 @@ export default function TaskDetailsPanel({
         </form>
         {error && <p role="alert">{error}</p>}
       </TaskDisclosure>
-      <TaskDisclosure
-        title="Commentaires et documents"
-        description={`${(task.comments || []).length} commentaire${(task.comments || []).length > 1 ? "s" : ""}`}
-      >
-        {!(task.comments || []).length && (
-          <p className="muted">Aucun commentaire.</p>
-        )}
-        {(task.comments || []).map((c) => (
-          <article key={c.id} className="comment">
-            <b>{c.name}</b> · {new Date(c.at).toLocaleString("fr-FR")}
-            <p style={{ whiteSpace: "pre-wrap" }}>{c.body}</p>
-            {c.url && (
-              <a href={c.url} target="_blank" rel="noreferrer">
-                {c.url}
-              </a>
-            )}
-          </article>
-        ))}
-        {allowed && (
-          <form onSubmit={comment}>
-            <label>
-              Commentaire
-              <textarea
-                maxLength={4000}
-                value={body}
-                onChange={(e) => setBody(e.target.value)}
-              />
-            </label>
-            <label>
-              Lien vers un document
-              <input
-                type="url"
-                maxLength={2000}
-                value={url}
-                onChange={(e) => setUrl(e.target.value)}
-                placeholder="https://…"
-              />
-            </label>
-            <button
-              className="primary"
-              disabled={busy || (!body.trim() && !url.trim())}
-            >
-              Ajouter
-            </button>
-          </form>
-        )}
-      </TaskDisclosure>
+      <CommentsPanel task={task} me={me} refresh={refresh} />
     </div>
   );
 }

@@ -1,38 +1,7 @@
+import { avatarPresets } from "../../shared/avatars";
 import React, { useState } from "react";
 import Avatar from "./Avatar";
 import { accountRequest } from "../api";
-async function imageData(file) {
-  if (
-    !file ||
-    !["image/png", "image/jpeg", "image/webp"].includes(file.type) ||
-    file.size > 5 * 1024 * 1024
-  )
-    throw Error("Choisissez une photo JPEG, PNG ou WebP de moins de 5 Mo.");
-  const bitmap = await createImageBitmap(file);
-  try {
-    const canvas = document.createElement("canvas");
-    canvas.width = 256;
-    canvas.height = 256;
-    const context = canvas.getContext("2d");
-    context.fillStyle = "#ffffff";
-    context.fillRect(0, 0, 256, 256);
-    const size = Math.min(bitmap.width, bitmap.height);
-    context.drawImage(
-      bitmap,
-      (bitmap.width - size) / 2,
-      (bitmap.height - size) / 2,
-      size,
-      size,
-      0,
-      0,
-      256,
-      256,
-    );
-    return canvas.toDataURL("image/jpeg", 0.86);
-  } finally {
-    bitmap.close();
-  }
-}
 export default function PersonEditor({ person, me, people, teams, saved }) {
   const [form, setForm] = useState(
     person || {
@@ -51,14 +20,6 @@ export default function PersonEditor({ person, me, people, teams, saved }) {
   function change(k, v) {
     setForm((f) => ({ ...f, [k]: v }));
     setSuccess(false);
-  }
-  async function photo(e) {
-    try {
-      change("avatar", await imageData(e.target.files[0]));
-      setError("");
-    } catch (e) {
-      setError(e.message);
-    }
   }
   async function submit(e) {
     e.preventDefault();
@@ -82,26 +43,46 @@ export default function PersonEditor({ person, me, people, teams, saved }) {
   }
   return (
     <form className="person-editor" onSubmit={submit}>
-      <div className="photo-editor">
-        <Avatar p={form} people={people} />
-        <label className="secondary">
-          Choisir une photo
-          <input
-            type="file"
-            accept="image/png,image/jpeg,image/webp"
-            onChange={photo}
-          />
-        </label>
-        {form.avatar && (
+      <fieldset className="avatar-picker">
+        <legend>Choisir un avatar</legend>
+        <div className="avatar-preview">
+          <Avatar p={form} people={people} />
+          <span className="muted">
+            Un avatar pour te reconnaître dans l’équipe.
+          </span>
+        </div>
+        <div
+          className="avatar-options"
+          role="group"
+          aria-label="Avatars disponibles"
+        >
           <button
             type="button"
-            className="link"
+            className="avatar-choice"
+            aria-label="Utiliser mes initiales"
+            aria-pressed={!form.avatar}
             onClick={() => change("avatar", "")}
+            disabled={busy}
           >
-            Retirer la photo
+            <Avatar p={{ ...form, avatar: "" }} people={people} />
+            <small>Initiales</small>
           </button>
-        )}
-      </div>
+          {avatarPresets.map((avatar) => (
+            <button
+              type="button"
+              className="avatar-choice"
+              key={avatar.id}
+              aria-label={"Choisir l’avatar " + avatar.name}
+              aria-pressed={form.avatar === avatar.src}
+              onClick={() => change("avatar", avatar.src)}
+              disabled={busy}
+            >
+              <img src={avatar.src} alt="" />
+              <small>{avatar.name}</small>
+            </button>
+          ))}
+        </div>
+      </fieldset>
       <label>
         Nom
         <input

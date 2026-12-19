@@ -115,9 +115,73 @@ test("Corbeille, historique, sauvegarde, dépendances, relectures, commentaires,
   b = await user("tasks/" + b.id + "/comments", {
     revision: b.revision,
     body: "Document prêt",
-    url: "https://example.test/document",
   });
   assert.equal(b.comments[0].name, "Léa Martin");
+  const commentId = b.comments[0].id,
+    originalAt = b.comments[0].at;
+  const other = client();
+  await other("auth/select", { person: "u2" });
+  await other(
+    "tasks/" + b.id + "/comments/" + commentId,
+    { revision: b.revision, body: "Interdit" },
+    "PUT",
+    403,
+  );
+  await other(
+    "tasks/" + b.id + "/comments/" + commentId,
+    { revision: b.revision },
+    "DELETE",
+    403,
+  );
+  await user(
+    "tasks/" + b.id + "/comments/" + commentId,
+    { revision: b.revision, body: " " },
+    "PUT",
+    400,
+  );
+  b = await user(
+    "tasks/" + b.id + "/comments/" + commentId,
+    { revision: b.revision, body: "Commentaire corrigé" },
+    "PUT",
+  );
+  assert.equal(b.comments[0].at, originalAt);
+  assert.ok(b.comments[0].editedAt);
+  assert.equal(b.comments[0].body, "Commentaire corrigé");
+  await user(
+    "tasks/" + b.id + "/comments/" + commentId,
+    { revision: b.revision - 1, body: "Écrasement" },
+    "PUT",
+    409,
+  );
+  b = await admin(
+    "tasks/" + b.id + "/comments/" + commentId,
+    { revision: b.revision, body: "Correction admin" },
+    "PUT",
+  );
+  b = await user("tasks/" + b.id + "/comments", {
+    revision: b.revision,
+    body: "À supprimer",
+  });
+  const temporaryId = b.comments.at(-1).id;
+  await user(
+    "tasks/" + b.id + "/comments/" + temporaryId,
+    { revision: b.revision },
+    "DELETE",
+    204,
+  );
+  b = (await admin("workspace")).tasks.find((t) => t.id === b.id);
+  assert.equal(b.comments.length, 1);
+  await user(
+    "tasks/" + b.id + "/comments",
+    {
+      revision: b.revision,
+      body: "Lien",
+      url: "https://example.test/document",
+    },
+    "POST",
+    400,
+  );
+
   await user(
     "tasks/" + b.id + "/details",
     { revision: b.revision - 1, details: details() },
@@ -313,5 +377,75 @@ test("Corbeille, historique, sauvegarde, dépendances, relectures, commentaires,
   });
   assert.ok(
     (await admin("workspace")).projects.some((p) => p.id === applied.project),
+  );
+  await user("auth/select", { person: "u1" });
+  const profile = (await user("workspace")).people.find((p) => p.id === "u1");
+  const presetProfile = await user(
+    "people/u1",
+    { ...profile, avatar: "/avatars/avatar-02.svg" },
+    "PUT",
+  );
+  assert.equal(presetProfile.avatar, "/avatars/avatar-02.svg");
+  await user(
+    "people/u1",
+    { ...profile, avatar: "https://example.test/avatar.svg" },
+    "PUT",
+    400,
+  );
+  await user(
+    "people/u1",
+    { ...profile, avatar: "/avatars/missing.svg" },
+    "PUT",
+    400,
+  );
+  await user(
+    "people/u1",
+    { ...profile, avatar: "data:image/png;base64,iVBORw0KGgo=" },
+    "PUT",
+    400,
+  );
+  const avatarAsset = await fetch(
+    base.replace(/api\/$/, "") + "avatars/avatar-02.svg",
+  );
+  assert.equal(avatarAsset.status, 200);
+  assert.ok((await avatarAsset.text()).includes("<svg"));
+  const archivedProject = await admin(
+    "projects",
+    { name: "Commentaires archivés", category: "Dev", color: "mint", teamId },
+    "POST",
+    201,
+  );
+  let archivedTask = await admin(
+    "tasks",
+    {
+      name: "Tâche close",
+      project: archivedProject.id,
+      person: "u1",
+      date: "2027-01-02",
+      status: "done",
+      steps: [],
+      reviewCycle: "none",
+    },
+    "POST",
+    201,
+  );
+  archivedTask = await user("tasks/" + archivedTask.id + "/comments", {
+    revision: archivedTask.revision,
+    body: "Conservé",
+  });
+  await admin("projects/" + archivedProject.id + "/archive", {
+    archived: true,
+  });
+  await admin(
+    "tasks/" + archivedTask.id + "/comments/" + archivedTask.comments[0].id,
+    { revision: archivedTask.revision, body: "Interdit" },
+    "PUT",
+    403,
+  );
+  await admin(
+    "tasks/" + archivedTask.id + "/comments/" + archivedTask.comments[0].id,
+    { revision: archivedTask.revision },
+    "DELETE",
+    403,
   );
 });

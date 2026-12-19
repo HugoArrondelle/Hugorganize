@@ -17,7 +17,13 @@ export default function ProjectNavigation({
   newDcr,
 }) {
   const section =
-    view === "overview" ? "overview" : view === "reviews" ? "reviews" : "tasks";
+    view === "overview"
+      ? "overview"
+      : view === "reviews"
+        ? "reviews"
+        : view === "recap"
+          ? "recap"
+          : "tasks";
   function selectSection(next) {
     setQuery("");
     setFilter("all");
@@ -65,6 +71,7 @@ export default function ProjectNavigation({
         >
           {[
             ["overview", "Vue d’ensemble"],
+            ["recap", "Récapitulatif"],
             ["tasks", "Tableau des tâches"],
             ["reviews", "Tableau des relectures"],
           ].map(([value, label]) => (
@@ -111,7 +118,6 @@ export default function ProjectNavigation({
               <option value="board">Tableau</option>
               <option value="list">Liste</option>
               <option value="mosaic">Mosaïque</option>
-              <option value="recap">Récapitulatif</option>
             </select>
           )}
           {add}
