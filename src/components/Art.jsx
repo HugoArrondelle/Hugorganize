@@ -1,4 +1,4 @@
-import { projectColors } from "../../shared/colors";
+import { bannerPalette } from "../../shared/banner-colors";
 import React, { useEffect, useRef } from "react";
 
 export default function Art({ color }) {
@@ -74,21 +74,9 @@ export default function Art({ color }) {
         for (let col = -2; col < 5; col++)
           block(col * 224 + (row % 2) * 112, -205 + row * 99, 112, 100);
     } else {
-      const hex = projectColors[color]?.[1] || projectColors.violet[1];
-      const rgb = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
-      const tint = (mix) =>
-        "rgb(" +
-        rgb
-          .map((v) =>
-            Math.round(
-              v * (1 - Math.abs(mix)) + (mix >= 0 ? 255 : 0) * Math.abs(mix),
-            ),
-          )
-          .join(",") +
-        ")";
-      g.fillStyle = tint(0.65);
+      const { background, shades } = bannerPalette(color);
+      g.fillStyle = background;
       g.fillRect(0, 0, 800, 300);
-      const shades = [-0.18, 0, 0.2, 0.55, 0.15, -0.05].map(tint);
       for (let i = 0; i < 16; i++) {
         const x = -980 + i * 105;
         g.fillStyle = shades[i % 6];

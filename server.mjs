@@ -40,8 +40,16 @@ app.use("/api", (error, req, res, next) => {
 });
 const port = Number(process.env.PORT || 3000);
 if (process.argv.includes("--production")) {
-  app.use(express.static(resolve("dist")));
-  app.get("/{*path}", (_, res) => res.sendFile(resolve("dist/index.html")));
+  app.use(
+    express.static(resolve("dist"), {
+      setHeaders(res, path) {
+        if (path.endsWith(".html")) res.set("Cache-Control", "no-store");
+      },
+    }),
+  );
+  app.get("/{*path}", (_, res) =>
+    res.set("Cache-Control", "no-store").sendFile(resolve("dist/index.html")),
+  );
 } else {
   const { createServer } = await import("vite");
   const vite = await createServer({
