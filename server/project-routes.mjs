@@ -1,3 +1,4 @@
+import { findCategory } from "./categories.mjs";
 import { dateValid } from "./task-details.mjs";
 import { moveToTrash } from "./safety-routes.mjs";
 import { projectColors } from "../shared/colors.js";
@@ -20,17 +21,16 @@ router.put("/api/projects/:id/settings", requireAdmin, (req, res) => {
   if (
     typeof b.category !== "string" ||
     !b.category.trim() ||
+    !findCategory(b.category) ||
     b.category.length > 30 ||
     !Number.isInteger(b.warningDays) ||
     b.warningDays < 0 ||
     b.warningDays > 365
   )
-    return res
-      .status(400)
-      .json({
-        error:
-          "Indiquez une catégorie et un délai d’alerte entre 0 et 365 jours.",
-      });
+    return res.status(400).json({
+      error:
+        "Indiquez une catégorie et un délai d’alerte entre 0 et 365 jours.",
+    });
   if (
     b.previous &&
     (b.previous.category !== p.category ||
@@ -41,7 +41,7 @@ router.put("/api/projects/:id/settings", requireAdmin, (req, res) => {
       .json({ error: "Les paramètres ont changé. Rouvrez ce formulaire." });
   const next = {
     ...p,
-    category: b.category.trim(),
+    category: findCategory(b.category).name,
     warningDays: b.warningDays,
   };
   saveItem("projects", next);

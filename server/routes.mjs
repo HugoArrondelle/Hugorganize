@@ -1,3 +1,5 @@
+import categoryRoutes from "./category-routes.mjs";
+import { findCategory } from "./categories.mjs";
 import templateRoutes from "./template-routes.mjs";
 import taskDetails, { blocked, dateValid } from "./task-details.mjs";
 import safetyRoutes from "./safety-routes.mjs";
@@ -20,6 +22,7 @@ import {
   canAssign,
 } from "./permissions.mjs";
 const app = Router();
+app.use(categoryRoutes);
 app.use(safetyRoutes);
 app.use(taskDetails);
 app.use(templateRoutes);
@@ -51,6 +54,9 @@ app.get("/api/workspace", (req, res) => {
   );
   res.set("Cache-Control", "no-store").json({
     projects,
+    categories: list("categories").sort((a, b) =>
+      a.name.localeCompare(b.name, "fr"),
+    ),
     teams,
     people: people.map((p) => ({ ...p, hasAccount: accounts.has(p.id) })),
     tasks: allTasks
@@ -76,6 +82,7 @@ app.post("/api/projects", (req, res) => {
   if (
     !label(b.name) ||
     !label(b.category, 30) ||
+    !findCategory(b.category) ||
     (b.warningDays !== undefined &&
       (!Number.isInteger(b.warningDays) ||
         b.warningDays < 0 ||
@@ -90,7 +97,7 @@ app.post("/api/projects", (req, res) => {
   const item = {
     id: randomUUID(),
     name: b.name.trim(),
-    category: b.category.trim(),
+    category: findCategory(b.category).name,
     warningDays: b.warningDays ?? 3,
     deadline: b.deadline || "",
     color: b.color,

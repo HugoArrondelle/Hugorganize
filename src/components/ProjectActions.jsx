@@ -8,7 +8,14 @@ import CopyProjectControl from "./CopyProjectControl";
 import ProjectColorControl from "./ProjectColorControl";
 import ArchiveControl from "./ArchiveControl";
 import DeleteControl from "./DeleteControl";
-export default function ProjectActions({ project, teams, me, refresh, go }) {
+export default function ProjectActions({
+  project,
+  teams,
+  me,
+  refresh,
+  go,
+  categories,
+}) {
   if (me.role !== "admin") return null;
   return (
     <ActionDropdown
@@ -18,7 +25,12 @@ export default function ProjectActions({ project, teams, me, refresh, go }) {
     >
       <p className="dropdown-heading">Paramètres du projet</p>
       <RenameProjectControl project={project} me={me} refresh={refresh} />
-      <ProjectSettingsControl project={project} me={me} refresh={refresh} />
+      <ProjectSettingsControl
+        project={project}
+        me={me}
+        refresh={refresh}
+        categories={categories}
+      />
       <ProjectDeadlineControl project={project} me={me} refresh={refresh} />
       <label className="project-color-setting">
         Couleur du projet

@@ -172,7 +172,7 @@ Une échéance facultative peut être définie à la création d’un projet ou 
 
 ## Catégories, progression et alertes projet
 
-Les admins modifient la catégorie et le délai d’alerte depuis **⋯ → Catégorie et alertes**. Ces paramètres sont également disponibles à la création. Le menu gauche et la page Projets regroupent les projets par catégorie, puis par nom, avec un tri français sans distinction de casse.
+Les admins modifient la catégorie et le délai d’alerte depuis **⋯ → Catégorie et alertes**. Ces paramètres sont également disponibles à la création. Le menu gauche et la page Projets regroupent les projets par catégorie : les catégories contenant le plus de projets affichés viennent en premier, puis leur nom départage les égalités. Les projets sont triés par nom dans chaque catégorie, avec un tri français sans distinction de casse.
 
 La création d’une tâche reprend l’échéance du projet sélectionné ; sans date de projet, elle propose le jour courant. Changer de projet dans le formulaire reprend sa date. Les étapes d’une nouvelle DCR reprennent aussi cette échéance lorsqu’elle existe.
 
@@ -181,3 +181,10 @@ La progression est une estimation à poids égal par tâche : à faire = 0 %, d�
 Le délai d’alerte se règle de 0 à 365 jours, avec 3 jours par défaut. Les tâches ouvertes à l’approche de leur échéance deviennent orange, puis rouges après la date. Une échéance de retour de relecture remplace la date d’envoi pour cette alerte lorsqu’elle est renseignée. Les tâches closes ne déclenchent plus d’alerte. La vue d’ensemble rassemble tous les commentaires des tâches du projet, du plus récent au plus ancien, avec un lien vers la tâche concernée.
 
 Les bannières utilisent la palette commune des couleurs de projet (y compris turquoise, bleu, rose, ambre et indigo). La page HTML de production est servie sans mise en cache pour retrouver les nouveaux fichiers compilés après une mise à jour.
+
+
+## Catalogue des catégories
+
+L’onglet **Administration**, réservé aux admins, permet de créer les catégories de projets. Les noms sont uniques sans distinction de casse ni espaces en début/fin, avec 30 caractères maximum. Les catégories sont proposées dans un menu déroulant à la création d’un projet et dans **⋯ → Catégorie et alertes**. Une catégorie peut être préparée sans aucun projet et reste enregistrée dans SQLite et dans les sauvegardes.
+
+Les catégories déjà utilisées (projets, modèles et projets de la corbeille) sont reprises automatiquement au démarrage et après restauration d’une ancienne sauvegarde. Aucun projet n’est renommé ou réaffecté pendant cette reprise.

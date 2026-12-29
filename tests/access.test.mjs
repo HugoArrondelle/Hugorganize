@@ -50,6 +50,7 @@ test("Comptes, permissions par équipe et changement des cycles de relecture", a
     email: "admin@example.test",
     password: "Testing-Password-123",
   });
+  await admin("categories", { name: "Dev" }, "POST", 201);
   const workspace = await admin("workspace"),
     first = workspace.teams[0].id,
     adminId = workspace.me.id;

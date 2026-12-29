@@ -59,7 +59,10 @@ export default function SettingsDialog({
         </p>
         <div className="settings-options">
           {nav
-            .filter(([id]) => id !== "safety" || me.role === "admin")
+            .filter(
+              ([id]) =>
+                !["safety", "admin"].includes(id) || me.role === "admin",
+            )
             .map(([id, label, Icon]) => (
               <SettingSwitch
                 key={id}

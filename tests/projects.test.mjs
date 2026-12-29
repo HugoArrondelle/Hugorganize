@@ -48,6 +48,7 @@ test("Projet terminé automatiquement, archivage groupé, consultation et restau
     email: "admin@example.test",
     password: "Testing-Password-123",
   });
+  await admin("categories", { name: "Dev" }, "POST", 201);
   const initial = await admin("workspace"),
     teamId = initial.teams[0].id;
   const project = await admin(
@@ -510,6 +511,7 @@ test("Projet terminé automatiquement, archivage groupé, consultation et restau
     "PUT",
     409,
   );
+  await admin("categories", { name: "Embarqué" }, "POST", 201);
   await admin(
     "projects/" + shifted.id + "/settings",
     { category: "Embarqué", warningDays: 7 },
@@ -549,5 +551,24 @@ test("Projet terminé automatiquement, archivage groupé, consultation et restau
     { category: "Dev", warningDays: 3 },
     "PUT",
     409,
+  );
+  await user("categories", { name: "Interdite" }, "POST", 403);
+  await admin("categories", { name: "  embarqué " }, "POST", 409);
+  for (const name of ["", "  ", "x".repeat(31), null])
+    await admin("categories", { name }, "POST", 400);
+  await admin(
+    "projects",
+    {
+      name: "Sans catégorie valide",
+      category: "Inconnue",
+      color: "mint",
+      teamId,
+    },
+    "POST",
+    400,
+  );
+  const catalog = await admin("categories", { name: "Réserve" }, "POST", 201);
+  assert.ok(
+    (await admin("workspace")).categories.some((c) => c.id === catalog.id),
   );
 });

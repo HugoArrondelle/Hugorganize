@@ -49,7 +49,7 @@ export default function Sidebar({
           {nav
             .filter(
               ([id]) =>
-                (id !== "safety" || me.role === "admin") &&
+                (!["safety", "admin"].includes(id) || me.role === "admin") &&
                 !preferences.hiddenMenu.includes(id),
             )
             .map(([id, text, I]) => (

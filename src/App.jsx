@@ -1,3 +1,4 @@
+import AdminPage from "./pages/AdminPage";
 import ProjectDeadlineBadge from "./components/ProjectDeadlineBadge";
 import ProjectActions from "./components/ProjectActions";
 import SettingsDialog from "./components/SettingsDialog";
@@ -219,6 +220,7 @@ export default function App({ providers, logout, switchProfile }) {
             {project && !detailTask && (
               <ProjectActions
                 key={project.id}
+                categories={db.categories}
                 project={project}
                 teams={db.teams}
                 me={me}
@@ -230,6 +232,7 @@ export default function App({ providers, logout, switchProfile }) {
               !detailTask &&
               page !== "profile" &&
               page !== "safety" &&
+              page !== "admin" &&
               !page.startsWith("planning") &&
               page !== "team" &&
               !project?.archivedAt &&
@@ -296,6 +299,13 @@ export default function App({ providers, logout, switchProfile }) {
               refresh={refresh}
               go={go}
               initialTab={page === "planning/alerts" ? "alerts" : "search"}
+            />
+          ) : page === "admin" ? (
+            <AdminPage
+              me={me}
+              categories={db.categories}
+              projects={projects}
+              refresh={refresh}
             />
           ) : page === "safety" ? (
             <SafetyPage

@@ -1,3 +1,4 @@
+import { ensureCategories } from "./server/categories.mjs";
 import { trackChanges } from "./server/change-context.mjs";
 import { auth, attachUser, requireUser, sameOrigin } from "./server/auth.mjs";
 import { oauth } from "./server/oauth.mjs";
@@ -11,6 +12,7 @@ app.use("/api/backup/restore", express.json({ limit: "30mb" }));
 app.use(express.json({ limit: "700kb" }));
 seedWorkspace();
 migrateTeams();
+ensureCategories();
 app.use(attachUser);
 app.use("/api", sameOrigin);
 app.use("/api/auth/oauth", oauth);

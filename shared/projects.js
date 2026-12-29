@@ -20,8 +20,10 @@ export function groupProjects(projects) {
     groups.get(key).projects.push(p);
   }
   return [...groups.values()]
-    .sort((a, b) =>
-      a.category.localeCompare(b.category, "fr", { sensitivity: "base" }),
+    .sort(
+      (a, b) =>
+        b.projects.length - a.projects.length ||
+        a.category.localeCompare(b.category, "fr", { sensitivity: "base" }),
     )
     .map((group) => ({
       ...group,

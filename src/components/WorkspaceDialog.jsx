@@ -18,7 +18,7 @@ export default function WorkspaceDialog({
     [form, setForm] = useState(
       item || {
         name: "",
-        category: "Design",
+        category: db.categories?.[0]?.name || "",
         color: "coral",
         teamId: db.teams[0]?.id,
       },
@@ -163,12 +163,21 @@ export default function WorkspaceDialog({
                 </label>
                 <label>
                   Catégorie
-                  <input
+                  <select
                     required
-                    maxLength={30}
+                    aria-label="Catégorie"
                     value={form.category}
                     onChange={(e) => field("category", e.target.value)}
-                  />
+                  >
+                    <option value="" disabled>
+                      Choisir une catégorie…
+                    </option>
+                    {db.categories.map((c) => (
+                      <option key={c.id} value={c.name}>
+                        {c.name}
+                      </option>
+                    ))}
+                  </select>
                 </label>
                 <label>
                   Couleur

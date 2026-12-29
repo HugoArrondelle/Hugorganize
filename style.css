@@ -3188,3 +3188,24 @@ tr.task-overdue > td {
 [data-theme="dark"] .restore-success strong {
   color: #a1dbb8;
 }
+.admin-categories {
+  max-width: 860px;
+}
+.admin-categories h2 {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.category-create-form {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.category-create-form label {
+  flex: 1;
+  min-width: 200px;
+}
+.category-create-form .primary {
+  margin-bottom: 0;
+}

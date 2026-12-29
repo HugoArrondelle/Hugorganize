@@ -1,3 +1,4 @@
+import { ensureCategories } from "./categories.mjs";
 import { dateValid } from "./task-details.mjs";
 import { Router } from "express";
 import { randomUUID, createHash } from "node:crypto";
@@ -213,9 +214,15 @@ router.post("/api/backup/restore", requireAdmin, (req, res) => {
         !r ||
         typeof r.id !== "string" ||
         ids.has(r.id) ||
-        !["tasks", "projects", "people", "teams", "dcr", "templates"].includes(
-          r.kind,
-        )
+        ![
+          "tasks",
+          "projects",
+          "people",
+          "teams",
+          "dcr",
+          "templates",
+          "categories",
+        ].includes(r.kind)
       )
         throw Error();
       ids.add(r.id);
@@ -328,6 +335,7 @@ router.post("/api/backup/restore", requireAdmin, (req, res) => {
       for (const row of data.tables[table])
         insert.run(...cols.map((c) => row[c]));
     }
+    ensureCategories();
     db.exec("DELETE FROM sessions; DELETE FROM oauth_states;");
   });
   res.json({

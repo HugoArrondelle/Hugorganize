@@ -48,6 +48,7 @@ test("Corbeille, historique, sauvegarde, dépendances, relectures, commentaires,
     email: "admin@example.test",
     password: "Testing-Password-123",
   });
+  await admin("categories", { name: "Dev" }, "POST", 201);
   await user("auth/select", { person: "u1" });
   const workspace = await admin("workspace"),
     teamId = workspace.teams[0].id;
@@ -460,5 +461,26 @@ test("Corbeille, historique, sauvegarde, dépendances, relectures, commentaires,
     { revision: archivedTask.revision },
     "DELETE",
     403,
+  );
+  const legacyBackup = structuredClone(backup);
+  legacyBackup.tables.items = legacyBackup.tables.items.filter(
+    (r) => r.kind !== "categories",
+  );
+  delete legacyBackup.checksum;
+  legacyBackup.checksum = createHash("sha256")
+    .update(JSON.stringify(legacyBackup))
+    .digest("hex");
+  await admin("backup/restore", legacyBackup);
+  await admin("auth/login", {
+    email: "admin@example.test",
+    password: "Testing-Password-123",
+  });
+  const migrated = await admin("workspace");
+  assert.ok(
+    migrated.projects.every((p) =>
+      migrated.categories.some(
+        (c) => c.name.toLowerCase() === p.category.toLowerCase(),
+      ),
+    ),
   );
 });

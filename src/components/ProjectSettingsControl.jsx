@@ -2,7 +2,12 @@ import React, { useState } from "react";
 import { Tags } from "lucide-react";
 import { ModalFrame } from "./DcrDialog";
 import { accountRequest } from "../api";
-export default function ProjectSettingsControl({ project, me, refresh }) {
+export default function ProjectSettingsControl({
+  project,
+  me,
+  refresh,
+  categories,
+}) {
   const [open, setOpen] = useState(false),
     [category, setCategory] = useState(""),
     [days, setDays] = useState(3),
@@ -55,13 +60,19 @@ export default function ProjectSettingsControl({ project, me, refresh }) {
           <form onSubmit={submit}>
             <label>
               Catégorie
-              <input
+              <select
+                aria-label="Catégorie"
                 required
-                maxLength={30}
                 value={category}
                 disabled={busy}
                 onChange={(e) => setCategory(e.target.value)}
-              />
+              >
+                {categories.map((c) => (
+                  <option key={c.id} value={c.name}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
             </label>
             <label>
               Alerter avant l’échéance des tâches (jours)

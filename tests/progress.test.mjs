@@ -77,13 +77,20 @@ test("Alertes calendaires par projet, relecture et échéance passée", () => {
     "sent",
   );
 });
-test("Catégories regroupées sans distinction de casse et tri français", () => {
+test("Catégories regroupées et triées par nombre de projets puis nom", () => {
   const groups = groupProjects([
     { name: "Zèbre", category: "Logiciel" },
     { name: "Alpha", category: "logiciel" },
     { name: "Autre", category: "Audit" },
   ]);
   assert.equal(groups.length, 2);
-  assert.equal(groups[0].category, "Audit");
-  assert.equal(groups[1].projects[0].name, "Alpha");
+  assert.equal(groups[0].category, "Logiciel");
+  assert.equal(groups[0].projects[0].name, "Alpha");
+  assert.deepEqual(
+    groupProjects([
+      { name: "P", category: "Z" },
+      { name: "Q", category: "A" },
+    ]).map((g) => g.category),
+    ["A", "Z"],
+  );
 });
