@@ -109,7 +109,14 @@ export default function SafetyPage({ me, refresh, people, teams }) {
     setError("");
     try {
       const data = JSON.parse(await file.text());
-      await accountRequest("backup/restore", data);
+      const result = await accountRequest("backup/restore", data);
+      try {
+        sessionStorage.setItem(
+          "hug-restored",
+          JSON.stringify(result.counts || {}),
+        );
+      } catch {}
+      window.location.hash = "dashboard";
       window.location.reload();
     } catch (e) {
       setError(e.message);
@@ -215,36 +222,10 @@ export default function SafetyPage({ me, refresh, people, teams }) {
             avant le remplacement.
           </p>
           <div className="delete-actions">
-            {e.kind === "projects" && !teams.some((t) => t.id === e.teamId) && (
-              <label>
-                Équipe de restauration
-                <select
-                  aria-label={"Équipe de restauration pour " + e.name}
-                  value={restoreTeams[e.id] || ""}
-                  onChange={(event) =>
-                    setRestoreTeams({
-                      ...restoreTeams,
-                      [e.id]: event.target.value,
-                    })
-                  }
-                >
-                  <option value="">Choisir une équipe…</option>
-                  {teams.map((t) => (
-                    <option key={t.id} value={t.id}>
-                      {t.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            )}
             <button
+              type="button"
               className="secondary"
-              disabled={
-                busy ||
-                (e.kind === "projects" &&
-                  !teams.some((t) => t.id === e.teamId) &&
-                  !restoreTeams[e.id])
-              }
+              disabled={busy}
               onClick={() => setConfirm(false)}
             >
               Annuler

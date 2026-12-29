@@ -3172,3 +3172,19 @@ tr.task-overdue > td {
   border-radius: 6px;
   margin: 4px 0;
 }
+.restore-success {
+  padding: 16px;
+  border: 1px solid #85b79b;
+  border-radius: 10px;
+  background: #d3efdf33;
+  display: grid;
+  gap: 10px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.restore-success strong {
+  color: #38744f;
+}
+[data-theme="dark"] .restore-success strong {
+  color: #a1dbb8;
+}

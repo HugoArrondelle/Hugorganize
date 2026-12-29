@@ -368,7 +368,20 @@ test("Corbeille, historique, sauvegarde, dépendances, relectures, commentaires,
   bad.checksum = createHash("sha256").update(JSON.stringify(bad)).digest("hex");
   await admin("backup/restore", bad, "POST", 400);
   await admin("projects/" + applied.project, {}, "DELETE", 204);
-  await admin("backup/restore", backup);
+  const restored = await admin("backup/restore", backup);
+  assert.deepEqual(
+    restored.counts,
+    Object.fromEntries(
+      [
+        ["projects", "projects"],
+        ["tasks", "tasks"],
+        ["people", "people"],
+      ].map(([key, kind]) => [
+        key,
+        backup.tables.items.filter((item) => item.kind === kind).length,
+      ]),
+    ),
+  );
   await admin("workspace", undefined, "GET", 401);
   assert.equal(readdirSync(join(dir, "backups")).length, 1);
   await admin("auth/login", {

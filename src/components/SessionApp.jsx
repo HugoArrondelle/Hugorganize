@@ -4,6 +4,19 @@ import { accountRequest } from "../api";
 import ProfilePicker from "./ProfilePicker";
 import { ModalFrame } from "./DcrDialog";
 export default function SessionApp() {
+  const [restoreNotice, setRestoreNotice] = useState(() => {
+    try {
+      const value = JSON.parse(sessionStorage.getItem("hug-restored"));
+      return value &&
+        ["projects", "tasks", "people"].every(
+          (key) => Number.isInteger(value[key]) && value[key] >= 0,
+        )
+        ? value
+        : null;
+    } catch {
+      return null;
+    }
+  });
   const [info, setInfo] = useState(null),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false);
@@ -131,6 +144,31 @@ export default function SessionApp() {
     <main className="login-page">
       <section className="surface login-card">
         <img src="/mark.svg" alt="" width="44" />
+        {restoreNotice && (
+          <div className="restore-success" role="status">
+            <strong>Restauration réussie</strong>
+            <p>
+              {restoreNotice.projects} projets, {restoreNotice.tasks} tâches et{" "}
+              {restoreNotice.people} profils restaurés.
+            </p>
+            <p>
+              Sélectionnez un profil de la sauvegarde pour retrouver vos
+              données. Pour un admin, utilisez ses identifiants enregistrés dans
+              la sauvegarde.
+            </p>
+            <button
+              className="link"
+              onClick={() => {
+                try {
+                  sessionStorage.removeItem("hug-restored");
+                } catch {}
+                setRestoreNotice(null);
+              }}
+            >
+              Fermer ce message
+            </button>
+          </div>
+        )}
         <h1>
           {info.setup
             ? "Bienvenue dans Hugorganize"

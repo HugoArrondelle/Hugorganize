@@ -330,6 +330,13 @@ router.post("/api/backup/restore", requireAdmin, (req, res) => {
     }
     db.exec("DELETE FROM sessions; DELETE FROM oauth_states;");
   });
-  res.json({ restored: true });
+  res.json({
+    restored: true,
+    counts: {
+      projects: list("projects").length,
+      tasks: list("tasks").length,
+      people: list("people").length,
+    },
+  });
 });
 export default router;
