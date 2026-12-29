@@ -222,6 +222,7 @@ router.post("/api/backup/restore", requireAdmin, (req, res) => {
           "dcr",
           "templates",
           "categories",
+          "meetings",
         ].includes(r.kind)
       )
         throw Error();
@@ -233,6 +234,28 @@ router.post("/api/backup/restore", requireAdmin, (req, res) => {
     const has = (kind, id) =>
       parsed.some((r) => r.kind === kind && r.id === id);
     for (const item of parsed) {
+      if (
+        item.kind === "meetings" &&
+        (!has("teams", item.teamId) ||
+          !dateValid(item.date) ||
+          item.id !== `meeting:${item.teamId}:${item.date}` ||
+          !Number.isInteger(item.revision) ||
+          !Array.isArray(item.entries) ||
+          typeof item.notes !== "string" ||
+          item.entries.some(
+            (e) =>
+              !e ||
+              typeof e.id !== "string" ||
+              typeof e.person !== "string" ||
+              typeof e.task !== "string" ||
+              typeof e.activity !== "string" ||
+              typeof e.blocker !== "string" ||
+              typeof e.personName !== "string" ||
+              typeof e.taskName !== "string" ||
+              typeof e.projectName !== "string",
+          ))
+      )
+        throw Error();
       if (
         item.kind !== "dcr" &&
         (typeof item.name !== "string" || !item.name.trim())

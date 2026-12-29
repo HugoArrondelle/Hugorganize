@@ -196,3 +196,12 @@ Renommer une catégorie met à jour son nom dans tous les projets (archives comp
 ## Sous-menu Paramètres
 
 Le menu gauche regroupe **Équipe**, **Catégorie**, **Données et historique** et **Pilotage** sous **Paramètres**. Le bouton déplie ou replie les liens ; arriver directement sur l’une de ces pages ouvre automatiquement le sous-menu. Les catégories et les données restent réservées aux admins. Les préférences individuelles d’affichage de chaque rubrique sont conservées. Le sous-menu fonctionne également avec le menu réduit et sur mobile. L’engrenage en haut à droite conserve les réglages de personnalisation de l’affichage.
+
+
+## Réunions quotidiennes
+
+Le menu **Réunions quotidiennes** ouvre un compte rendu par équipe et par date. Ajoutez une ou plusieurs activités par personne : tâche du jour (ou activité libre), travail prévu ou réalisé et blocage éventuel. Les admins organisent les activités de toute l’équipe et les notes collectives ; chaque utilisateur peut modifier ses propres activités. Cliquez sur **Enregistrer la réunion** pour conserver les modifications.
+
+Les flèches, le calendrier, le bouton **Aujourd’hui** et la liste **Jours enregistrés** permettent de parcourir les journées. Les noms des participants, des tâches et des projets sont conservés dans le compte rendu pour garder un historique lisible après renommage ou suppression. Ce suivi quotidien ne réassigne pas les tâches et ne change pas leur statut. Une modification concurrente demande de recharger avant de pouvoir enregistrer.
+
+Les réunions sont enregistrées dans SQLite et incluses dans les sauvegardes/restaurations. Une équipe possédant un historique de réunions ne peut pas être supprimée, afin de préserver ces comptes rendus.

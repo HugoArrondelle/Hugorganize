@@ -1,3 +1,4 @@
+import meetingRoutes from "./meeting-routes.mjs";
 import categoryRoutes from "./category-routes.mjs";
 import { findCategory } from "./categories.mjs";
 import templateRoutes from "./template-routes.mjs";
@@ -22,6 +23,7 @@ import {
   canAssign,
 } from "./permissions.mjs";
 const app = Router();
+app.use(meetingRoutes);
 app.use(categoryRoutes);
 app.use(safetyRoutes);
 app.use(taskDetails);

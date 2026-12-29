@@ -48,6 +48,12 @@ router.delete("/api/teams/:id/members/:person", requireAdmin, (req, res) => {
 });
 router.delete("/api/teams/:id", requireAdmin, (req, res) => {
   if (!findItem("teams", req.params.id)) return res.sendStatus(404);
+  if (list("meetings").some((m) => m.teamId === req.params.id))
+    return res
+      .status(409)
+      .json({
+        error: "Cette équipe possède un historique de réunions à conserver.",
+      });
   if (list("projects").some((p) => p.teamId === req.params.id))
     return res.status(409).json({
       error:

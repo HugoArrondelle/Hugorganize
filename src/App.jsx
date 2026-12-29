@@ -1,3 +1,4 @@
+import MeetingsPage from "./pages/MeetingsPage";
 import AdminPage from "./pages/AdminPage";
 import ProjectDeadlineBadge from "./components/ProjectDeadlineBadge";
 import ProjectActions from "./components/ProjectActions";
@@ -207,11 +208,13 @@ export default function App({ providers, logout, switchProfile }) {
                   ? "Une vue d’ensemble de vos projets et des priorités de l’équipe."
                   : page === "projects"
                     ? "Retrouvez tous les projets de votre équipe."
-                    : page === "team"
-                      ? "Les membres de votre espace de travail."
-                      : project
-                        ? project.category
-                        : "Suivez les tâches et mettez à jour leur avancement."}
+                    : page === "meetings"
+                      ? "Préparez le point quotidien et retrouvez les activités des jours précédents."
+                      : page === "team"
+                        ? "Les membres de votre espace de travail."
+                        : project
+                          ? project.category
+                          : "Suivez les tâches et mettez à jour leur avancement."}
               </p>
               {project && !detailTask && (
                 <ProjectDeadlineBadge project={project} />
@@ -233,6 +236,7 @@ export default function App({ providers, logout, switchProfile }) {
               page !== "profile" &&
               page !== "safety" &&
               page !== "admin" &&
+              page !== "meetings" &&
               !page.startsWith("planning") &&
               page !== "team" &&
               !project?.archivedAt &&
@@ -300,6 +304,8 @@ export default function App({ providers, logout, switchProfile }) {
               go={go}
               initialTab={page === "planning/alerts" ? "alerts" : "search"}
             />
+          ) : page === "meetings" ? (
+            <MeetingsPage key={me.id} {...db} go={go} />
           ) : page === "admin" ? (
             <AdminPage
               me={me}
