@@ -200,8 +200,10 @@ Le menu gauche regroupe **Équipe**, **Catégorie**, **Données et historique** 
 
 ## Réunions quotidiennes
 
-Le menu **Réunions quotidiennes** ouvre un compte rendu par équipe et par date. Ajoutez une ou plusieurs activités par personne : tâche du jour (ou activité libre), travail prévu ou réalisé et blocage éventuel. Les admins organisent les activités de toute l’équipe et les notes collectives ; chaque utilisateur peut modifier ses propres activités. Cliquez sur **Enregistrer la réunion** pour conserver les modifications.
+Le menu **Réunions quotidiennes** ouvre un compte rendu par équipe et par date. Chaque membre de l’équipe dispose de sa section, même sans tâche prévue. Le bouton **Ajouter une tâche** permet de noter plusieurs tâches pour une même personne le même jour. Le bouton **Activité et blocage** ouvre les champs facultatifs, repliés par défaut ; un indicateur signale les notes ou blocages déjà renseignés sans les effacer. Les anciens participants restent visibles lorsqu’ils figurent dans un compte rendu. Les admins organisent les activités de toute l’équipe et les notes collectives ; chaque utilisateur peut modifier ses propres activités. Cliquez sur **Enregistrer la réunion** pour conserver les modifications.
 
 Les flèches, le calendrier, le bouton **Aujourd’hui** et la liste **Jours enregistrés** permettent de parcourir les journées. Les noms des participants, des tâches et des projets sont conservés dans le compte rendu pour garder un historique lisible après renommage ou suppression. Ce suivi quotidien ne réassigne pas les tâches et ne change pas leur statut. Une modification concurrente demande de recharger avant de pouvoir enregistrer.
 
 Les réunions sont enregistrées dans SQLite et incluses dans les sauvegardes/restaurations. Une équipe possédant un historique de réunions ne peut pas être supprimée, afin de préserver ces comptes rendus.
+
+Sous les jours enregistrés, **Tâches prioritaires** rappelle les six tâches ouvertes des projets actifs de l’équipe aux échéances les plus proches (échéance de retour de relecture lorsqu’elle existe). Le retard apparaît en rouge et les échéances proches en orange. Ce panneau reflète la situation actuelle, y compris lors de la consultation d’une ancienne réunion ; il ne fait pas partie du compte rendu sauvegardé. Chaque tâche permet d’ouvrir sa fiche.

@@ -2,14 +2,13 @@ import React, { useEffect, useRef, useState } from "react";
 import {
   ChevronLeft,
   ChevronRight,
-  Plus,
   Save,
-  Trash2,
-  ArrowUpRight,
   CalendarDays,
+  Flag,
 } from "lucide-react";
 import { accountRequest } from "../api";
-import { key, parse } from "../tasks";
+import { key, parse, due, taskDeadline } from "../tasks";
+import MeetingPersonSection from "../components/meetings/MeetingPersonSection";
 export default function MeetingsPage({
   teams,
   people,
@@ -33,10 +32,10 @@ export default function MeetingsPage({
     dirtyRef = useRef(false);
   dirtyRef.current = dirty;
   const admin = me.role === "admin";
-  async function load() {
+  async function load(background = false) {
     if (!team) return;
     const id = ++request.current;
-    setLoading(true);
+    if (!background) setLoading(true);
     setError("");
     try {
       const result = await accountRequest(
@@ -67,7 +66,7 @@ export default function MeetingsPage({
   }, [team, date]);
   useEffect(() => {
     const timer = setInterval(() => {
-      if (!dirtyRef.current) load();
+      if (!dirtyRef.current) load(true);
     }, 15000);
     return () => clearInterval(timer);
   }, [team, date]);
@@ -106,14 +105,14 @@ export default function MeetingsPage({
     setDirty(true);
     setMessage("");
   }
-  function add() {
+  function add(person) {
     setEntries((rows) => [
       ...rows,
       {
         id:
           globalThis.crypto?.randomUUID?.() ||
           "activity-" + Date.now() + "-" + Math.random().toString(36).slice(2),
-        person: me.id,
+        person,
         task: "",
         activity: "",
         blocker: "",
@@ -149,13 +148,38 @@ export default function MeetingsPage({
       setBusy(false);
     }
   }
-  const members = people.filter(
-    (p) => p.role === "admin" || p.teamIds?.includes(team),
+  const members = people.filter((p) => p.teamIds?.includes(team));
+  const participants = [...members];
+  for (const row of entries) {
+    if (!participants.some((p) => p.id === row.person)) {
+      participants.push({
+        id: row.person,
+        name:
+          row.personName ||
+          people.find((p) => p.id === row.person)?.name ||
+          "Ancien membre",
+      });
+    }
+  }
+  participants.sort((a, b) => a.name.localeCompare(b.name, "fr"));
+  const available = tasks.filter((t) =>
+    projects.some(
+      (p) => p.id === t.project && p.teamId === team && !p.archivedAt,
+    ),
   );
-  const available = tasks.filter(
-    (t) =>
-      projects.some((p) => p.id === t.project && p.teamId === team && !p.archivedAt),
-  );
+  const priorities = available
+    .filter((t) => t.status !== "done")
+    .sort(
+      (a, b) =>
+        taskDeadline(a).localeCompare(taskDeadline(b)) ||
+        a.name.localeCompare(b.name, "fr"),
+    )
+    .slice(0, 6);
+  function remove(id) {
+    setEntries((rows) => rows.filter((row) => row.id !== id));
+    setDirty(true);
+    setMessage("");
+  }
   if (!teams.length)
     return (
       <p className="empty">
@@ -268,145 +292,31 @@ export default function MeetingsPage({
           ) : (
             <>
               <div className="meeting-entries">
-                {!entries.length && (
+                {!participants.length && (
                   <p className="empty">
-                    Ajoutez une activité pour commencer la réunion.
+                    Cette équipe n’a pas encore de membres.
                   </p>
                 )}
-                {entries.map((row, index) => {
-                  const editable = admin || row.person === me.id;
-                  return (
-                    <article className="meeting-entry" key={row.id}>
-                      <div className="meeting-entry-head">
-                        <b>Activité {index + 1}</b>
-                        {editable && (
-                          <button
-                            className="delete-control delete-subtle delete-icon secondary"
-                            aria-label={"Retirer l’activité " + (index + 1)}
-                            disabled={busy}
-                            onClick={() => {
-                              setEntries(
-                                entries.filter((r) => r.id !== row.id),
-                              );
-                              setDirty(true);
-                              setMessage("");
-                            }}
-                          >
-                            <Trash2 size={16} />
-                          </button>
-                        )}
-                      </div>
-                      <fieldset disabled={busy || !editable}>
-                        <div className="form-grid">
-                          <label>
-                            Personne
-                            <select
-                              aria-label={
-                                "Personne de l’activité " + (index + 1)
-                              }
-                              value={row.person}
-                              disabled={!admin || busy}
-                              onChange={(e) =>
-                                update(row.id, "person", e.target.value)
-                              }
-                            >
-                              {members.map((p) => (
-                                <option key={p.id} value={p.id}>
-                                  {p.name}
-                                </option>
-                              ))}
-                              {!members.some((p) => p.id === row.person) && (
-                                <option value={row.person}>
-                                  {row.personName || "Ancien membre"}
-                                </option>
-                              )}
-                            </select>
-                          </label>
-                          <label>
-                            Tâche du jour
-                            <select
-                              aria-label={"Tâche de l’activité " + (index + 1)}
-                              value={row.task}
-                              onChange={(e) =>
-                                update(row.id, "task", e.target.value)
-                              }
-                            >
-                              <option value="">
-                                Hors tâche / activité libre
-                              </option>
-                              {available.map((t) => (
-                                <option key={t.id} value={t.id}>
-                                  {
-                                    projects.find((p) => p.id === t.project)
-                                      ?.name
-                                  }{" "}
-                                  · {t.name}
-                                </option>
-                              ))}
-                              {row.task &&
-                                !available.some((t) => t.id === row.task) && (
-                                  <option value={row.task}>
-                                    {row.projectName} · {row.taskName}{" "}
-                                    (historique)
-                                  </option>
-                                )}
-                            </select>
-                          </label>
-                        </div>
-                        <label>
-                          Activité prévue ou réalisée
-                          <textarea
-                            aria-label={
-                              "Activité prévue ou réalisée " + (index + 1)
-                            }
-                            maxLength={2000}
-                            value={row.activity}
-                            placeholder="Ce que la personne fait aujourd’hui…"
-                            onChange={(e) =>
-                              update(row.id, "activity", e.target.value)
-                            }
-                          />
-                        </label>
-                        <label>
-                          Blocage / aide nécessaire
-                          <input
-                            aria-label={"Blocage de l’activité " + (index + 1)}
-                            maxLength={1000}
-                            value={row.blocker}
-                            placeholder="Facultatif"
-                            onChange={(e) =>
-                              update(row.id, "blocker", e.target.value)
-                            }
-                          />
-                        </label>
-                      </fieldset>
-                      {row.task && tasks.some((t) => t.id === row.task) && (
-                        <button
-                          className="link"
-                          onClick={() => leave(() => go("task/" + row.task))}
-                        >
-                          Ouvrir la tâche
-                          <ArrowUpRight size={14} />
-                        </button>
-                      )}
-                      {row.personName && (
-                        <small className="muted">
-                          Lors de l’enregistrement : {row.personName}
-                          {row.taskName ? " · " + row.taskName : ""}
-                        </small>
-                      )}
-                    </article>
-                  );
-                })}
+                {participants.map((person) => (
+                  <MeetingPersonSection
+                    key={team + date + person.id}
+                    person={person}
+                    people={people}
+                    entries={entries.filter((row) => row.person === person.id)}
+                    admin={admin}
+                    me={me}
+                    busy={busy}
+                    limitReached={entries.length >= 100}
+                    add={add}
+                    available={available}
+                    projects={projects}
+                    tasks={tasks}
+                    update={update}
+                    remove={remove}
+                    openTask={(id) => leave(() => go("task/" + id))}
+                  />
+                ))}
               </div>
-              <button
-                className="secondary"
-                disabled={busy || entries.length >= 100}
-                onClick={add}
-              >
-                <Plus size={16} />
-                Ajouter une activité
-              </button>
               <label className="meeting-notes-label">
                 Notes et décisions de la réunion
                 <textarea
@@ -444,39 +354,90 @@ export default function MeetingsPage({
             </>
           )}
         </section>
-        <section className="surface feature-section meeting-history">
-          <h2>
-            <CalendarDays size={18} />
-            Jours enregistrés
-          </h2>
-          {!days.length && (
+        <div className="meeting-sidebar" role="complementary" aria-label="Historique et priorités de la réunion">
+          <section className="surface feature-section meeting-history">
+            <h2>
+              <CalendarDays size={18} />
+              Jours enregistrés
+            </h2>
+            {!days.length && (
+              <p className="muted">
+                L’historique apparaîtra après votre première réunion.
+              </p>
+            )}
+            {days.map((day) => (
+              <button
+                className={
+                  "meeting-history-day" + (day.date === date ? " selected" : "")
+                }
+                key={day.date}
+                aria-current={day.date === date ? "date" : undefined}
+                disabled={busy}
+                onClick={() => changeDate(day.date)}
+              >
+                <b>
+                  {parse(day.date).toLocaleDateString("fr-FR", {
+                    day: "numeric",
+                    month: "short",
+                    year: "numeric",
+                  })}
+                </b>
+                <small>
+                  {day.count} activité{day.count > 1 ? "s" : ""}
+                </small>
+              </button>
+            ))}
+          </section>
+          <section className="surface feature-section meeting-priorities">
+            <h2>
+              <Flag size={18} />
+              Tâches prioritaires
+            </h2>
             <p className="muted">
-              L’historique apparaîtra après votre première réunion.
+              Situation actuelle de l’équipe : les 6 tâches ouvertes aux
+              échéances les plus proches, même en consultant une ancienne
+              réunion.
             </p>
-          )}
-          {days.map((day) => (
-            <button
-              className={
-                "meeting-history-day" + (day.date === date ? " selected" : "")
-              }
-              key={day.date}
-              aria-current={day.date === date ? "date" : undefined}
-              disabled={busy}
-              onClick={() => changeDate(day.date)}
-            >
-              <b>
-                {parse(day.date).toLocaleDateString("fr-FR", {
-                  day: "numeric",
-                  month: "short",
-                  year: "numeric",
-                })}
-              </b>
-              <small>
-                {day.count} activité{day.count > 1 ? "s" : ""}
-              </small>
-            </button>
-          ))}
-        </section>
+            {!priorities.length && (
+              <p className="muted">Aucune tâche ouverte pour cette équipe.</p>
+            )}
+            {priorities.map((task) => {
+              const state = due(task);
+              return (
+                <button
+                  key={task.id}
+                  className={
+                    "meeting-priority" +
+                    (state === "late"
+                      ? " task-overdue"
+                      : ["today", "soon"].includes(state)
+                        ? " meeting-priority-soon"
+                        : "")
+                  }
+                  disabled={busy}
+                  onClick={() => leave(() => go("task/" + task.id))}
+                >
+                  <b>{task.name}</b>
+                  <small>
+                    {projects.find((p) => p.id === task.project)?.name}
+                  </small>
+                  <small>
+                    {people.find((p) => p.id === task.person)?.name ||
+                      "Non assignée"}
+                  </small>
+                  <span>
+                    {state === "late"
+                      ? "En retard · "
+                      : state === "today"
+                        ? "Aujourd’hui · "
+                        : "Échéance · "}
+                    {parse(taskDeadline(task)).toLocaleDateString("fr-FR")}
+                  </span>
+                </button>
+              );
+            })}
+          </section>
+        </div>
       </div>
     </div>
   );
