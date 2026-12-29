@@ -3225,3 +3225,54 @@ tr.task-overdue > td {
   width: 100%;
   min-width: 0;
 }
+.sidebar-settings-group {
+  margin-top: 6px;
+}
+.sidebar-settings-toggle {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 13px;
+  width: 100%;
+  text-align: left;
+  color: var(--muted);
+  font-size: 13px;
+  border-radius: 8px;
+}
+.sidebar-settings-toggle:hover {
+  background: #8080800c;
+}
+.sidebar-settings-toggle.selected-settings {
+  color: var(--accent);
+}
+.sidebar-settings-toggle > span {
+  flex: 1;
+}
+.sidebar-settings-toggle[aria-expanded="true"] .settings-caret {
+  transform: rotate(180deg);
+}
+.settings-subnav {
+  margin: 4px 0 8px 20px;
+  padding-left: 8px;
+  border-left: 1px solid var(--border);
+}
+.side-scroll .settings-subnav button {
+  font-size: 12px;
+  gap: 9px;
+  padding: 10px 9px;
+}
+@media (min-width: 861px) {
+  .sidebar-collapsed .sidebar-settings-toggle {
+    justify-content: center;
+    padding: 12px;
+  }
+  .sidebar-collapsed .sidebar-settings-toggle > span,
+  .sidebar-collapsed .settings-caret {
+    display: none;
+  }
+  .sidebar-collapsed .settings-subnav {
+    margin: 4px 0;
+    padding: 0;
+    border: 0;
+  }
+}

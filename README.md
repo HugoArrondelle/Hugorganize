@@ -191,3 +191,8 @@ Les catégories déjà utilisées (projets, modèles et projets de la corbeille)
 
 
 Renommer une catégorie met à jour son nom dans tous les projets (archives comprises), modèles et projets de la corbeille, dans une seule transaction. Les noms en doublon sont refusés. Supprimer une catégorie inutilisée demande confirmation ; pour une catégorie utilisée, choisir une autre catégorie de remplacement. Ses projets, modèles et éléments de la corbeille sont réaffectés sans être supprimés. Les formulaires vérifient que le nom n’a pas changé entre l’ouverture et la confirmation.
+
+
+## Sous-menu Paramètres
+
+Le menu gauche regroupe **Équipe**, **Catégorie**, **Données et historique** et **Pilotage** sous **Paramètres**. Le bouton déplie ou replie les liens ; arriver directement sur l’une de ces pages ouvre automatiquement le sous-menu. Les catégories et les données restent réservées aux admins. Les préférences individuelles d’affichage de chaque rubrique sont conservées. Le sous-menu fonctionne également avec le menu réduit et sur mobile. L’engrenage en haut à droite conserve les réglages de personnalisation de l’affichage.

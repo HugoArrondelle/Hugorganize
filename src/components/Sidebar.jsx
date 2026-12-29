@@ -1,9 +1,15 @@
 import { groupProjects } from "../../shared/projects";
 import ThemeToggle from "./ThemeToggle";
 import React, { useState } from "react";
-import { ChevronDown, ChevronLeft, ChevronRight, Plus } from "lucide-react";
+import {
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  Plus,
+  Settings,
+} from "lucide-react";
 import Avatar from "./Avatar";
-import { nav } from "../navigation";
+import { nav, settingsIds } from "../navigation";
 export default function Sidebar({
   mobile,
   switchProfile,
@@ -24,6 +30,21 @@ export default function Sidebar({
     localStorage.setItem("hug-sidebar-collapsed", String(collapsed));
     return () => document.documentElement.classList.remove("sidebar-collapsed");
   }, [collapsed]);
+  const isActive = (id) => page === id || page.startsWith(id + "/");
+  const [settingsOpen, setSettingsOpen] = useState(() =>
+    settingsIds.some(isActive),
+  );
+  React.useEffect(() => {
+    if (settingsIds.some((id) => page === id || page.startsWith(id + "/")))
+      setSettingsOpen(true);
+  }, [page]);
+  const visible = (id) =>
+    (!["safety", "admin"].includes(id) || me.role === "admin") &&
+    !preferences.hiddenMenu.includes(id);
+  const settingsItems = settingsIds
+    .map((id) => nav.find(([key]) => key === id))
+    .filter(([id]) => visible(id));
+
   return (
     <aside className={mobile ? "open" : ""}>
       <button className="brand" onClick={() => go("dashboard")}>
@@ -47,16 +68,12 @@ export default function Sidebar({
         <div className="side-label">ESPACE DE TRAVAIL</div>
         <nav>
           {nav
-            .filter(
-              ([id]) =>
-                (!["safety", "admin"].includes(id) || me.role === "admin") &&
-                !preferences.hiddenMenu.includes(id),
-            )
+            .filter(([id]) => !settingsIds.includes(id) && visible(id))
             .map(([id, text, I]) => (
               <button
                 key={id}
                 title={text}
-                className={page === id ? "active" : ""}
+                className={isActive(id) ? "active" : ""}
                 onClick={() => go(id)}
               >
                 <I size={18} />
@@ -64,6 +81,42 @@ export default function Sidebar({
               </button>
             ))}
         </nav>
+        {settingsItems.length > 0 && (
+          <div className="sidebar-settings-group">
+            <button
+              type="button"
+              className={
+                "sidebar-settings-toggle" +
+                (settingsIds.some(isActive) ? " selected-settings" : "")
+              }
+              aria-expanded={settingsOpen}
+              aria-controls="sidebar-settings-submenu"
+              aria-label="Paramètres"
+              title="Paramètres"
+              onClick={() => setSettingsOpen(!settingsOpen)}
+            >
+              <Settings size={18} />
+              <span>Paramètres</span>
+              <ChevronDown size={14} className="settings-caret" />
+            </button>
+            <div id="sidebar-settings-submenu" hidden={!settingsOpen}>
+              <nav className="settings-subnav" aria-label="Paramètres">
+                {settingsItems.map(([id, text, Icon]) => (
+                  <button
+                    key={id}
+                    title={text}
+                    className={isActive(id) ? "active" : ""}
+                    aria-current={isActive(id) ? "page" : undefined}
+                    onClick={() => go(id)}
+                  >
+                    <Icon size={16} />
+                    <span>{text}</span>
+                  </button>
+                ))}
+              </nav>
+            </div>
+          </div>
+        )}
         {preferences.showProjects && (
           <>
             <div className="side-rule" />

@@ -18,3 +18,5 @@ export const nav = [
   ["admin", "Catégorie", Tags],
   ["safety", "Données et historique", ShieldCheck],
 ];
+
+export const settingsIds = ["team", "admin", "safety", "planning"];
