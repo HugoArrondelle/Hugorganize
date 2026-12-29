@@ -1,8 +1,12 @@
 import { Router } from "express";
 import { randomUUID } from "node:crypto";
-import { put } from "./database.mjs";
+import { put, findItem, saveItem, transaction, db } from "./database.mjs";
 import { requireAdmin } from "./auth.mjs";
-import { findCategory } from "./categories.mjs";
+import {
+  findCategory,
+  categoryReferences,
+  replaceCategory,
+} from "./categories.mjs";
 const router = Router();
 router.post("/api/categories", requireAdmin, (req, res) => {
   const name = req.body?.name;
@@ -15,5 +19,67 @@ router.post("/api/categories", requireAdmin, (req, res) => {
   const item = { id: randomUUID(), name: name.trim() };
   put("categories", item);
   res.status(201).json(item);
+});
+router.put("/api/categories/:id", requireAdmin, (req, res) => {
+  const category = findItem("categories", req.params.id),
+    name = req.body?.name;
+  if (!category) return res.sendStatus(404);
+  if (typeof name !== "string" || !name.trim() || name.trim().length > 30)
+    return res
+      .status(400)
+      .json({ error: "Indiquez un nom de 1 à 30 caractères." });
+  if (
+    req.body.previousName !== undefined &&
+    req.body.previousName !== category.name
+  )
+    return res
+      .status(409)
+      .json({ error: "Cette catégorie a changé. Rouvrez ce formulaire." });
+  const duplicate = findCategory(name);
+  if (duplicate && duplicate.id !== category.id)
+    return res.status(409).json({ error: "Cette catégorie existe déjà." });
+  const next = { ...category, name: name.trim() };
+  transaction(() => {
+    replaceCategory(category.name, next.name);
+    saveItem("categories", next);
+  });
+  res.json(next);
+});
+router.delete("/api/categories/:id", requireAdmin, (req, res) => {
+  const category = findItem("categories", req.params.id);
+  if (!category) return res.sendStatus(404);
+  if (
+    req.body?.previousName !== undefined &&
+    req.body.previousName !== category.name
+  )
+    return res
+      .status(409)
+      .json({ error: "Cette catégorie a changé. Rouvrez ce formulaire." });
+  const refs = categoryReferences(category.name),
+    used = Object.values(refs).some((items) => items.length);
+  const replacement = req.body?.replacementId
+    ? findItem("categories", req.body.replacementId)
+    : null;
+  if (
+    req.body?.replacementId &&
+    (!replacement || replacement.id === category.id)
+  )
+    return res
+      .status(400)
+      .json({ error: "Choisissez une autre catégorie de remplacement." });
+  if (used && !replacement)
+    return res
+      .status(409)
+      .json({
+        error:
+          "Cette catégorie est utilisée par des projets, modèles ou éléments de la corbeille. Choisissez une catégorie de remplacement.",
+      });
+  transaction(() => {
+    if (replacement) replaceCategory(category.name, replacement.name);
+    db.prepare("DELETE FROM items WHERE kind='categories' AND id=?").run(
+      category.id,
+    );
+  });
+  res.sendStatus(204);
 });
 export default router;

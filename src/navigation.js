@@ -4,7 +4,7 @@ import {
   SquareCheckBig,
   Users,
   ShieldCheck,
-  Settings,
+  Tags,
   CalendarDays,
   Columns3,
 } from "lucide-react";
@@ -15,6 +15,6 @@ export const nav = [
   ["tasks", "Mes tâches", SquareCheckBig],
   ["planning", "Pilotage", CalendarDays],
   ["team", "Équipe", Users],
-  ["admin", "Administration", Settings],
+  ["admin", "Catégorie", Tags],
   ["safety", "Données et historique", ShieldCheck],
 ];

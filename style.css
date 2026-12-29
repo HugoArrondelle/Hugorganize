@@ -3209,3 +3209,19 @@ tr.task-overdue > td {
 .category-create-form .primary {
   margin-bottom: 0;
 }
+.category-row-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-left: auto;
+}
+.category-replacement-label {
+  display: grid;
+  gap: 8px;
+  margin: 20px 0;
+  font-size: 13px;
+}
+.category-replacement-label select {
+  width: 100%;
+  min-width: 0;
+}

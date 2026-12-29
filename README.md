@@ -185,6 +185,9 @@ Les bannières utilisent la palette commune des couleurs de projet (y compris tu
 
 ## Catalogue des catégories
 
-L’onglet **Administration**, réservé aux admins, permet de créer les catégories de projets. Les noms sont uniques sans distinction de casse ni espaces en début/fin, avec 30 caractères maximum. Les catégories sont proposées dans un menu déroulant à la création d’un projet et dans **⋯ → Catégorie et alertes**. Une catégorie peut être préparée sans aucun projet et reste enregistrée dans SQLite et dans les sauvegardes.
+L’onglet **Catégorie**, réservé aux admins, permet de créer, renommer et supprimer les catégories de projets. Les noms sont uniques sans distinction de casse ni espaces en début/fin, avec 30 caractères maximum. Les catégories sont proposées dans un menu déroulant à la création d’un projet et dans **⋯ → Catégorie et alertes**. Une catégorie peut être préparée sans aucun projet et reste enregistrée dans SQLite et dans les sauvegardes.
 
 Les catégories déjà utilisées (projets, modèles et projets de la corbeille) sont reprises automatiquement au démarrage et après restauration d’une ancienne sauvegarde. Aucun projet n’est renommé ou réaffecté pendant cette reprise.
+
+
+Renommer une catégorie met à jour son nom dans tous les projets (archives comprises), modèles et projets de la corbeille, dans une seule transaction. Les noms en doublon sont refusés. Supprimer une catégorie inutilisée demande confirmation ; pour une catégorie utilisée, choisir une autre catégorie de remplacement. Ses projets, modèles et éléments de la corbeille sont réaffectés sans être supprimés. Les formulaires vérifient que le nom n’a pas changé entre l’ouverture et la confirmation.

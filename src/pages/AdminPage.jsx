@@ -1,7 +1,12 @@
+import { ModalFrame } from "../components/DcrDialog";
 import React, { useState } from "react";
-import { Tags, Plus } from "lucide-react";
+import { Tags, Plus, Pencil, Trash2 } from "lucide-react";
 import { accountRequest } from "../api";
 export default function AdminPage({ me, categories, projects, refresh }) {
+  const [editing, setEditing] = useState(null),
+    [draft, setDraft] = useState(""),
+    [deleting, setDeleting] = useState(null),
+    [replacement, setReplacement] = useState("");
   const [name, setName] = useState(""),
     [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
@@ -20,6 +25,45 @@ export default function AdminPage({ me, categories, projects, refresh }) {
         "Catégorie créée. Elle est disponible dans les formulaires de projet.",
       );
       setName("");
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+  async function rename(e) {
+    e.preventDefault();
+    if (busy) return;
+    setBusy(true);
+    setError("");
+    try {
+      await accountRequest(
+        "categories/" + editing.id,
+        { name: draft, previousName: editing.name },
+        "PUT",
+      );
+      await refresh();
+      setEditing(null);
+      setMessage("Catégorie renommée dans tous les projets associés.");
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+  async function remove() {
+    if (busy) return;
+    setBusy(true);
+    setError("");
+    try {
+      await accountRequest(
+        "categories/" + deleting.id,
+        { replacementId: replacement, previousName: deleting.name },
+        "DELETE",
+      );
+      await refresh();
+      setDeleting(null);
+      setMessage("Catégorie supprimée.");
     } catch (e) {
       setError(e.message);
     } finally {
@@ -73,9 +117,127 @@ export default function AdminPage({ me, categories, projects, refresh }) {
               <span className="muted">
                 {count(c)} projet{count(c) > 1 ? "s" : ""}, archives comprises
               </span>
+              <div className="category-row-actions">
+                <button
+                  className="secondary"
+                  aria-label={"Renommer la catégorie " + c.name}
+                  disabled={busy}
+                  onClick={() => {
+                    setEditing(c);
+                    setDraft(c.name);
+                    setError("");
+                    setMessage("");
+                  }}
+                >
+                  <Pencil size={15} />
+                  Renommer
+                </button>
+                <button
+                  className="secondary delete-icon delete-control delete-subtle"
+                  aria-label={"Supprimer la catégorie " + c.name}
+                  disabled={busy}
+                  onClick={() => {
+                    setDeleting(c);
+                    setReplacement("");
+                    setError("");
+                    setMessage("");
+                  }}
+                >
+                  <Trash2 size={16} />
+                </button>
+              </div>
             </div>
           ))}
       </div>
+      {editing && (
+        <ModalFrame
+          title="Renommer la catégorie"
+          close={() => !busy && setEditing(null)}
+        >
+          <form onSubmit={rename}>
+            <label>
+              Nouveau nom
+              <input
+                autoFocus
+                required
+                maxLength={30}
+                value={draft}
+                disabled={busy}
+                onChange={(e) => setDraft(e.target.value)}
+              />
+            </label>
+            <p className="muted">
+              Le nouveau nom sera repris dans les projets actifs et archivés,
+              les modèles et la corbeille.
+            </p>
+            {error && <p role="alert">{error}</p>}
+            <div className="delete-actions">
+              <button
+                type="button"
+                className="secondary"
+                disabled={busy}
+                onClick={() => setEditing(null)}
+              >
+                Annuler
+              </button>
+              <button className="primary" disabled={busy || !draft.trim()}>
+                Enregistrer
+              </button>
+            </div>
+          </form>
+        </ModalFrame>
+      )}
+      {deleting && (
+        <ModalFrame
+          title="Supprimer la catégorie"
+          close={() => !busy && setDeleting(null)}
+        >
+          <p>
+            Supprimer « {deleting.name} » ? Les projets ne seront pas supprimés.
+          </p>
+          <label className="category-replacement-label">
+            Catégorie de remplacement
+            <select
+              aria-label="Catégorie de remplacement"
+              value={replacement}
+              disabled={busy}
+              onChange={(e) => setReplacement(e.target.value)}
+            >
+              <option value="">
+                Aucune · uniquement si la catégorie est inutilisée
+              </option>
+              {categories
+                .filter((c) => c.id !== deleting.id)
+                .map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
+                ))}
+            </select>
+          </label>
+          <p className="muted">
+            Si cette catégorie est utilisée, choisissez où déplacer ses projets,
+            modèles et éléments de la corbeille.
+          </p>
+          {error && <p role="alert">{error}</p>}
+          <div className="delete-actions">
+            <button
+              className="secondary"
+              disabled={busy}
+              onClick={() => setDeleting(null)}
+            >
+              Annuler
+            </button>
+            <button
+              className="primary danger-button"
+              disabled={busy}
+              onClick={remove}
+            >
+              Confirmer la suppression
+            </button>
+          </div>
+        </ModalFrame>
+      )}
     </section>
   );
 }

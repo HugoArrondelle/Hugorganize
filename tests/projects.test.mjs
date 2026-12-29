@@ -571,4 +571,116 @@ test("Projet terminé automatiquement, archivage groupé, consultation et restau
   assert.ok(
     (await admin("workspace")).categories.some((c) => c.id === catalog.id),
   );
+  const sourceCategory = await admin(
+    "categories",
+    { name: "Source de fusion" },
+    "POST",
+    201,
+  );
+  await admin(
+    "projects/" + shifted.id + "/settings",
+    { category: sourceCategory.name, warningDays: 3 },
+    "PUT",
+  );
+  const renameTemplate = await admin(
+    "templates",
+    { name: "Modèle de catégorie", kind: "project", source: shifted.id },
+    "POST",
+    201,
+  );
+  const deletedCategoryProject = await admin(
+    "projects",
+    {
+      name: "Projet corbeille catégorie",
+      category: sourceCategory.name,
+      color: "mint",
+      teamId,
+    },
+    "POST",
+    201,
+  );
+  await admin("projects/" + deletedCategoryProject.id, {}, "DELETE", 204);
+  await user(
+    "categories/" + sourceCategory.id,
+    { name: "Interdit" },
+    "PUT",
+    403,
+  );
+  await user("categories/" + sourceCategory.id, {}, "DELETE", 403);
+  await admin("categories/" + sourceCategory.id, { name: "Dev" }, "PUT", 409);
+  await admin(
+    "categories/" + sourceCategory.id,
+    { name: "Nouveau", previousName: "Périmé" },
+    "PUT",
+    409,
+  );
+  const renamedCategory = await admin(
+    "categories/" + sourceCategory.id,
+    { name: "Renommée", previousName: sourceCategory.name },
+    "PUT",
+  );
+  assert.equal(
+    (await admin("workspace")).projects.find((p) => p.id === shifted.id)
+      .category,
+    "Renommée",
+  );
+  const renamedBackup = await admin("backup");
+  assert.equal(
+    JSON.parse(
+      renamedBackup.tables.items.find((r) => r.id === renameTemplate.id).data,
+    ).project.category,
+    "Renommée",
+  );
+  const trashedRecord = renamedBackup.tables.trash
+    .map((r) => JSON.parse(r.data))
+    .find((r) =>
+      r.records.some((entry) => entry.item.id === deletedCategoryProject.id),
+    );
+  assert.equal(
+    trashedRecord.records.find((r) => r.kind === "projects").item.category,
+    "Renommée",
+  );
+  await admin("categories/" + sourceCategory.id, {}, "DELETE", 409);
+  await admin(
+    "categories/" + sourceCategory.id,
+    { replacementId: sourceCategory.id },
+    "DELETE",
+    400,
+  );
+  await admin(
+    "categories/" + sourceCategory.id,
+    { replacementId: catalog.id, previousName: renamedCategory.name },
+    "DELETE",
+    204,
+  );
+  const afterCategoryDelete = await admin("workspace");
+  assert.equal(
+    afterCategoryDelete.projects.find((p) => p.id === shifted.id).category,
+    catalog.name,
+  );
+  assert.ok(
+    !afterCategoryDelete.categories.some((c) => c.id === sourceCategory.id),
+  );
+  const restoredCategoryProject = (await admin("trash")).find(
+    (r) => r.id === trashedRecord.id,
+  );
+  await admin(
+    "trash/" + restoredCategoryProject.id + "/restore",
+    {},
+    "POST",
+    204,
+  );
+  assert.equal(
+    (await admin("workspace")).projects.find(
+      (p) => p.id === deletedCategoryProject.id,
+    ).category,
+    catalog.name,
+  );
+  const emptyCategory = await admin(
+    "categories",
+    { name: "Vide" },
+    "POST",
+    201,
+  );
+  await admin("categories/" + emptyCategory.id, {}, "DELETE", 204);
 });
