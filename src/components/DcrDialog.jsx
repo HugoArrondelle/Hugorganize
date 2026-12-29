@@ -74,7 +74,11 @@ export default function DcrDialog({
   embedded = false,
 }) {
   const [items, setItems] = useState(
-      stages.map(() => ({ person: me.id, date: "", reviewCycle: "full" })),
+      stages.map(() => ({
+        person: me.id,
+        date: project?.deadline || "",
+        reviewCycle: "full",
+      })),
     ),
     [manager, setManager] = useState(me.id);
   const options =

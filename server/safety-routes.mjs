@@ -151,6 +151,8 @@ router.get("/api/audit", (req, res) => {
                 "person",
                 "reviewCycle",
                 "deadline",
+                "category",
+                "warningDays",
                 "teamId",
                 "color",
               ].includes(f),
@@ -260,6 +262,10 @@ router.post("/api/backup/restore", requireAdmin, (req, res) => {
       if (
         item.kind === "projects" &&
         (!has("teams", item.teamId) ||
+          (item.warningDays !== undefined &&
+            (!Number.isInteger(item.warningDays) ||
+              item.warningDays < 0 ||
+              item.warningDays > 365)) ||
           (item.deadline && !dateValid(item.deadline)))
       )
         throw Error();

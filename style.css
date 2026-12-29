@@ -3079,3 +3079,96 @@ tr.task-overdue > td {
   justify-content: flex-end;
   flex-wrap: wrap;
 }
+.project-category-label {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: var(--muted);
+  margin: 18px 10px 6px;
+}
+.project-category-section {
+  margin: 24px 0;
+}
+.project-category-section > h2 {
+  font-size: 17px;
+  margin-bottom: 16px;
+}
+.project-category-section > h2 small {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+@media (min-width: 861px) {
+  .sidebar-collapsed .project-category-label {
+    font-size: 0;
+    height: 1px;
+    border-top: 1px solid var(--border);
+    margin: 12px 8px;
+  }
+}
+.task-soon {
+  background: #fff5e5 !important;
+  box-shadow: inset 3px 0 #e69b32;
+}
+.task-soon .date,
+.date.soon,
+.soon {
+  color: #a45c08;
+}
+[data-theme="dark"] .task-soon {
+  background: #382b1b !important;
+}
+[data-theme="dark"] .task-soon .date,
+[data-theme="dark"] .soon {
+  color: #f3bb69;
+}
+.project-comments {
+  padding: 24px;
+}
+.project-comments h2 {
+  font-size: 17px;
+  margin-bottom: 18px;
+}
+.project-comments .comment {
+  overflow-wrap: anywhere;
+}
+.task-progress-summary {
+  display: grid !important;
+  grid-template-columns: 1fr auto;
+  gap: 8px !important;
+  font-size: 12px;
+  border: 0 !important;
+  padding: 8px 0 !important;
+}
+.task-progress-summary progress {
+  grid-column: 1/-1;
+  width: 100%;
+  height: 7px;
+  accent-color: var(--accent);
+}
+.task-facts .inline-status {
+  margin-top: 14px;
+}
+.task-detail-layout .review-pipeline ol {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px;
+}
+.soon-badge {
+  color: #a45c08;
+  background: #fff0d6;
+  border-radius: 5px;
+  padding: 3px 6px;
+  font-size: 11px;
+  display: inline-block;
+  font-weight: 600;
+}
+[data-theme="dark"] .soon-badge {
+  color: #f3bb69;
+  background: #49341c;
+}
+.next-action-row.task-soon {
+  padding: 14px 12px;
+  border-radius: 6px;
+  margin: 4px 0;
+}

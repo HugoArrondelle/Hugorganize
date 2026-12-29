@@ -30,6 +30,8 @@ export function AuditList({ item, people = [], hideTitle = false }) {
     reviewCycle: "Cycle",
     teamId: "Équipe",
     color: "Couleur",
+    category: "Catégorie",
+    warningDays: "Délai d’alerte",
     details: "Organisation",
     comments: "Commentaires",
   };

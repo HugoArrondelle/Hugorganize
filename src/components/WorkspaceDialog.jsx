@@ -3,7 +3,7 @@ import { projectColors } from "../../shared/colors";
 import React, { useEffect, useState, useRef } from "react";
 import { Plus, Check, X } from "lucide-react";
 import Avatar from "./Avatar";
-import { statuses } from "../tasks";
+import { key, statuses } from "../tasks";
 import { saveItem } from "../api";
 export default function WorkspaceDialog({
   modal,
@@ -149,6 +149,19 @@ export default function WorkspaceDialog({
                   />
                 </label>
                 <label>
+                  Alerter avant l’échéance des tâches (jours)
+                  <input
+                    type="number"
+                    min="0"
+                    max="365"
+                    step="1"
+                    value={form.warningDays ?? 3}
+                    onChange={(e) =>
+                      field("warningDays", Number(e.target.value))
+                    }
+                  />
+                </label>
+                <label>
                   Catégorie
                   <input
                     required
@@ -203,7 +216,15 @@ export default function WorkspaceDialog({
                   <select
                     aria-label="Projet"
                     value={form.project}
-                    onChange={(e) => field("project", e.target.value)}
+                    onChange={(e) =>
+                      setForm((f) => ({
+                        ...f,
+                        project: e.target.value,
+                        date:
+                          db.projects.find((p) => p.id === e.target.value)
+                            ?.deadline || key(new Date()),
+                      }))
+                    }
                   >
                     {db.projects
                       .filter((p) => !p.archivedAt)

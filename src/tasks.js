@@ -1,3 +1,4 @@
+import { deadlineState } from "../shared/deadlines";
 const statuses = {
   todo: "À faire",
   doing: "En développement",
@@ -15,23 +16,7 @@ const parse = (s) => new Date(s + "T12:00:00");
 export const taskDeadline = (t) =>
   (t.status === "review" && t.details?.reviews?.[t.dcr?.round]?.date) || t.date;
 function due(t) {
-  const reviewDate =
-    t.status === "review" && t.details?.reviews?.[t.dcr?.round]?.date;
-  if (reviewDate)
-    return reviewDate < key(new Date())
-      ? "late"
-      : reviewDate === key(new Date())
-        ? "today"
-        : "upcoming";
-  if (t.dcr?.sentAt) return "sent";
-  const today = key(new Date());
-  return t.status === "done"
-    ? "done"
-    : t.date < today
-      ? "late"
-      : t.date === today
-        ? "today"
-        : "upcoming";
+  return deadlineState(t, key(new Date()));
 }
 function inWeek(t) {
   const now = new Date(),

@@ -9,6 +9,44 @@ import { list, findItem, saveItem, transaction, put, db } from "./database.mjs";
 import { requireAdmin } from "./auth.mjs";
 import { projectStatus } from "../shared/projects.js";
 const router = Router();
+router.put("/api/projects/:id/settings", requireAdmin, (req, res) => {
+  const p = findItem("projects", req.params.id),
+    b = req.body || {};
+  if (!p) return res.sendStatus(404);
+  if (p.archivedAt)
+    return res
+      .status(409)
+      .json({ error: "Restaurez le projet avant de modifier ses paramètres." });
+  if (
+    typeof b.category !== "string" ||
+    !b.category.trim() ||
+    b.category.length > 30 ||
+    !Number.isInteger(b.warningDays) ||
+    b.warningDays < 0 ||
+    b.warningDays > 365
+  )
+    return res
+      .status(400)
+      .json({
+        error:
+          "Indiquez une catégorie et un délai d’alerte entre 0 et 365 jours.",
+      });
+  if (
+    b.previous &&
+    (b.previous.category !== p.category ||
+      b.previous.warningDays !== (p.warningDays ?? 3))
+  )
+    return res
+      .status(409)
+      .json({ error: "Les paramètres ont changé. Rouvrez ce formulaire." });
+  const next = {
+    ...p,
+    category: b.category.trim(),
+    warningDays: b.warningDays,
+  };
+  saveItem("projects", next);
+  res.json(next);
+});
 router.put("/api/projects/:id/deadline", requireAdmin, (req, res) => {
   const project = findItem("projects", req.params.id);
   if (!project) return res.sendStatus(404);
@@ -23,11 +61,9 @@ router.put("/api/projects/:id/deadline", requireAdmin, (req, res) => {
     b.previousDeadline !== undefined &&
     b.previousDeadline !== (project.deadline || "")
   )
-    return res
-      .status(409)
-      .json({
-        error: "L’échéance a changé. Fermez puis rouvrez ce formulaire.",
-      });
+    return res.status(409).json({
+      error: "L’échéance a changé. Fermez puis rouvrez ce formulaire.",
+    });
   const next = { ...project, deadline: b.deadline };
   saveItem("projects", next);
   res.json(next);
@@ -146,6 +182,7 @@ router.post("/api/projects/:id/copy", requireAdmin, (req, res) => {
     id: randomUUID(),
     name: b.name.trim(),
     category: source.category,
+    warningDays: source.warningDays ?? 3,
     color: source.color,
     teamId: b.teamId,
     deadline: source.deadline ? shift(source.deadline) : "",

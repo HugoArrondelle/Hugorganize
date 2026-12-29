@@ -1,7 +1,8 @@
 import TaskDisclosure from "../components/TaskDisclosure";
 import ProjectDeadlineBadge from "../components/ProjectDeadlineBadge";
-import TaskDetailsPanel from "../components/TaskDetailsPanel";
-import { AuditList } from "./SafetyPage";
+import CommentsPanel from "../components/CommentsPanel";
+import TaskStatusSelect from "../components/TaskStatusSelect";
+import { taskProgress } from "../../shared/progress";
 import ReviewHistory from "../components/ReviewHistory";
 import { canModifyTask } from "../../shared/permissions";
 import { accountRequest } from "../api";
@@ -11,7 +12,7 @@ import { ArrowLeft, CalendarDays, FolderOpen, UserRound } from "lucide-react";
 import TaskEditor from "../components/TaskEditor";
 import DcrDialog from "../components/DcrDialog";
 import Avatar from "../components/Avatar";
-import { due, statuses, fmt, parse } from "../tasks";
+import { due, fmt, parse } from "../tasks";
 import {
   reviews,
   firstReview,
@@ -22,7 +23,6 @@ import {
 
 export default function TaskDetailPage({
   task,
-  tasks,
   projects,
   people,
   me,
@@ -122,11 +122,21 @@ export default function TaskDetailPage({
         </div>
         <section
           className={
-            "surface task-facts" + (due(task) === "late" ? " task-overdue" : "")
+            "surface task-facts" +
+            (due(task) === "late"
+              ? " task-overdue"
+              : ["soon", "today"].includes(due(task))
+                ? " task-soon"
+                : "")
           }
         >
           <h2>En un coup d’œil</h2>
-          <span className={"pill " + task.status}>{statuses[task.status]}</span>
+          <TaskStatusSelect task={task} me={me} refresh={refresh} />
+          <div className="task-progress-summary">
+            <span>Avancement estimé</span>
+            <strong>{taskProgress(task)} %</strong>
+            <progress max="100" value={taskProgress(task)} />
+          </div>
           <div>
             <FolderOpen size={17} />
             <span>
@@ -181,15 +191,7 @@ export default function TaskDetailPage({
           )}
         </section>
       </div>
-      <TaskDetailsPanel
-        key={task.id}
-        task={task}
-        tasks={tasks}
-        projects={projects}
-        people={people}
-        me={me}
-        refresh={refresh}
-      />
+      <CommentsPanel key={task.id} task={task} me={me} refresh={refresh} />
       {!task.dcr && !!task.reviewHistory?.length && (
         <TaskDisclosure
           title="Historique des relectures"
@@ -202,13 +204,6 @@ export default function TaskDetailPage({
           />
         </TaskDisclosure>
       )}
-      <TaskDisclosure
-        title="Historique des modifications"
-        description="Qui a modifié cette tâche et quand"
-        lazy
-      >
-        <AuditList item={task.id} people={people} hideTitle />
-      </TaskDisclosure>
     </div>
   );
 }

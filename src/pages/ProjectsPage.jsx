@@ -1,3 +1,4 @@
+import { groupProjects } from "../../shared/projects";
 import CopyProjectControl from "../components/CopyProjectControl";
 import React, { useState } from "react";
 import ProjectCard from "../components/ProjectCard";
@@ -76,23 +77,35 @@ export default function ProjectsPage({
       </div>
       {error && <p role="alert">{error}</p>}
       {message && <p role="status">{message}</p>}
-      <div className="cards">
-        {shown.map((p) => (
-          <article key={p.id} className="project-tile">
-            <ProjectCard project={p} tasks={tasks} people={people} go={go} />
-            <div className="project-copy-actions">
-              <CopyProjectControl
-                project={p}
-                teams={teams}
-                me={me}
-                refresh={refresh}
-                go={go}
-              />
-              <ArchiveControl project={p} me={me} refresh={refresh} />
-            </div>
-          </article>
-        ))}
-      </div>
+      {groupProjects(shown).map((group) => (
+        <section className="project-category-section" key={group.category}>
+          <h2>
+            {group.category} <small>{group.projects.length}</small>
+          </h2>
+          <div className="cards">
+            {group.projects.map((p) => (
+              <article key={p.id} className="project-tile">
+                <ProjectCard
+                  project={p}
+                  tasks={tasks}
+                  people={people}
+                  go={go}
+                />
+                <div className="project-copy-actions">
+                  <CopyProjectControl
+                    project={p}
+                    teams={teams}
+                    me={me}
+                    refresh={refresh}
+                    go={go}
+                  />
+                  <ArchiveControl project={p} me={me} refresh={refresh} />
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+      ))}
       {!shown.length && (
         <p className="empty">
           {filter === "archived"

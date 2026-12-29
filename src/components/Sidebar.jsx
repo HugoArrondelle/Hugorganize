@@ -1,3 +1,4 @@
+import { groupProjects } from "../../shared/projects";
 import ThemeToggle from "./ThemeToggle";
 import React, { useState } from "react";
 import { ChevronDown, ChevronLeft, ChevronRight, Plus } from "lucide-react";
@@ -78,19 +79,29 @@ export default function Sidebar({
               )}
             </div>
             <nav className="project-nav">
-              {projects
-                .filter((p) => !p.archivedAt)
-                .map((p) => (
-                  <button
-                    className={page === p.id ? "chosen" : ""}
-                    key={p.id}
-                    title={p.name}
-                    onClick={() => go(p.id)}
-                  >
-                    <i className={"dot " + p.color} />
-                    <span>{p.name}</span>
-                  </button>
-                ))}
+              {groupProjects(projects.filter((p) => !p.archivedAt)).map(
+                (group) => (
+                  <React.Fragment key={group.category}>
+                    <h3
+                      className="project-category-label"
+                      title={group.category}
+                    >
+                      {group.category}
+                    </h3>
+                    {group.projects.map((p) => (
+                      <button
+                        className={page === p.id ? "chosen" : ""}
+                        key={p.id}
+                        title={p.category + " · " + p.name}
+                        onClick={() => go(p.id)}
+                      >
+                        <i className={"dot " + p.color} />
+                        <span>{p.name}</span>
+                      </button>
+                    ))}
+                  </React.Fragment>
+                ),
+              )}
             </nav>
           </>
         )}

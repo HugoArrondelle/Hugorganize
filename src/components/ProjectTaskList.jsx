@@ -19,7 +19,13 @@ export default function ProjectTaskList({
       {!tasks.length && <p className="empty">Aucune tâche à afficher.</p>}
       {tasks.map((task) => (
         <article
-          className={due(task) === "late" ? "task-overdue" : ""}
+          className={
+            due(task) === "late"
+              ? "task-overdue"
+              : ["soon", "today"].includes(due(task))
+                ? "task-soon"
+                : ""
+          }
           key={task.id}
         >
           <div

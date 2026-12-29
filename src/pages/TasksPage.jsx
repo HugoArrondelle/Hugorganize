@@ -275,7 +275,11 @@ export default function TasksPage({
                     className={
                       "ticket" +
                       (page === "allboard" ? " global-ticket" : "") +
-                      (due(t) === "late" ? " task-overdue" : "")
+                      (due(t) === "late"
+                        ? " task-overdue"
+                        : ["soon", "today"].includes(due(t))
+                          ? " task-soon"
+                          : "")
                     }
                     key={t.id}
                     onClick={() => {
@@ -325,7 +329,11 @@ export default function TasksPage({
                         people={people}
                       />
                       <small className={due(t)}>
-                        {due(t) === "late" ? "En retard · " : ""}
+                        {due(t) === "late"
+                          ? "En retard · "
+                          : ["soon", "today"].includes(due(t))
+                            ? "Bientôt · "
+                            : ""}
                         {fmt(parse(t.date), {
                           day: "numeric",
                           month: "short",

@@ -58,6 +58,7 @@ app.get("/api/workspace", (req, res) => {
       .map((t) => ({
         ...t,
         blocked: blocked(t),
+        warningDays: projects.find((p) => p.id === t.project).warningDays ?? 3,
         projectArchived: Boolean(
           projects.find((p) => p.id === t.project).archivedAt,
         ),
@@ -75,6 +76,10 @@ app.post("/api/projects", (req, res) => {
   if (
     !label(b.name) ||
     !label(b.category, 30) ||
+    (b.warningDays !== undefined &&
+      (!Number.isInteger(b.warningDays) ||
+        b.warningDays < 0 ||
+        b.warningDays > 365)) ||
     (b.deadline !== undefined && b.deadline !== "" && !dateValid(b.deadline)) ||
     !Object.hasOwn(projectColors, b.color) ||
     !findItem("teams", b.teamId)
@@ -86,6 +91,7 @@ app.post("/api/projects", (req, res) => {
     id: randomUUID(),
     name: b.name.trim(),
     category: b.category.trim(),
+    warningDays: b.warningDays ?? 3,
     deadline: b.deadline || "",
     color: b.color,
     teamId: b.teamId,

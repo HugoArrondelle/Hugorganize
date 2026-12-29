@@ -98,7 +98,11 @@ export default function ProjectRecap({
               <tr
                 key={task.id}
                 className={
-                  due(task) === "late" ? "task-row-overdue task-overdue" : ""
+                  due(task) === "late"
+                    ? "task-row-overdue task-overdue"
+                    : ["soon", "today"].includes(due(task))
+                      ? "task-soon"
+                      : ""
                 }
               >
                 <td>

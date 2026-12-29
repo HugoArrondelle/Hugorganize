@@ -140,7 +140,11 @@ export default function ReviewBoard({
                             className={
                               "ticket" +
                               (task.id === focusId ? " focused-task" : "") +
-                              (due(task) === "late" ? " task-overdue" : "")
+                              (due(task) === "late"
+                                ? " task-overdue"
+                                : ["soon", "today"].includes(due(task))
+                                  ? " task-soon"
+                                  : "")
                             }
                             draggable={canModifyTask(me, task)}
                             onDragStart={(e) => {

@@ -1,3 +1,4 @@
+import { due } from "../tasks";
 import React, { useState } from "react";
 import { progressOptions, progressValue } from "../../shared/dcr";
 import { canModifyTask } from "../../shared/permissions";
@@ -27,6 +28,11 @@ export default function TaskStatusSelect({ task, me, refresh }) {
       onClick={(e) => e.stopPropagation()}
       onKeyDown={(e) => e.stopPropagation()}
     >
+      {["soon", "today"].includes(due(task)) && (
+        <span className="soon-badge">
+          {due(task) === "today" ? "Échéance aujourd’hui" : "Échéance bientôt"}
+        </span>
+      )}
       {task.blocked && (
         <span
           className="overdue-badge"

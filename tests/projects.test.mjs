@@ -510,4 +510,44 @@ test("Projet terminé automatiquement, archivage groupé, consultation et restau
     "PUT",
     409,
   );
+  await admin(
+    "projects/" + shifted.id + "/settings",
+    { category: "Embarqué", warningDays: 7 },
+    "PUT",
+  );
+  const configured = (await admin("workspace")).projects.find(
+    (p) => p.id === shifted.id,
+  );
+  assert.equal(configured.category, "Embarqué");
+  assert.equal(configured.warningDays, 7);
+  assert.ok(
+    (await admin("workspace")).tasks
+      .filter((t) => t.project === shifted.id)
+      .every((t) => t.warningDays === 7),
+  );
+  await user(
+    "projects/" + shifted.id + "/settings",
+    { category: "Interdit", warningDays: 3 },
+    "PUT",
+    403,
+  );
+  for (const days of [-1, 366, 1.5, "3"])
+    await admin(
+      "projects/" + shifted.id + "/settings",
+      { category: "Dev", warningDays: days },
+      "PUT",
+      400,
+    );
+  await admin(
+    "projects/" + shifted.id + "/settings",
+    { category: " ", warningDays: 3 },
+    "PUT",
+    400,
+  );
+  await admin(
+    "projects/" + datedProject.id + "/settings",
+    { category: "Dev", warningDays: 3 },
+    "PUT",
+    409,
+  );
 });

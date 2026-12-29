@@ -1,3 +1,4 @@
+import { projectProgress } from "../../shared/progress";
 import ProjectDeadlineBadge from "./ProjectDeadlineBadge";
 import { projectStatuses } from "../../shared/projects";
 import React from "react";
@@ -7,7 +8,7 @@ import Art from "./Art";
 export default function ProjectCard({ project: p, tasks, people, go }) {
   const ts = tasks.filter((t) => t.project === p.id),
     completed = ts.filter((t) => t.status === "done").length,
-    pct = ts.length ? Math.round((completed / ts.length) * 100) : 0,
+    pct = projectProgress(ts),
     members = people.filter((u) => ts.some((t) => t.person === u.id));
   return (
     <button

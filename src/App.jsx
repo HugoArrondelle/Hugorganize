@@ -131,7 +131,9 @@ export default function App({ providers, logout, switchProfile }) {
         name: "",
         person: me.id,
         project: project?.id || projects.find((p) => !p.archivedAt)?.id,
-        date: key(new Date()),
+        date:
+          (project || projects.find((p) => !p.archivedAt))?.deadline ||
+          key(new Date()),
         status: "todo",
         steps: [],
       },

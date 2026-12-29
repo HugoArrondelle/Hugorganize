@@ -29,7 +29,13 @@ export default function TaskTable({
               u = people.find((u) => u.id === t.person);
             return (
               <tr
-                className={due(t) === "late" ? "task-overdue" : ""}
+                className={
+                  due(t) === "late"
+                    ? "task-overdue"
+                    : ["soon", "today"].includes(due(t))
+                      ? "task-soon"
+                      : ""
+                }
                 key={t.id}
                 onClick={() => edit(t)}
               >

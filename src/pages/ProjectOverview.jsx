@@ -1,3 +1,4 @@
+import { projectProgress } from "../../shared/progress";
 import OverdueList from "../components/OverdueList";
 import { accountRequest } from "../api";
 import { useState } from "react";
@@ -44,7 +45,12 @@ export default function ProjectOverview({
     .filter((t) => t.status !== "done")
     .sort((a, b) => a.date.localeCompare(b.date))
     .slice(0, 5);
-  const percent = tasks.length ? Math.round((done / tasks.length) * 100) : 0;
+  const percent = projectProgress(tasks);
+  const comments = tasks
+    .flatMap((task) =>
+      (task.comments || []).map((comment) => ({ ...comment, task })),
+    )
+    .sort((a, b) => b.at.localeCompare(a.at));
   const members = people.filter((p) => tasks.some((t) => t.person === p.id));
   return (
     <div className="project-overview">
@@ -124,6 +130,10 @@ export default function ProjectOverview({
             <i style={{ width: percent + "%" }} />
           </div>
           <p className="muted">
+            Progression estimée selon le développement, les étapes et les
+            relectures.
+          </p>
+          <p className="muted">
             {done} tâche{done > 1 ? "s" : ""} close{done > 1 ? "s" : ""} sur{" "}
             {tasks.length}
           </p>
@@ -172,7 +182,11 @@ export default function ProjectOverview({
           <button
             className={
               "next-action-row" +
-              (due(t) === "late" ? " next-action-overdue" : "")
+              (due(t) === "late"
+                ? " next-action-overdue"
+                : ["soon", "today"].includes(due(t))
+                  ? " task-soon"
+                  : "")
             }
             key={t.id}
             onClick={() => edit(t)}
@@ -194,6 +208,34 @@ export default function ProjectOverview({
           </button>
         ))}
         {!next.length && <p className="empty">Aucune tâche ouverte.</p>}
+      </section>
+      <section className="surface project-comments">
+        <h2>
+          Commentaires du projet <small>({comments.length})</small>
+        </h2>
+        {!comments.length && (
+          <p className="muted">Aucun commentaire dans ce projet.</p>
+        )}
+        {comments.map((c) => (
+          <article className="comment" key={c.task.id + c.id}>
+            <div className="comment-heading">
+              <div>
+                <b>{c.name}</b>
+                <small className="muted">
+                  {new Date(c.at).toLocaleString("fr-FR")}
+                  {c.editedAt ? " · modifié" : ""}
+                </small>
+              </div>
+              <button className="link" onClick={() => edit(c.task)}>
+                {c.task.name}
+                <ArrowRight size={14} />
+              </button>
+            </div>
+            <p style={{ whiteSpace: "pre-wrap" }}>
+              {c.body || "Ancien commentaire sans texte"}
+            </p>
+          </article>
+        ))}
       </section>
     </div>
   );
