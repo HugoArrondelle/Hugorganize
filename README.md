@@ -227,3 +227,16 @@ Les résumés hebdomadaires, les vacances de chaque réunion et les périodes de
 Dans **Paramètres → Catégorie**, un admin peut choisir une couleur à la création ou avec le bouton **Couleur** d’une catégorie existante. Six teintes discrètes et un sélecteur libre sont proposés ; **Enregistrer la couleur** applique le choix aux pastilles, libellés et fines bordures de **Réunion V1** et **Réunions quotidiennes**. Le style sobre des autres pages et les couleurs propres aux projets restent indépendants.
 
 La couleur est partagée avec toute l’équipe, conservée après renommage et incluse dans les sauvegardes/restaurations. Les catégories anciennes sans couleur explicite gardent leur teinte automatique jusqu’à leur personnalisation. Un formulaire ouvert avant une modification concurrente demande de rouvrir le choix de couleur.
+
+
+## Décalage de planning d’un projet
+
+Le bouton **Décalage planning**, à côté des actions du projet, est réservé aux admins pour les projets non archivés. Le formulaire propose un décalage positif ou négatif de 1 à 365 jours **calendaires**, avec un motif obligatoire et un aperçu de toutes les dates avant/après. Une nouvelle échéance peut aussi être saisie pour calculer le nombre de jours lorsque le projet possède déjà une date.
+
+Le périmètre est au choix : échéance du projet, tâches et étapes datées non terminées, relectures non terminées. Les tâches closes, les étapes validées et les relectures antérieures à la position actuelle conservent leurs dates. Les relectures concernées doivent appartenir au cycle de la tâche et posséder une échéance. Aucun statut ni responsable n’est changé. L’opération est atomique : une date invalide ou une modification concurrente du planning ou des tâches empêche tout enregistrement ; **Recharger l’aperçu** reprend les données actuelles avant une nouvelle confirmation.
+
+La vue d’ensemble conserve ses quatre compteurs **Tâches**, **En relecture**, **Closes**, **En retard**, le bouton **Ajouter**, l’avancement et l’équipe. Le tableau **Prochaines échéances** affiche les tâches ouvertes avec le responsable, le statut et l’échéance effective (retour de relecture lorsqu’il est défini). Les retards restent rouges et les échéances proches orange.
+
+Après **Commentaires du projet**, **Historique des décalages** conserve la date, l’auteur, le motif, le périmètre et chaque ancienne/nouvelle échéance. Le résumé en haut de la vue d’ensemble donne accès à cet historique et affiche le cumul des décalages appliqués à l’échéance du projet. Les utilisateurs de l’équipe peuvent le consulter. Les modifications directes d’une échéance via les autres formulaires restent dans le journal général ; cet historique dédié concerne les opérations effectuées avec **Décalage planning**.
+
+L’historique est conservé dans SQLite, les sauvegardes/restaurations et la corbeille du projet. Une copie ou un nouveau projet créé depuis un modèle repart sans l’historique de décalage de sa source.

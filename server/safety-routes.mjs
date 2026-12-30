@@ -1,3 +1,4 @@
+import { validPlanningHistory } from "../shared/planning.js";
 import { isCategoryColor } from "../shared/category-colors.js";
 import { validWeek } from "./weekly-meetings.mjs";
 import { ensureCategories } from "./categories.mjs";
@@ -237,7 +238,19 @@ router.post("/api/backup/restore", requireAdmin, (req, res) => {
     });
     const has = (kind, id) =>
       parsed.some((r) => r.kind === kind && r.id === id);
+    for (const row of data.tables.trash)
+      for (const record of JSON.parse(row.data).records || [])
+        if (record.kind === "projects" && !validPlanningHistory(record.item))
+          throw Error();
     for (const item of parsed) {
+      if (
+        item.kind === "templates" &&
+        item.project &&
+        !validPlanningHistory(item.project)
+      )
+        throw Error();
+      if (item.kind === "projects" && !validPlanningHistory(item))
+        throw Error();
       if (
         item.kind === "categories" &&
         item.color !== undefined &&

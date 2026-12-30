@@ -101,6 +101,8 @@ router.post("/api/templates/:id/apply", requireAdmin, (req, res) => {
       delete project.archivedAt;
       delete project.archivedBy;
       delete project.status;
+      delete project.planningHistory;
+      delete project.planningRevision;
       put("projects", project);
     }
     if (dcr) put("dcr", { id: dcrId, project: project.id });

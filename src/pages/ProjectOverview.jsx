@@ -1,18 +1,13 @@
+import PlanningHistory, {
+  PlanningSummary,
+} from "../components/planning/PlanningHistory";
 import { projectProgress } from "../../shared/progress";
-import OverdueList from "../components/OverdueList";
 import { accountRequest } from "../api";
 import { useState } from "react";
 import React from "react";
-import {
-  ArrowRight,
-  CheckCheck,
-  Clock3,
-  Layers,
-  ScanEye,
-  TriangleAlert,
-} from "lucide-react";
+import { ArrowRight, CheckCheck, Clock3, Layers, ScanEye } from "lucide-react";
 import Avatar from "../components/Avatar";
-import { due, fmt, parse, statuses } from "../tasks";
+import { due, fmt, parse, statuses, taskDeadline } from "../tasks";
 import { nextAction } from "../../shared/dcr";
 
 export default function ProjectOverview({
@@ -43,7 +38,7 @@ export default function ProjectOverview({
   const late = tasks.filter((t) => due(t) === "late");
   const next = tasks
     .filter((t) => t.status !== "done")
-    .sort((a, b) => a.date.localeCompare(b.date))
+    .sort((a, b) => taskDeadline(a).localeCompare(taskDeadline(b)))
     .slice(0, 5);
   const percent = projectProgress(tasks);
   const comments = tasks
@@ -76,22 +71,7 @@ export default function ProjectOverview({
         </p>
       )}
       {teamError && <p role="alert">{teamError}</p>}
-      {late.length > 0 && (
-        <section className="project-late-panel" aria-label="Tâches en retard">
-          <div className="late-panel-title">
-            <TriangleAlert size={30} />
-            <h2>
-              {late.length} tâche{late.length > 1 ? "s" : ""} en retard
-            </h2>
-          </div>
-          <OverdueList
-            tasks={late}
-            projects={[project]}
-            people={people}
-            edit={edit}
-          />
-        </section>
-      )}
+      <PlanningSummary project={project} />
       <div className="metrics">
         {[
           [Layers, "Tâches", tasks.length, "board"],
@@ -171,42 +151,73 @@ export default function ProjectOverview({
           )}
         </section>
       </div>
-      <section className="surface">
+      <section className="surface project-next-deadlines">
         <div className="section-head">
-          <h2>Prochaines actions</h2>
+          <h2>Prochaines échéances</h2>
           <button className="link" onClick={() => chooseView("recap")}>
             Tout le récapitulatif <ArrowRight size={14} />
           </button>
         </div>
-        {next.map((t) => (
-          <button
-            className={
-              "next-action-row" +
-              (due(t) === "late"
-                ? " next-action-overdue"
-                : ["soon", "today"].includes(due(t))
-                  ? " task-soon"
-                  : "")
-            }
-            key={t.id}
-            onClick={() => edit(t)}
-          >
-            <span>
-              <b>{t.name}</b>
-              <small>
-                {t.dcr
-                  ? nextAction(t)
-                  : people.find((p) => p.id === t.person)?.name ||
-                    "Non assignée"}
-              </small>
-            </span>
-            <span className={due(t)}>
-              {due(t) === "late" ? "En retard · " : ""}
-              {fmt(parse(t.date), { day: "numeric", month: "long" })}
-            </span>
-            <ArrowRight size={16} />
-          </button>
-        ))}
+        <div className="overview-deadline-table">
+          <table>
+            <thead>
+              <tr>
+                <th>Tâche / étape</th>
+                <th>Responsable</th>
+                <th>Statut</th>
+                <th>Échéance</th>
+              </tr>
+            </thead>
+            <tbody>
+              {next.map((task) => {
+                const state = due(task),
+                  person = people.find((p) => p.id === task.person);
+                return (
+                  <tr
+                    key={task.id}
+                    className={
+                      state === "late"
+                        ? "task-overdue"
+                        : ["today", "soon"].includes(state)
+                          ? "task-soon"
+                          : ""
+                    }
+                  >
+                    <td>
+                      <button className="task-name" onClick={() => edit(task)}>
+                        {task.name}
+                      </button>
+                    </td>
+                    <td>
+                      <span className="inline">
+                        <Avatar p={person} people={people} />
+                        {person?.name || "Non assignée"}
+                      </span>
+                    </td>
+                    <td>
+                      <span className={"pill " + task.status}>
+                        {statuses[task.status]}
+                      </span>
+                      {task.status === "review" && (
+                        <small className="overview-review-step">
+                          {nextAction(task)}
+                        </small>
+                      )}
+                    </td>
+                    <td className={"date " + state}>
+                      {state === "late" ? "En retard · " : ""}
+                      {fmt(parse(taskDeadline(task)), {
+                        day: "numeric",
+                        month: "long",
+                        year: "numeric",
+                      })}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
         {!next.length && <p className="empty">Aucune tâche ouverte.</p>}
       </section>
       <section className="surface project-comments">
@@ -237,6 +248,7 @@ export default function ProjectOverview({
           </article>
         ))}
       </section>
+      <PlanningHistory project={project} />
     </div>
   );
 }

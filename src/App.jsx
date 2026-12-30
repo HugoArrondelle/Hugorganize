@@ -1,3 +1,4 @@
+import ProjectPlanningControl from "./components/planning/ProjectPlanningControl";
 import WeeklyMeetingPage from "./pages/WeeklyMeetingPage";
 import MeetingsPage from "./pages/MeetingsPage";
 import AdminPage from "./pages/AdminPage";
@@ -224,15 +225,24 @@ export default function App({ providers, logout, switchProfile }) {
               )}
             </div>
             {project && !detailTask && (
-              <ProjectActions
-                key={project.id}
-                categories={db.categories}
-                project={project}
-                teams={db.teams}
-                me={me}
-                refresh={refresh}
-                go={go}
-              />
+              <div className="project-header-actions">
+                <ProjectPlanningControl
+                  key={"planning-" + project.id}
+                  project={project}
+                  tasks={tasks.filter((t) => t.project === project.id)}
+                  me={me}
+                  refresh={refresh}
+                />
+                <ProjectActions
+                  key={project.id}
+                  categories={db.categories}
+                  project={project}
+                  teams={db.teams}
+                  me={me}
+                  refresh={refresh}
+                  go={go}
+                />
+              </div>
             )}
             {!project &&
               !detailTask &&

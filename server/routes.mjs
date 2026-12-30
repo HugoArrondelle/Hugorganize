@@ -1,3 +1,4 @@
+import planningRoutes from "./planning-routes.mjs";
 import leaveRoutes from "./leave-routes.mjs";
 import weeklyMeetings from "./weekly-meetings.mjs";
 import meetingRoutes from "./meeting-routes.mjs";
@@ -35,6 +36,7 @@ app.use(templateRoutes);
 app.use(dcrRoutes);
 app.use(teamRoutes);
 app.use(projectRoutes);
+app.use(planningRoutes);
 app.use(taskProgress);
 const label = (v, max = 120) =>
   typeof v === "string" && v.trim().length > 0 && v.length <= max;
