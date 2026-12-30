@@ -1,3 +1,6 @@
+import "./meeting-accents.css";
+import { categoryAccent } from "../category-colors";
+import CategoryLabel from "../components/meetings/CategoryLabel";
 import React, { useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Save, ArrowUpRight } from "lucide-react";
 import { accountRequest } from "../api";
@@ -206,7 +209,11 @@ export default function WeeklyMeetingPage({ teams, people, me, go }) {
       />
       {!loading &&
         groupProjects(projects).map((group) => (
-          <section className="weekly-category" key={group.category}>
+          <section
+            className="weekly-category"
+            key={group.category}
+            style={{ "--category-accent": categoryAccent(group.category) }}
+          >
             <h2>
               {group.category}{" "}
               <small className="muted">
@@ -222,7 +229,7 @@ export default function WeeklyMeetingPage({ teams, people, me, go }) {
                 >
                   <div className="meeting-entry-head">
                     <div>
-                      <small className="muted">{project.category}</small>
+                      <CategoryLabel category={project.category} />
                       <h3>{project.name}</h3>
                     </div>
                     <button

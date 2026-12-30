@@ -1,0 +1,55 @@
+/* Small category accents; project surfaces retain the neutral application theme. */
+.weekly-page .weekly-category > h2 {
+  margin-bottom: 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+.weekly-page .weekly-category > h2::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--category-accent);
+  flex-shrink: 0;
+  align-self: center;
+}
+.weekly-page .weekly-category .weekly-project {
+  border-inline-start: 3px solid var(--category-accent);
+}
+.meeting-category-label {
+  display: inline-flex;
+  padding: 4px 8px;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--category-accent) 10%, transparent);
+  color: #505763;
+  font-size: 11px;
+  font-weight: 550;
+  margin-bottom: 10px;
+}
+[data-theme="dark"] .meeting-category-label {
+  color: #cbd1db;
+  background: color-mix(in srgb, var(--category-accent) 15%, transparent);
+}
+
+.meeting-category-label {
+  align-self: start;
+  justify-self: start;
+  gap: 6px;
+  align-items: center;
+}
+.meeting-category-label::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--category-accent);
+  flex-shrink: 0;
+}
+.meetings-page .meeting-task-categorized {
+  border-inline-start: 2px solid var(--category-accent);
+  padding-inline-start: 12px;
+}
+.meeting-priority .meeting-category-label {
+  margin-bottom: 0;
+  font-size: 11px;
+}

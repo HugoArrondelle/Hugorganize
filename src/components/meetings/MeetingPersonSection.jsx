@@ -1,3 +1,5 @@
+import { categoryAccent } from "../../category-colors";
+import CategoryLabel from "./CategoryLabel";
 import React, { useState } from "react";
 import { Plus, Trash2, ArrowUpRight, ChevronDown } from "lucide-react";
 import Avatar from "../Avatar";
@@ -17,8 +19,16 @@ function MeetingTask({
 }) {
   const [expanded, setExpanded] = useState(false);
   const label = `${person.name}, tâche ${index + 1}`;
+  const category = projects.find(
+    (p) => p.id === tasks.find((task) => task.id === row.task)?.project,
+  )?.category;
   return (
-    <div className="meeting-task">
+    <div
+      className={"meeting-task" + (category ? " meeting-task-categorized" : "")}
+      style={
+        category ? { "--category-accent": categoryAccent(category) } : undefined
+      }
+    >
       <div className="meeting-task-line">
         <label>
           Tâche {index + 1}
@@ -62,6 +72,7 @@ function MeetingTask({
           </button>
         )}
       </div>
+      <CategoryLabel category={category} />
       <button
         className="link meeting-detail-toggle"
         aria-expanded={expanded}

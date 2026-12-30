@@ -1,3 +1,5 @@
+import "./meeting-accents.css";
+import CategoryLabel from "../components/meetings/CategoryLabel";
 import React, { useEffect, useRef, useState } from "react";
 import {
   ChevronLeft,
@@ -454,6 +456,11 @@ export default function MeetingsPage({
                   onClick={() => leave(() => go("task/" + task.id))}
                 >
                   <b>{task.name}</b>
+                  <CategoryLabel
+                    category={
+                      projects.find((p) => p.id === task.project)?.category
+                    }
+                  />
                   <small>
                     {projects.find((p) => p.id === task.project)?.name}
                   </small>
