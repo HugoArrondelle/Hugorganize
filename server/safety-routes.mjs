@@ -225,6 +225,7 @@ router.post("/api/backup/restore", requireAdmin, (req, res) => {
           "categories",
           "meetings",
           "weeklyMeetings",
+          "leave",
         ].includes(r.kind)
       )
         throw Error();
@@ -236,6 +237,17 @@ router.post("/api/backup/restore", requireAdmin, (req, res) => {
     const has = (kind, id) =>
       parsed.some((r) => r.kind === kind && r.id === id);
     for (const item of parsed) {
+      if (
+        item.kind === "leave" &&
+        (!has("teams", item.teamId) ||
+          typeof item.person !== "string" ||
+          typeof item.personName !== "string" ||
+          !dateValid(item.start) ||
+          !dateValid(item.end) ||
+          item.start > item.end ||
+          !Number.isInteger(item.revision))
+      )
+        throw Error();
       if (
         item.kind === "people" &&
         item.vacation !== undefined &&
@@ -281,6 +293,14 @@ router.post("/api/backup/restore", requireAdmin, (req, res) => {
           !dateValid(item.date) ||
           item.id !== `meeting:${item.teamId}:${item.date}` ||
           !Number.isInteger(item.revision) ||
+          (item.vacations !== undefined &&
+            (!Array.isArray(item.vacations) ||
+              item.vacations.some(
+                (p) =>
+                  !p ||
+                  typeof p.person !== "string" ||
+                  typeof p.personName !== "string",
+              ))) ||
           !Array.isArray(item.entries) ||
           typeof item.notes !== "string" ||
           item.entries.some(

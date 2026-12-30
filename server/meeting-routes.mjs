@@ -1,3 +1,4 @@
+import { plannedVacations } from "./leave-routes.mjs";
 import { Router } from "express";
 import { findItem, list, put, saveItem } from "./database.mjs";
 import { dateValid } from "./task-details.mjs";
@@ -28,7 +29,11 @@ router.get("/api/meetings", (req, res) => {
     }));
   res
     .set("Cache-Control", "no-store")
-    .json({ meeting: findItem("meetings", meetingId(teamId, date)), days });
+    .json({
+      meeting: findItem("meetings", meetingId(teamId, date)),
+      days,
+      plannedVacations: plannedVacations(teamId, date),
+    });
 });
 router.put("/api/meetings/:team/:date", (req, res) => {
   const { team, date } = req.params,
@@ -53,6 +58,42 @@ router.put("/api/meetings/:team/:date", (req, res) => {
       error:
         "Vérifiez les activités et les notes de réunion (100 activités maximum).",
     });
+  const baseVacations = previous
+    ? previous.vacations || []
+    : plannedVacations(team, date);
+  const requestedVacations = b.vacations ?? baseVacations;
+  if (
+    !Array.isArray(requestedVacations) ||
+    requestedVacations.length > 200 ||
+    requestedVacations.some((p) => !p || typeof p.person !== "string") ||
+    new Set(requestedVacations.map((p) => p.person)).size !==
+      requestedVacations.length
+  )
+    return res.status(400).json({ error: "Liste des vacances invalide." });
+  if (
+    !isAdmin(req.user) &&
+    (baseVacations.some(
+      (p) =>
+        p.person !== req.user.id &&
+        !requestedVacations.some((v) => v.person === p.person),
+    ) ||
+      requestedVacations.some(
+        (p) =>
+          p.person !== req.user.id &&
+          !baseVacations.some((v) => v.person === p.person),
+      ))
+  )
+    return res.sendStatus(403);
+  const vacations = [];
+  for (const row of requestedVacations) {
+    const old = baseVacations.find((p) => p.person === row.person),
+      person = findItem("people", row.person);
+    if (!old && (!person || !memberOf(person, team)))
+      return res
+        .status(400)
+        .json({ error: "La personne en vacances doit appartenir à l’équipe." });
+    vacations.push(old || { person: person.id, personName: person.name });
+  }
   if (
     !isAdmin(req.user) &&
     ((previous?.notes || "") !== b.notes ||
@@ -133,6 +174,7 @@ router.put("/api/meetings/:team/:date", (req, res) => {
     teamId: team,
     date,
     entries,
+    vacations,
     notes: b.notes.trim(),
     revision: (previous?.revision || 0) + 1,
     updatedAt: new Date().toISOString(),

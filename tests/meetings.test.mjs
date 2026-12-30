@@ -178,33 +178,115 @@ test("Réunions par équipe et date : historique, droits, snapshots, conflits et
     "PUT",
     400,
   );
-  // Vacation status is shared across days, without changing assignments.
+  // Vacations are recorded for a specific meeting day, with the same permissions as activities.
   const originalTasks = (await admin("workspace")).tasks;
+  let day = (await admin("meetings?teamId=" + team + "&date=2027-01-03"))
+    .meeting;
+  day = await admin(
+    path,
+    { ...day, vacations: [{ person: "u1" }, { person: "u2" }] },
+    "PUT",
+  );
+  await user(path, { ...day, vacations: [{ person: "u1" }] }, "PUT", 403);
   await user(
-    "people/u2/vacation",
-    { vacation: true, previous: false },
+    path,
+    { ...day, vacations: [{ person: "missing" }, ...day.vacations] },
+    "PUT",
+    403,
+  );
+  day = await user(path, { ...day, vacations: [{ person: "u2" }] }, "PUT");
+  assert.deepEqual(
+    day.vacations.map((p) => p.person),
+    ["u2"],
+  );
+  day = await admin(path, { ...day, vacations: [{ person: "u1" }] }, "PUT");
+  assert.equal(day.vacations[0].personName, "Léa Martin");
+  assert.deepEqual(
+    (await admin("meetings?teamId=" + team + "&date=2027-01-04")).meeting
+      .vacations,
+    [],
+  );
+  assert.deepEqual((await admin("workspace")).tasks, originalTasks);
+  // Planned periods span years, but never rewrite saved meeting absences.
+  await user(
+    "leave",
+    { teamId: team, person: "u2", start: "2026-12-30", end: "2027-01-06" },
+    "POST",
+    403,
+  );
+  await user(
+    "leave",
+    { teamId: team, person: "u1", start: "2027-01-06", end: "2027-01-01" },
+    "POST",
+    400,
+  );
+  let leave = await user(
+    "leave",
+    { teamId: team, person: "u1", start: "2026-12-30", end: "2027-01-06" },
+    "POST",
+    201,
+  );
+  assert.equal(
+    (await admin("leave?teamId=" + team + "&year=2026")).periods.length,
+    1,
+  );
+  assert.equal(
+    (await admin("leave?teamId=" + team + "&year=2027")).periods.length,
+    1,
+  );
+  await user("leave?teamId=" + other.id + "&year=2027", undefined, "GET", 404);
+  await admin("leave?teamId=" + team + "&year=invalid", undefined, "GET", 400);
+  await user(
+    "leave",
+    { teamId: team, person: "u1", start: "2027-01-05", end: "2027-01-07" },
+    "POST",
+    409,
+  );
+  const preview = await user("meetings?teamId=" + team + "&date=2027-01-05");
+  assert.deepEqual(
+    preview.plannedVacations.map((p) => p.person),
+    ["u1"],
+  );
+  assert.equal(preview.meeting, null);
+  await user("leave/" + leave.id, { ...leave, revision: 0 }, "PUT", 409);
+  leave = await user(
+    "leave/" + leave.id,
+    { ...leave, start: "2027-01-08", end: "2027-01-10" },
+    "PUT",
+  );
+  assert.deepEqual(
+    (await admin("meetings?teamId=" + team + "&date=2027-01-03")).meeting
+      .vacations,
+    day.vacations,
+  );
+  assert.equal(
+    (await admin("leave?teamId=" + team + "&year=2027")).days[0].date,
+    "2027-01-03",
+  );
+  const otherLeave = await admin(
+    "leave",
+    { teamId: team, person: "u2", start: "2027-02-01", end: "2027-02-05" },
+    "POST",
+    201,
+  );
+  await user(
+    "leave/" + otherLeave.id,
+    { ...otherLeave, start: "2027-02-02" },
     "PUT",
     403,
   );
   await user(
-    "people/u1/vacation",
-    { vacation: "yes", previous: false },
-    "PUT",
-    400,
+    "leave/" + otherLeave.id,
+    { revision: otherLeave.revision },
+    "DELETE",
+    403,
   );
-  await user("people/u1/vacation", { vacation: true, previous: false }, "PUT");
   await admin(
-    "people/u1/vacation",
-    { vacation: false, previous: false },
-    "PUT",
-    409,
+    "leave/" + otherLeave.id,
+    { revision: otherLeave.revision },
+    "DELETE",
+    204,
   );
-  assert.equal(
-    (await admin("workspace")).people.find((p) => p.id === "u1").vacation,
-    true,
-  );
-  assert.deepEqual((await admin("workspace")).tasks, originalTasks);
-  await admin("people/u1/vacation", { vacation: false, previous: true }, "PUT");
   const weeklyPath = "weekly-meetings/" + team + "/2027-01-04";
   await user(weeklyPath, { notes: "Forbidden", revision: 0 }, "PUT", 403);
   await admin(
@@ -253,8 +335,16 @@ test("Réunions par équipe et date : historique, droits, snapshots, conflits et
     { notes: "Équipe sans projet", revision: 0 },
     "PUT",
   );
+  const previousWeekly = (
+    await admin("weekly-meetings?teamId=" + other.id + "&week=2027-01-04")
+  ).meeting;
+  const noNotesUpdate = await admin(
+    "weekly-meetings/" + other.id + "/2027-01-04",
+    { revision: previousWeekly.revision },
+    "PUT",
+  );
+  assert.equal(noNotesUpdate.notes, previousWeekly.notes);
   await admin("teams/" + other.id, undefined, "DELETE", 409);
-  await user("people/u1/vacation", { vacation: true, previous: false }, "PUT");
   const backup = await admin("backup");
   assert.equal(
     backup.tables.items.filter((r) => r.kind === "meetings").length,
@@ -273,9 +363,14 @@ test("Réunions par équipe et date : historique, droits, snapshots, conflits et
   const restored = await admin("meetings?teamId=" + team + "&date=2027-01-04");
   assert.equal(restored.meeting.id, second.id);
   assert.equal(restored.days.length, 2);
+  assert.deepEqual(
+    (await admin("meetings?teamId=" + team + "&date=2027-01-03")).meeting
+      .vacations,
+    day.vacations,
+  );
   assert.equal(
-    (await admin("workspace")).people.find((p) => p.id === "u1").vacation,
-    true,
+    (await admin("leave?teamId=" + team + "&year=2027")).periods[0].start,
+    leave.start,
   );
   const restoredWeekly = await admin(
     "weekly-meetings?teamId=" + team + "&week=2027-01-04",

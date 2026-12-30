@@ -1,3 +1,4 @@
+import leaveRoutes from "./leave-routes.mjs";
 import weeklyMeetings from "./weekly-meetings.mjs";
 import meetingRoutes from "./meeting-routes.mjs";
 import categoryRoutes from "./category-routes.mjs";
@@ -26,6 +27,7 @@ import {
 const app = Router();
 app.use(meetingRoutes);
 app.use(weeklyMeetings);
+app.use(leaveRoutes);
 app.use(categoryRoutes);
 app.use(safetyRoutes);
 app.use(taskDetails);

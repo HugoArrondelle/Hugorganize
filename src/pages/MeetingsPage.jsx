@@ -16,12 +16,12 @@ export default function MeetingsPage({
   projects,
   me,
   go,
-  refresh,
 }) {
   const [team, setTeam] = useState(teams[0]?.id || ""),
     [date, setDate] = useState(key(new Date())),
     [meeting, setMeeting] = useState(null),
     [entries, setEntries] = useState([]),
+    [vacations, setVacations] = useState([]),
     [notes, setNotes] = useState(""),
     [days, setDays] = useState([]),
     [dirty, setDirty] = useState(false),
@@ -46,6 +46,11 @@ export default function MeetingsPage({
       setMeeting(result.meeting);
       setEntries(result.meeting?.entries || []);
       setNotes(result.meeting?.notes || "");
+      setVacations(
+        result.meeting
+          ? result.meeting.vacations || []
+          : result.plannedVacations || [],
+      );
       setDays(result.days);
       setDirty(false);
     } catch (e) {
@@ -57,6 +62,7 @@ export default function MeetingsPage({
   useEffect(() => {
     setMeeting(null);
     setEntries([]);
+    setVacations([]);
     setNotes("");
     setDays([]);
     setDirty(false);
@@ -129,12 +135,13 @@ export default function MeetingsPage({
     try {
       const result = await accountRequest(
         "meetings/" + encodeURIComponent(team) + "/" + date,
-        { revision: meeting?.revision || 0, entries, notes },
+        { revision: meeting?.revision || 0, entries, notes, vacations },
         "PUT",
       );
       setMeeting(result);
       setEntries(result.entries);
       setNotes(result.notes);
+      setVacations(result.vacations || []);
       setDays((list) =>
         [
           { date, count: result.entries.length, updatedAt: result.updatedAt },
@@ -150,11 +157,15 @@ export default function MeetingsPage({
     }
   }
   const members = people.filter((p) => p.teamIds?.includes(team));
-  const participants = [...members];
-  for (const row of entries) {
+  const participants = members.map((p) => ({
+    ...p,
+    vacation: vacations.some((v) => v.person === p.id),
+  }));
+  for (const row of [...entries, ...vacations]) {
     if (!participants.some((p) => p.id === row.person)) {
       participants.push({
         id: row.person,
+        vacation: vacations.some((v) => v.person === row.person),
         name:
           row.personName ||
           people.find((p) => p.id === row.person)?.name ||
@@ -169,21 +180,14 @@ export default function MeetingsPage({
         Number(entries.some((r) => r.person === a.id)) ||
       a.name.localeCompare(b.name, "fr"),
   );
-  async function toggleVacation(person) {
-    setBusy(true);
-    setError("");
-    try {
-      await accountRequest(
-        "people/" + encodeURIComponent(person.id) + "/vacation",
-        { vacation: !person.vacation, previous: Boolean(person.vacation) },
-        "PUT",
-      );
-      await refresh();
-    } catch (e) {
-      setError(e.message);
-    } finally {
-      setBusy(false);
-    }
+  function toggleVacation(person) {
+    setVacations((rows) =>
+      person.vacation
+        ? rows.filter((p) => p.person !== person.id)
+        : [...rows, { person: person.id, personName: person.name }],
+    );
+    setDirty(true);
+    setMessage("");
   }
   const available = tasks.filter((t) =>
     projects.some(
@@ -291,6 +295,10 @@ export default function MeetingsPage({
             les noms des participants et des tâches au moment de
             l’enregistrement ; il ne réassigne pas les tâches.
           </p>
+          <p className="muted">
+            🌴 Les vacances concernent uniquement cette date. Cliquez sur
+            Enregistrer la réunion pour conserver les absences du jour.
+          </p>
           {!admin && (
             <p className="muted">
               Vous pouvez renseigner vos activités. Un admin peut organiser
@@ -368,7 +376,7 @@ export default function MeetingsPage({
                 </small>
                 <button
                   className="primary"
-                  disabled={!dirty || busy}
+                  disabled={(!dirty && Boolean(meeting)) || busy}
                   onClick={save}
                 >
                   <Save size={16} />

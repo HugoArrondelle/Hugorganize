@@ -78,7 +78,11 @@ router.put("/api/weekly-meetings/:team/:week", (req, res) => {
     b = req.body || {};
   if (!allowed(req, team)) return res.sendStatus(404);
   if (!isAdmin(req.user)) return res.sendStatus(403);
-  if (!validWeek(week) || typeof b.notes !== "string" || b.notes.length > 10000)
+  if (
+    !validWeek(week) ||
+    (b.notes !== undefined &&
+      (typeof b.notes !== "string" || b.notes.length > 10000))
+  )
     return res.status(400).json({ error: "Semaine ou notes invalides." });
   const id = `weekly:${team}:${week}`,
     prev = findItem("weeklyMeetings", id);
@@ -92,7 +96,7 @@ router.put("/api/weekly-meetings/:team/:week", (req, res) => {
     teamId: team,
     week,
     projects: summaries(team),
-    notes: b.notes.trim(),
+    notes: b.notes === undefined ? prev?.notes || "" : b.notes.trim(),
     revision: (prev?.revision || 0) + 1,
     updatedAt: new Date().toISOString(),
     updatedBy: req.user.name,

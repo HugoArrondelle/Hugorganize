@@ -311,7 +311,7 @@ export default function App({ providers, logout, switchProfile }) {
           ) : page === "weekly" ? (
             <WeeklyMeetingPage key={me.id} {...db} go={go} />
           ) : page === "meetings" ? (
-            <MeetingsPage key={me.id} {...db} go={go} refresh={refresh} />
+            <MeetingsPage key={me.id} {...db} go={go} />
           ) : page === "admin" ? (
             <AdminPage
               me={me}
