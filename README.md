@@ -240,3 +240,8 @@ La vue d’ensemble conserve ses quatre compteurs **Tâches**, **En relecture**,
 Après **Commentaires du projet**, **Historique des décalages** conserve la date, l’auteur, le motif, le périmètre et chaque ancienne/nouvelle échéance. Le résumé en haut de la vue d’ensemble donne accès à cet historique et affiche le cumul des décalages appliqués à l’échéance du projet. Les utilisateurs de l’équipe peuvent le consulter. Les modifications directes d’une échéance via les autres formulaires restent dans le journal général ; cet historique dédié concerne les opérations effectuées avec **Décalage planning**.
 
 L’historique est conservé dans SQLite, les sauvegardes/restaurations et la corbeille du projet. Une copie ou un nouveau projet créé depuis un modèle repart sans l’historique de décalage de sa source.
+
+
+## Équipes dans la vue d’ensemble du projet
+
+La vue d’ensemble affiche **Équipes et participants** : toutes les équipes disponibles pour le profil sont présentées, y compris celles sans personne assignée au projet. Les personnes assignées aux tâches sont regroupées par équipe avec leur nombre de tâches ouvertes ; une personne appartenant à plusieurs équipes apparaît dans chacune. Les participants sans équipe disposent d’un groupe distinct. Le sélecteur d’affectation du projet a été retiré de cette vue. Cet affichage ne modifie ni l’équipe de rattachement enregistrée ni les droits d’accès et d’assignation.

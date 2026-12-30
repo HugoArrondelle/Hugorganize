@@ -208,8 +208,6 @@ export default function TasksPage({
       {project && view === "overview" ? (
         <ProjectOverview
           teams={teams}
-          me={me}
-          refresh={refresh}
           project={project}
           tasks={tasks.filter((t) => t.project === project.id)}
           people={people}

@@ -1,9 +1,8 @@
+import ProjectTeamsPanel from "../components/ProjectTeamsPanel";
 import PlanningHistory, {
   PlanningSummary,
 } from "../components/planning/PlanningHistory";
 import { projectProgress } from "../../shared/progress";
-import { accountRequest } from "../api";
-import { useState } from "react";
 import React from "react";
 import { ArrowRight, CheckCheck, Clock3, Layers, ScanEye } from "lucide-react";
 import Avatar from "../components/Avatar";
@@ -13,27 +12,11 @@ import { nextAction } from "../../shared/dcr";
 export default function ProjectOverview({
   project,
   teams,
-  me,
-  refresh,
   tasks,
   people,
   edit,
   chooseView,
 }) {
-  const [teamError, setTeamError] = useState("");
-  async function assignTeam(teamId) {
-    try {
-      await accountRequest(
-        "projects/" + project.id + "/team",
-        { teamId },
-        "PUT",
-      );
-      await refresh();
-      setTeamError("");
-    } catch (e) {
-      setTeamError(e.message);
-    }
-  }
   const done = tasks.filter((t) => t.status === "done").length;
   const late = tasks.filter((t) => due(t) === "late");
   const next = tasks
@@ -46,31 +29,8 @@ export default function ProjectOverview({
       (task.comments || []).map((comment) => ({ ...comment, task })),
     )
     .sort((a, b) => b.at.localeCompare(a.at));
-  const members = people.filter((p) => tasks.some((t) => t.person === p.id));
   return (
     <div className="project-overview">
-      {me.role === "admin" ? (
-        <label className="project-team-choice">
-          Équipe du projet
-          <select
-            disabled={Boolean(project.archivedAt)}
-            aria-label="Équipe du projet"
-            value={project.teamId}
-            onChange={(e) => assignTeam(e.target.value)}
-          >
-            {teams.map((t) => (
-              <option key={t.id} value={t.id}>
-                {t.name}
-              </option>
-            ))}
-          </select>
-        </label>
-      ) : (
-        <p className="muted">
-          {teams.find((t) => t.id === project.teamId)?.name}
-        </p>
-      )}
-      {teamError && <p role="alert">{teamError}</p>}
       <PlanningSummary project={project} />
       <div className="metrics">
         {[
@@ -126,30 +86,7 @@ export default function ProjectOverview({
             ))}
           </div>
         </section>
-        <section className="surface">
-          <div className="section-head">
-            <h2>Équipe du projet</h2>
-            <span className="muted">{members.length} membres</span>
-          </div>
-          {members.map((p) => (
-            <div key={p.id} className="member-workload">
-              <Avatar p={p} people={people} />
-              <span>{p.name}</span>
-              <b>
-                {
-                  tasks.filter((t) => t.person === p.id && t.status !== "done")
-                    .length
-                }{" "}
-                ouvertes
-              </b>
-            </div>
-          ))}
-          {!members.length && (
-            <p className="empty">
-              Les tâches assignées feront apparaître les membres ici.
-            </p>
-          )}
-        </section>
+        <ProjectTeamsPanel teams={teams} people={people} tasks={tasks} />
       </div>
       <section className="surface project-next-deadlines">
         <div className="section-head">
