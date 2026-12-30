@@ -14,11 +14,13 @@ export default function ProjectDeadlineBadge({ project, showEmpty = false }) {
     >
       <CalendarDays size={14} aria-hidden="true" />
       {late ? "Projet en retard · " : "Échéance · "}
-      {fmt(parse(project.deadline), {
-        day: "numeric",
-        month: "short",
-        year: "numeric",
-      })}
+      <time dateTime={project.deadline}>
+        {fmt(parse(project.deadline), {
+          day: "numeric",
+          month: "short",
+          year: "numeric",
+        })}
+      </time>
     </span>
   );
 }

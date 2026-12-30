@@ -1,15 +1,14 @@
+import ProjectPageHeading from "./components/ProjectPageHeading";
 import ProjectPlanningControl from "./components/planning/ProjectPlanningControl";
 import WeeklyMeetingPage from "./pages/WeeklyMeetingPage";
 import MeetingsPage from "./pages/MeetingsPage";
 import AdminPage from "./pages/AdminPage";
-import ProjectDeadlineBadge from "./components/ProjectDeadlineBadge";
 import ProjectActions from "./components/ProjectActions";
 import SettingsDialog from "./components/SettingsDialog";
 import useInterfacePreferences from "./hooks/useInterfacePreferences";
 import PlanningPage, { ReminderBanner } from "./pages/PlanningPage";
 import SafetyPage from "./pages/SafetyPage";
 import OverdueDialog from "./components/OverdueDialog";
-import { projectStatuses } from "../shared/projects";
 import ProfilePage from "./pages/ProfilePage";
 import TaskDetailPage from "./pages/TaskDetailPage";
 import DcrDialog from "./components/DcrDialog";
@@ -186,44 +185,33 @@ export default function App({ providers, logout, switchProfile }) {
         />
         <main>
           {error && <p role="alert">{error}</p>}
-          <div className="page-head">
-            <div>
-              <div className="project-heading">
+          <div
+            className={
+              "page-head" + (project && !detailTask ? " project-page-head" : "")
+            }
+          >
+            {project && !detailTask ? (
+              <ProjectPageHeading project={project} teams={db.teams} />
+            ) : (
+              <div>
                 <h1>{title}</h1>
-                {project && !detailTask && (
-                  <span
-                    className={
-                      "pill " +
-                      (project.status === "completed"
-                        ? "done"
-                        : project.archivedAt
-                          ? "todo"
-                          : "doing")
-                    }
-                  >
-                    {projectStatuses[project.status]}
-                  </span>
-                )}
+                <p>
+                  {page === "dashboard"
+                    ? "Une vue d’ensemble de vos projets et des priorités de l’équipe."
+                    : page === "projects"
+                      ? "Retrouvez tous les projets de votre équipe."
+                      : page === "weekly"
+                        ? "Le point hebdomadaire sur les projets en cours de votre équipe."
+                        : page === "meetings"
+                          ? "Préparez le point quotidien et retrouvez les activités des jours précédents."
+                          : page === "team"
+                            ? "Les membres de votre espace de travail."
+                            : project
+                              ? project.category
+                              : "Suivez les tâches et mettez à jour leur avancement."}
+                </p>
               </div>
-              <p>
-                {page === "dashboard"
-                  ? "Une vue d’ensemble de vos projets et des priorités de l’équipe."
-                  : page === "projects"
-                    ? "Retrouvez tous les projets de votre équipe."
-                    : page === "weekly"
-                      ? "Le point hebdomadaire sur les projets en cours de votre équipe."
-                      : page === "meetings"
-                        ? "Préparez le point quotidien et retrouvez les activités des jours précédents."
-                        : page === "team"
-                          ? "Les membres de votre espace de travail."
-                          : project
-                            ? project.category
-                            : "Suivez les tâches et mettez à jour leur avancement."}
-              </p>
-              {project && !detailTask && (
-                <ProjectDeadlineBadge project={project} />
-              )}
-            </div>
+            )}
             {project && !detailTask && (
               <div className="project-header-actions">
                 <ProjectPlanningControl

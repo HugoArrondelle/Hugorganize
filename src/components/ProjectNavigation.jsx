@@ -65,10 +65,7 @@ export default function ProjectNavigation({
   return (
     <>
       <div className="project-navigation-row">
-        <nav
-          className="view-tabs project-tabs"
-          aria-label="Navigation du projet"
-        >
+        <nav className="project-tabs" aria-label="Navigation du projet">
           {[
             ["overview", "Vue d’ensemble"],
             ["recap", "Récapitulatif"],
