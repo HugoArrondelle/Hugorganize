@@ -1,3 +1,4 @@
+import ProjectsPageHeading from "./components/ProjectsPageHeading";
 import ProjectPageHeading from "./components/ProjectPageHeading";
 import ProjectPlanningControl from "./components/planning/ProjectPlanningControl";
 import WeeklyMeetingPage from "./pages/WeeklyMeetingPage";
@@ -187,11 +188,16 @@ export default function App({ providers, logout, switchProfile }) {
           {error && <p role="alert">{error}</p>}
           <div
             className={
-              "page-head" + (project && !detailTask ? " project-page-head" : "")
+              "page-head" +
+              ((project && !detailTask) || page === "projects"
+                ? " project-page-head"
+                : "")
             }
           >
             {project && !detailTask ? (
               <ProjectPageHeading project={project} teams={db.teams} />
+            ) : page === "projects" ? (
+              <ProjectsPageHeading projects={projects} />
             ) : (
               <div>
                 <h1>{title}</h1>

@@ -46,7 +46,11 @@ export default function ProjectsPage({
   return (
     <>
       <div className="project-page-toolbar">
-        <div className="view-tabs" role="group" aria-label="Statut des projets">
+        <div
+          className="project-tabs project-status-tabs"
+          role="group"
+          aria-label="Statut des projets"
+        >
           {[
             ["all", "Tous"],
             ["active", "En cours"],

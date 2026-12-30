@@ -4123,3 +4123,23 @@ tr.task-overdue > td {
 .project-team-group .member-workload b {
   white-space: nowrap;
 }
+.projects-page-meta {
+  font-size: 12px;
+  color: var(--muted);
+  gap: 8px;
+}
+.project-page-toolbar {
+  border-bottom: 1px solid var(--border);
+  align-items: flex-end;
+  margin-bottom: 24px;
+}
+.project-page-toolbar > .secondary {
+  margin-bottom: 8px;
+}
+.project-status-tabs {
+  flex: 1;
+  min-width: 0;
+}
+.project-status-tabs button[aria-pressed="true"] small {
+  color: inherit;
+}
