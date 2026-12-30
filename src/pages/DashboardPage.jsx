@@ -1,3 +1,4 @@
+import DashboardSectionHeader from "../components/DashboardSectionHeader";
 import ProjectTimeline from "../components/timeline/ProjectTimeline";
 import React from "react";
 import {
@@ -6,7 +7,6 @@ import {
   Activity,
   Clock3,
   ArrowUpRight,
-  ArrowRight,
 } from "lucide-react";
 import ProjectCard from "../components/ProjectCard";
 import TaskTable from "../components/TaskTable";
@@ -22,17 +22,6 @@ export default function DashboardPage({
   const ordered = tasks
     .filter((t) => t.status !== "done")
     .sort((a, b) => a.date.localeCompare(b.date));
-  const section = (name, link, fn) => (
-    <div className="section-head">
-      <h2>{name}</h2>
-      {link && (
-        <button className="link" onClick={fn}>
-          {link}
-          <ArrowRight size={14} />
-        </button>
-      )}
-    </div>
-  );
   return (
     <>
       <div className="metrics">
@@ -80,7 +69,11 @@ export default function DashboardPage({
           </button>
         ))}
       </div>
-      {section("Projets en cours", "Tous les projets", () => go("projects"))}
+      <DashboardSectionHeader
+        title="Projets en cours"
+        actionLabel="Tous les projets"
+        onAction={() => go("projects")}
+      />
       <div className="cards">
         {projects
           .filter(
@@ -99,9 +92,11 @@ export default function DashboardPage({
             />
           ))}
       </div>
-      {section("Tâches prioritaires", "Toutes les tâches", () =>
-        go("alltasks"),
-      )}
+      <DashboardSectionHeader
+        title="Tâches prioritaires"
+        actionLabel="Toutes les tâches"
+        onAction={() => go("alltasks")}
+      />
       <TaskTable
         rows={ordered.slice(0, 5)}
         projects={projects}

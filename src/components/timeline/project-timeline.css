@@ -1,32 +1,24 @@
 .dashboard-project-timeline {
-  margin-top: 30px;
   min-width: 0;
 }
-.timeline-heading {
+.timeline-toolbar {
   display: flex;
   justify-content: space-between;
-  align-items: flex-start;
+  align-items: center;
   gap: 16px;
   flex-wrap: wrap;
   margin-bottom: 16px;
 }
-.timeline-heading h2 {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  font-size: 19px;
-}
-.timeline-heading p {
+.timeline-toolbar p {
   font-size: 12px;
-  margin-top: 7px;
 }
-.timeline-heading label {
+.timeline-toolbar label {
   display: grid;
   gap: 6px;
   font-size: 11px;
   color: var(--muted);
 }
-.timeline-heading select {
+.timeline-toolbar select {
   font-size: 12px;
   min-width: 145px;
 }
@@ -250,9 +242,6 @@
   background: var(--danger);
 }
 @media (max-width: 600px) {
-  .timeline-heading h2 {
-    font-size: 17px;
-  }
   .timeline-canvas {
     min-width: calc(180px + var(--timeline-width));
   }

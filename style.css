@@ -4143,3 +4143,10 @@ tr.task-overdue > td {
 .project-status-tabs button[aria-pressed="true"] small {
   color: inherit;
 }
+
+.dashboard-section-header {
+  flex-wrap: wrap;
+}
+.dashboard-section-header .link {
+  flex-shrink: 0;
+}
