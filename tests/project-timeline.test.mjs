@@ -73,3 +73,34 @@ test("Les échelles de la frise couvrent chaque date, y compris les années biss
     "quarters",
   );
 });
+
+test("Les dates propres au projet priment sur les échéances des tâches", () => {
+  const rows = projectTimelineRows(
+    [
+      {
+        id: "explicit",
+        name: "Période définie",
+        startDate: "2027-01-01",
+        deadline: "2027-12-31",
+      },
+      { id: "start-only", name: "Début seul", startDate: "2028-02-29" },
+    ],
+    [
+      {
+        id: "t1",
+        project: "explicit",
+        date: "2026-01-01",
+        status: "doing",
+        details: { reviews: { 0: { date: "2028-01-01" } } },
+      },
+      { id: "t2", project: "start-only", date: "2027-06-01", status: "doing" },
+    ],
+  );
+  assert.equal(rows[0].start, "2027-01-01");
+  assert.equal(rows[0].end, "2027-12-31");
+  assert.equal(rows[0].explicitStart, true);
+  assert.equal(rows[0].explicitEnd, true);
+  assert.equal(rows[1].start, "2028-02-29");
+  assert.equal(rows[1].end, "2028-02-29");
+  assert.equal(rows[1].endKnown, false);
+});

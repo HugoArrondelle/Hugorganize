@@ -167,7 +167,7 @@ La recherche et le filtre de statut apparaissent dans Tâches et Relectures. **A
 
 La fiche tâche affiche les informations principales, le parcours de relecture et les commentaires. **Organisation et blocages** et **Historique des modifications** ont été retirés de cette vue ; les données et le journal serveur restent conservés. Les commentaires et l’historique des relectures restent repliables. La case **Plusieurs étapes**, dans la création et la modification des tâches, affiche la zone des étapes à la demande ; la décocher ne supprime pas les étapes enregistrées.
 
-Une échéance facultative peut être définie à la création d’un projet ou modifiée par un admin depuis **⋯ → Échéance du projet** (hors archives). Elle apparaît sur les cartes projet, sous le titre du projet et dans la fiche de ses tâches. Cette date reste indépendante des échéances des tâches et des relectures. Une date dépassée est mise en évidence pour un projet actif, sans changer automatiquement son statut. Le champ peut être vidé pour retirer l’échéance. Lors d’une copie ou de l’utilisation d’un modèle de projet, elle suit le même décalage que les tâches.
+Une échéance facultative peut être définie à la création d’un projet ou modifiée par un admin depuis **⋯ → Dates du projet** (hors archives). Elle apparaît sur les cartes projet, sous le titre du projet et dans la fiche de ses tâches. Cette date reste indépendante des échéances des tâches et des relectures. Une date dépassée est mise en évidence pour un projet actif, sans changer automatiquement son statut. Le champ peut être vidé pour retirer l’échéance. Lors d’une copie ou de l’utilisation d’un modèle de projet, elle suit le même décalage que les tâches.
 
 
 ## Catégories, progression et alertes projet
@@ -251,6 +251,13 @@ La vue d’ensemble affiche **Équipes et participants** : toutes les équipes d
 
 Tout en bas du tableau de bord, **Planning des projets en cours** présente tous les projets actifs accessibles au profil, sans limite aux trois premières cartes. Les projets terminés et archivés sont exclus. Chaque ligne reprend la couleur du projet, sa catégorie et les personnes assignées. Un clic sur le nom, la barre ou le repère d’échéance ouvre le projet.
 
-L’application ne disposant pas d’une date de début de travail pour chaque projet, la barre représente la **période couverte par les échéances renseignées** : première et dernière dates du projet, des tâches, des étapes et des relectures. Elle ne constitue pas une durée réelle du projet. Un losange repère l’échéance propre au projet ; il devient rouge si cette date est dépassée. Un projet ayant une seule date est représenté par un jalon court ; sans date, il reste visible avec **Dates à renseigner**.
+Lorsque le projet possède une date de début et une échéance, la barre représente cette **période du projet**. Une date manquante est estimée à partir des échéances des tâches, étapes et relectures ; le libellé **Début à renseigner** ou **Fin à renseigner** indique les dates encore manquantes. Un losange repère l’échéance propre au projet ; il devient rouge si cette date est dépassée. Un projet ayant une seule date exploitable est représenté par un jalon court ; sans date, il reste visible avec **Dates à renseigner**.
 
 L’échelle automatique choisit les mois, trimestres ou années selon la plage couverte. Le sélecteur permet de changer de niveau de détail. Les noms restent visibles lors du défilement horizontal et une ligne orange indique aujourd’hui lorsque cette date se trouve dans la période affichée. Les modifications d’échéances, y compris les décalages de planning, sont reprises lors du rafraîchissement des données.
+
+
+## Date de début du projet
+
+Un admin peut définir une **Date de début du projet** facultative à la création, puis modifier ou retirer le début et la fin depuis **⋯ → Dates du projet** (hors archives). Le début apparaît dans l’en-tête du projet et sert de point de départ à sa barre sur le planning du tableau de bord. Lorsqu’une fin est également définie, elle doit être postérieure ou égale au début. Les dates des tâches restent indépendantes et ne sont pas modifiées par ce formulaire.
+
+Ces dates sont conservées dans SQLite et dans les sauvegardes. Une copie ou un modèle de projet possédant un début est recalé sur ce début : la date de départ choisie devient le début du nouveau projet et les autres dates gardent leur décalage en jours. Les anciennes copies sans début explicite gardent leur recalage sur la première échéance. Le décalage de planning existant agit sur l’échéance du projet sélectionnée ; il conserve le début et refuse de placer la fin avant ce début.

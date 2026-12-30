@@ -96,6 +96,10 @@ app.post("/api/projects", (req, res) => {
         b.warningDays < 0 ||
         b.warningDays > 365)) ||
     (b.deadline !== undefined && b.deadline !== "" && !dateValid(b.deadline)) ||
+    (b.startDate !== undefined &&
+      b.startDate !== "" &&
+      !dateValid(b.startDate)) ||
+    (b.startDate && b.deadline && b.startDate > b.deadline) ||
     !Object.hasOwn(projectColors, b.color) ||
     !findItem("teams", b.teamId)
   )
@@ -108,6 +112,7 @@ app.post("/api/projects", (req, res) => {
     category: findCategory(b.category).name,
     warningDays: b.warningDays ?? 3,
     deadline: b.deadline || "",
+    startDate: b.startDate || "",
     color: b.color,
     teamId: b.teamId,
   };

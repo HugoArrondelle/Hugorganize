@@ -238,15 +238,23 @@ router.post("/api/backup/restore", requireAdmin, (req, res) => {
     });
     const has = (kind, id) =>
       parsed.some((r) => r.kind === kind && r.id === id);
+    const validProjectDates = (p) =>
+      (!p.startDate || dateValid(p.startDate)) &&
+      (!p.startDate || !p.deadline || p.startDate <= p.deadline);
     for (const row of data.tables.trash)
       for (const record of JSON.parse(row.data).records || [])
-        if (record.kind === "projects" && !validPlanningHistory(record.item))
+        if (
+          record.kind === "projects" &&
+          (!validPlanningHistory(record.item) ||
+            !validProjectDates(record.item))
+        )
           throw Error();
     for (const item of parsed) {
       if (
         item.kind === "templates" &&
         item.project &&
-        !validPlanningHistory(item.project)
+        (!validPlanningHistory(item.project) ||
+          !validProjectDates(item.project))
       )
         throw Error();
       if (item.kind === "projects" && !validPlanningHistory(item))
@@ -377,7 +385,11 @@ router.post("/api/backup/restore", requireAdmin, (req, res) => {
             (!Number.isInteger(item.warningDays) ||
               item.warningDays < 0 ||
               item.warningDays > 365)) ||
-          (item.deadline && !dateValid(item.deadline)))
+          (item.deadline && !dateValid(item.deadline)) ||
+          (item.startDate !== undefined &&
+            item.startDate !== "" &&
+            !dateValid(item.startDate)) ||
+          (item.startDate && item.deadline && item.startDate > item.deadline))
       )
         throw Error();
       if (

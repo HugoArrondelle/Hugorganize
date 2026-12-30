@@ -16,10 +16,26 @@ export function projectTimelineRows(projects, tasks) {
         ]
           .filter(planningDateValid)
           .sort();
+      const explicitStart = planningDateValid(project.startDate)
+        ? project.startDate
+        : null;
+      const explicitEnd = planningDateValid(project.deadline)
+        ? project.deadline
+        : null;
+      const start = explicitStart || dates[0] || null;
+      const end =
+        explicitEnd ||
+        [dates.at(-1), start].filter(Boolean).sort().at(-1) ||
+        null;
       return {
         project,
-        start: dates[0] || null,
-        end: dates.at(-1) || null,
+        start,
+        end,
+        explicitStart: Boolean(explicitStart),
+        explicitEnd: Boolean(explicitEnd),
+        endKnown: Boolean(
+          explicitEnd || (dates.at(-1) && dates.at(-1) >= start),
+        ),
         deadline: planningDateValid(project.deadline) ? project.deadline : null,
         progress: projectProgress(items),
         people: [...new Set(items.map((t) => t.person).filter(Boolean))],

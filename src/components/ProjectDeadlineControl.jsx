@@ -5,6 +5,8 @@ import { ModalFrame } from "./DcrDialog";
 export default function ProjectDeadlineControl({ project, me, refresh }) {
   const [open, setOpen] = useState(false),
     [deadline, setDeadline] = useState(""),
+    [startDate, setStartDate] = useState(""),
+    [previousStart, setPreviousStart] = useState(""),
     [previous, setPrevious] = useState(""),
     [busy, setBusy] = useState(false),
     [error, setError] = useState("");
@@ -17,7 +19,12 @@ export default function ProjectDeadlineControl({ project, me, refresh }) {
     try {
       await accountRequest(
         "projects/" + project.id + "/deadline",
-        { deadline, previousDeadline: previous },
+        {
+          deadline,
+          startDate,
+          previousStartDate: previousStart,
+          previousDeadline: previous,
+        },
         "PUT",
       );
       await refresh();
@@ -34,32 +41,47 @@ export default function ProjectDeadlineControl({ project, me, refresh }) {
         className="secondary"
         onClick={() => {
           setDeadline(project.deadline || "");
+          setStartDate(project.startDate || "");
+          setPreviousStart(project.startDate || "");
           setPrevious(project.deadline || "");
           setError("");
           setOpen(true);
         }}
       >
         <CalendarDays size={16} />
-        Échéance du projet
+        Dates du projet
       </button>
       {open && (
         <ModalFrame
-          title="Échéance du projet"
+          title="Dates du projet"
           close={() => !busy && setOpen(false)}
         >
           <form onSubmit={submit}>
+            <label>
+              Date de début du projet
+              <input
+                type="date"
+                aria-label="Date de début du projet"
+                value={startDate}
+                max={deadline || undefined}
+                disabled={busy}
+                onChange={(e) => setStartDate(e.target.value)}
+              />
+            </label>
             <label>
               Date de fin prévue
               <input
                 type="date"
                 value={deadline}
+                min={startDate || undefined}
                 disabled={busy}
                 onChange={(e) => setDeadline(e.target.value)}
               />
             </label>
             <p className="muted">
-              Cette échéance est indépendante de celles des tâches. Laissez le
-              champ vide pour la retirer.
+              Ces dates définissent la période du projet dans le planning. Elles
+              sont indépendantes des échéances des tâches. Un champ vide retire
+              la date correspondante.
             </p>
             {error && <p role="alert">{error}</p>}
             <div className="delete-actions">

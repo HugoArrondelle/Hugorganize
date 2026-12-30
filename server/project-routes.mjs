@@ -55,16 +55,29 @@ router.put("/api/projects/:id/deadline", requireAdmin, (req, res) => {
       .status(409)
       .json({ error: "Restaurez le projet avant de modifier son échéance." });
   const b = req.body || {};
-  if (b.deadline !== "" && !dateValid(b.deadline))
-    return res.status(400).json({ error: "Échéance du projet invalide." });
+  const startDate =
+    b.startDate === undefined ? project.startDate || "" : b.startDate;
   if (
-    b.previousDeadline !== undefined &&
-    b.previousDeadline !== (project.deadline || "")
+    (b.deadline !== "" && !dateValid(b.deadline)) ||
+    (startDate !== "" && !dateValid(startDate)) ||
+    (startDate && b.deadline && startDate > b.deadline)
+  )
+    return res
+      .status(400)
+      .json({
+        error:
+          "Vérifiez les dates : le début doit précéder ou être égal à l’échéance du projet.",
+      });
+  if (
+    (b.previousDeadline !== undefined &&
+      b.previousDeadline !== (project.deadline || "")) ||
+    (b.previousStartDate !== undefined &&
+      b.previousStartDate !== (project.startDate || ""))
   )
     return res.status(409).json({
       error: "L’échéance a changé. Fermez puis rouvrez ce formulaire.",
     });
-  const next = { ...project, deadline: b.deadline };
+  const next = { ...project, deadline: b.deadline, startDate };
   saveItem("projects", next);
   res.json(next);
 });
@@ -173,7 +186,8 @@ router.post("/api/projects/:id/copy", requireAdmin, (req, res) => {
       .status(400)
       .json({ error: "Vérifiez le nom, l’équipe et la date de départ." });
   const items = list("tasks").filter((t) => t.project === source.id);
-  const first = items.map((t) => t.date).sort()[0] || b.startDate;
+  const first =
+    source.startDate || items.map((t) => t.date).sort()[0] || b.startDate;
   const offset = Date.parse(b.startDate) - Date.parse(first);
   function shift(date) {
     return new Date(Date.parse(date) + offset).toISOString().slice(0, 10);
@@ -186,6 +200,7 @@ router.post("/api/projects/:id/copy", requireAdmin, (req, res) => {
     color: source.color,
     teamId: b.teamId,
     deadline: source.deadline ? shift(source.deadline) : "",
+    startDate: source.startDate ? shift(source.startDate) : "",
   };
   const isDcr = (t) => Boolean(t.dcrId || (t.dcr && !t.reviewCycle));
   const dcrId = "dcr-" + project.id;

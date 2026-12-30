@@ -95,8 +95,9 @@ export default function CopyProjectControl({
               />
             </label>
             <p className="muted">
-              Les échéances gardent leur espacement. Toutes les tâches, étapes
-              et relectures repartent à faire.
+              Les dates gardent leur espacement à partir du début du projet, ou
+              de la première échéance si aucun début n’est défini. Les tâches,
+              étapes et relectures repartent à faire.
             </p>
             <label className="check-label">
               <input

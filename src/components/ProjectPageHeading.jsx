@@ -1,6 +1,7 @@
 import React from "react";
 import { Folder } from "lucide-react";
 import ProjectDeadlineBadge from "./ProjectDeadlineBadge";
+import { parse } from "../tasks";
 import { projectStatuses } from "../../shared/projects";
 export default function ProjectPageHeading({ project, teams }) {
   const team = teams.find((t) => t.id === project.teamId);
@@ -30,6 +31,18 @@ export default function ProjectPageHeading({ project, teams }) {
         >
           {projectStatuses[project.status]}
         </span>
+        {project.startDate && (
+          <span className="project-deadline project-start-date">
+            Début ·{" "}
+            <time dateTime={project.startDate}>
+              {parse(project.startDate).toLocaleDateString("fr-FR", {
+                day: "numeric",
+                month: "short",
+                year: "numeric",
+              })}
+            </time>
+          </span>
+        )}
         <ProjectDeadlineBadge project={project} />
       </div>
     </div>

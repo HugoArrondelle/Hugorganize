@@ -89,7 +89,9 @@ router.post("/api/templates/:id/apply", requireAdmin, (req, res) => {
       list("tasks").some((t) => t.project === project.id && t.dcrId))
   )
     return res.status(409).json({ error: "Ce projet possède déjà une DCR." });
-  const first = template.tasks.map((t) => t.date).sort()[0],
+  const first =
+      (template.kind === "project" && template.project?.startDate) ||
+      template.tasks.map((t) => t.date).sort()[0],
     offset = Date.parse(b.date) - Date.parse(first),
     ids = new Map(template.tasks.map((t) => [t.id, randomUUID()]));
   const shift = (date) =>
@@ -98,6 +100,7 @@ router.post("/api/templates/:id/apply", requireAdmin, (req, res) => {
   transaction(() => {
     if (template.kind === "project") {
       if (project.deadline) project.deadline = shift(project.deadline);
+      if (project.startDate) project.startDate = shift(project.startDate);
       delete project.archivedAt;
       delete project.archivedBy;
       delete project.status;

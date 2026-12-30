@@ -141,10 +141,21 @@ export default function WorkspaceDialog({
                   </select>
                 </label>
                 <label>
+                  Date de début du projet (facultative)
+                  <input
+                    type="date"
+                    aria-label="Date de début du projet"
+                    value={form.startDate || ""}
+                    max={form.deadline || undefined}
+                    onChange={(event) => field("startDate", event.target.value)}
+                  />
+                </label>
+                <label>
                   Échéance du projet (facultative)
                   <input
                     type="date"
                     value={form.deadline || ""}
+                    min={form.startDate || undefined}
                     onChange={(event) => field("deadline", event.target.value)}
                   />
                 </label>

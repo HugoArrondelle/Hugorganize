@@ -20,7 +20,17 @@ export function planningChanges(project, tasks, days, scope) {
       throw Error("Le décalage produit une date hors des limites autorisées.");
     changes.push({ kind, name, before, after, ...extra });
   }
-  if (scope.project) add("project", "Échéance du projet", project.deadline);
+  if (scope.project) {
+    if (
+      project.startDate &&
+      project.deadline &&
+      shiftPlanningDate(project.deadline, days) < project.startDate
+    )
+      throw Error(
+        "La nouvelle échéance précède le début du projet. Modifiez les dates du projet avant de confirmer.",
+      );
+    add("project", "Échéance du projet", project.deadline);
+  }
   for (const task of tasks) {
     if (task.project !== project.id || task.status === "done") continue;
     if (scope.tasks) {
@@ -51,6 +61,7 @@ export function planningChanges(project, tasks, days, scope) {
 }
 export const planningExpected = (project, tasks) => ({
   deadline: project.deadline || "",
+  startDate: project.startDate || "",
   revision: project.planningRevision || 0,
   tasks: tasks
     .filter((t) => t.project === project.id)

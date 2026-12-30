@@ -28,26 +28,23 @@ router.post("/api/projects/:id/planning-shifts", requireAdmin, (req, res) => {
     !b.scope ||
     ["project", "tasks", "reviews"].some((k) => typeof b.scope[k] !== "boolean")
   )
-    return res
-      .status(400)
-      .json({
-        error:
-          "Indiquez un décalage de 1 à 365 jours, un motif et les échéances concernées.",
-      });
+    return res.status(400).json({
+      error:
+        "Indiquez un décalage de 1 à 365 jours, un motif et les échéances concernées.",
+    });
   const tasks = list("tasks").filter((t) => t.project === project.id),
     expected = planningExpected(project, tasks);
   if (
     !b.expected ||
     b.expected.deadline !== expected.deadline ||
+    (b.expected.startDate || "") !== expected.startDate ||
     b.expected.revision !== expected.revision ||
     JSON.stringify(b.expected.tasks) !== JSON.stringify(expected.tasks)
   )
-    return res
-      .status(409)
-      .json({
-        error:
-          "Le planning ou une tâche a changé. Rechargez l’aperçu avant de confirmer.",
-      });
+    return res.status(409).json({
+      error:
+        "Le planning ou une tâche a changé. Rechargez l’aperçu avant de confirmer.",
+    });
   let changes;
   try {
     changes = planningChanges(project, tasks, b.days, b.scope);

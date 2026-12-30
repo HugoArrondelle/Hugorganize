@@ -58,13 +58,13 @@ export default function ProjectTimeline({ projects, tasks, people, go }) {
       ) : (
         <>
           <p className="timeline-explanation muted">
-            Chaque barre va de la première à la dernière échéance renseignée :
-            projet, tâches, étapes et relectures.
+            Les barres suivent les dates de début et de fin des projets. Une
+            date manquante est estimée à partir des échéances disponibles.
           </p>
           <div className="timeline-legend">
             <span>
               <i className="timeline-key-bar" />
-              Période couverte par les échéances
+              Période du projet
             </span>
             <span>
               <i className="timeline-key-diamond" />
@@ -130,10 +130,16 @@ export default function ProjectTimeline({ projects, tasks, people, go }) {
                   late = Boolean(row.deadline && row.deadline < today),
                   description =
                     project.name +
-                    " · Première échéance : " +
+                    (row.explicitStart
+                      ? " · Début du projet : "
+                      : " · Première échéance (début non défini) : ") +
                     dateLabel(row.start) +
-                    " · Dernière échéance : " +
-                    dateLabel(row.end) +
+                    (row.explicitEnd
+                      ? " · Fin prévue : " + dateLabel(row.end)
+                      : row.endKnown
+                        ? " · Dernière échéance disponible : " +
+                          dateLabel(row.end)
+                        : " · Fin à renseigner") +
                     " · Échéance projet : " +
                     dateLabel(row.deadline) +
                     " · Progression : " +
@@ -168,6 +174,13 @@ export default function ProjectTimeline({ projects, tasks, people, go }) {
                           )}
                         </div>
                       </div>
+                      {row.start && (!row.explicitStart || !row.endKnown) && (
+                        <small className="timeline-estimated-label">
+                          {!row.explicitStart
+                            ? "Début à renseigner"
+                            : "Fin à renseigner"}
+                        </small>
+                      )}
                       {late && (
                         <small className="timeline-late-label">
                           Échéance projet dépassée
