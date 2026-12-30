@@ -191,7 +191,8 @@ export default function App({ providers, logout, switchProfile }) {
               "page-head" +
               ((project && !detailTask) || page === "projects"
                 ? " project-page-head"
-                : "")
+                : "") +
+              (page === "weekly" ? " weekly-page-head" : "")
             }
           >
             {project && !detailTask ? (

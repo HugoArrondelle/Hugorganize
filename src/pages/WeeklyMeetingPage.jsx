@@ -1,12 +1,22 @@
-import "./meeting-accents.css";
+import "./weekly-meeting.css";
 import { categoryAccent } from "../../shared/category-colors";
-import CategoryLabel from "../components/meetings/CategoryLabel";
 import React, { useEffect, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight, Save, ArrowUpRight } from "lucide-react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  Save,
+  FolderOpen,
+  CalendarDays,
+  TriangleAlert,
+  ScanEye,
+  Palmtree,
+  Check,
+} from "lucide-react";
 import { accountRequest } from "../api";
-import { key, parse, statuses } from "../tasks";
+import { key, parse } from "../tasks";
 import { groupProjects } from "../../shared/projects";
 import LeavePlanner from "../components/meetings/LeavePlanner";
+import WeeklyProjectRow from "../components/meetings/WeeklyProjectRow";
 const monday = (value) => {
   const date = parse(value);
   date.setDate(date.getDate() - ((date.getDay() + 6) % 7));
@@ -27,7 +37,8 @@ export default function WeeklyMeetingPage({
     [busy, setBusy] = useState(false),
     [loading, setLoading] = useState(true),
     [error, setError] = useState(""),
-    [message, setMessage] = useState("");
+    [message, setMessage] = useState(""),
+    [view, setView] = useState("projects");
   const request = useRef(0);
   const admin = me.role === "admin";
   useEffect(() => {
@@ -97,10 +108,12 @@ export default function WeeklyMeetingPage({
         Rejoignez une équipe pour consulter les réunions V1.
       </p>
     );
+  const lateCount = projects.reduce((n, p) => n + p.late, 0),
+    reviewCount = projects.reduce((n, p) => n + p.review, 0);
   return (
-    <div className="weekly-page">
-      <div className="meeting-toolbar">
-        <label>
+    <div className="weekly-page weekly-v2">
+      <div className="v1-controls">
+        <label className="v1-team-field">
           Équipe
           <select
             aria-label="Équipe de la réunion V1"
@@ -115,185 +128,215 @@ export default function WeeklyMeetingPage({
             ))}
           </select>
         </label>
-        <button
-          className="secondary"
-          aria-label="Semaine précédente"
-          disabled={busy}
-          onClick={() => step(-1)}
-        >
-          <ChevronLeft size={17} />
-        </button>
-        <label>
-          Semaine du lundi
-          <input
-            type="date"
-            aria-label="Semaine de la réunion V1"
-            value={week}
+        <div className="v1-period">
+          <div className="v1-period-nav">
+            <button
+              aria-label="Semaine précédente"
+              disabled={busy}
+              onClick={() => step(-1)}
+            >
+              <ChevronLeft size={17} />
+            </button>
+            <div>
+              <span>Point hebdomadaire</span>
+              <b>
+                {parse(week).toLocaleDateString("fr-FR", {
+                  day: "numeric",
+                  month: "short",
+                  year: "numeric",
+                })}{" "}
+                <span className="v1-period-dash">—</span>{" "}
+                {end.toLocaleDateString("fr-FR", {
+                  day: "numeric",
+                  month: "short",
+                  year: "numeric",
+                })}
+              </b>
+            </div>
+            <button
+              aria-label="Semaine suivante"
+              disabled={busy}
+              onClick={() => step(1)}
+            >
+              <ChevronRight size={17} />
+            </button>
+          </div>
+          <label className="v1-week-picker">
+            <CalendarDays size={13} />
+            Choisir une date
+            <input
+              aria-label="Semaine de la réunion V1"
+              type="date"
+              value={week}
+              disabled={busy}
+              onChange={(e) => changeWeek(e.target.value)}
+            />
+          </label>
+        </div>
+        <div className="v1-period-actions">
+          <button
+            className="secondary"
             disabled={busy}
-            onChange={(e) => changeWeek(e.target.value)}
-          />
-        </label>
-        <button
-          className="secondary"
-          aria-label="Semaine suivante"
-          disabled={busy}
-          onClick={() => step(1)}
-        >
-          <ChevronRight size={17} />
-        </button>
-        <button
-          className="secondary"
-          disabled={busy}
-          onClick={() => changeWeek(key(new Date()))}
-        >
-          Cette semaine
-        </button>
-        <label>
-          Semaines enregistrées
+            onClick={() => changeWeek(key(new Date()))}
+          >
+            Cette semaine
+          </button>
           <select
             aria-label="Semaines enregistrées"
             disabled={busy}
             value={weeks.includes(week) ? week : ""}
             onChange={(e) => changeWeek(e.target.value)}
           >
-            <option value="">Choisir une semaine…</option>
+            <option value="">Historique des semaines</option>
             {weeks.map((w) => (
               <option key={w} value={w}>
                 Semaine du {parse(w).toLocaleDateString("fr-FR")}
               </option>
             ))}
           </select>
-        </label>
-      </div>
-      <section className="surface feature-section weekly-overview">
-        <div className="meeting-entry-head">
-          <h2>
-            Point hebdomadaire · {parse(week).toLocaleDateString("fr-FR")} au{" "}
-            {end.toLocaleDateString("fr-FR")}
-          </h2>
-          {admin && !loading && (
-            <button
-              className="primary"
-              disabled={busy || Boolean(error)}
-              onClick={save}
-            >
-              <Save size={16} />
-              {busy ? "Enregistrement…" : "Enregistrer le résumé"}
-            </button>
-          )}
         </div>
-        <p className="muted">
-          {meeting
-            ? "État des projets conservé lors de l’enregistrement du " +
-              new Date(meeting.updatedAt).toLocaleString("fr-FR")
-            : "Préparation avec l’état actuel des projets en cours de l’équipe. Enregistrer capture leur état pour cette semaine."}
-        </p>
-        {error && <p role="alert">{error}</p>}
-        {message && <p role="status">{message}</p>}
-        {loading ? (
-          <p>Chargement…</p>
-        ) : (
-          <div className="weekly-metrics">
-            <span>
-              <b>{projects.length}</b> projets en cours
-            </span>
-            <span>
-              <b>{projects.reduce((n, p) => n + p.late, 0)}</b> tâches en retard
-            </span>
-            <span>
-              <b>{projects.reduce((n, p) => n + p.review, 0)}</b> relectures
-            </span>
+      </div>
+      <div className="v1-summary-strip">
+        <div className="v1-summary-item">
+          <span className="v1-summary-icon">
+            <FolderOpen size={18} />
+          </span>
+          <div>
+            <b>{projects.length}</b>
+            <span>Projets en cours</span>
           </div>
-        )}
-      </section>
-      <LeavePlanner
-        key={team}
-        team={team}
-        people={people}
-        me={me}
-        initialYear={parse(week).getFullYear()}
-      />
-      {!loading &&
-        groupProjects(projects).map((group) => (
-          <section
-            className="weekly-category"
-            key={group.category}
-            style={{
-              "--category-accent": categoryAccent(group.category, categories),
-            }}
+        </div>
+        <div
+          className={"v1-summary-item" + (lateCount ? " v1-summary-alert" : "")}
+        >
+          <span className="v1-summary-icon">
+            <TriangleAlert size={18} />
+          </span>
+          <div>
+            <b>{lateCount}</b>
+            <span>Tâches en retard</span>
+          </div>
+        </div>
+        <div className="v1-summary-item">
+          <span className="v1-summary-icon">
+            <ScanEye size={18} />
+          </span>
+          <div>
+            <b>{reviewCount}</b>
+            <span>En relecture</span>
+          </div>
+        </div>
+      </div>
+      <div className="v1-view-row">
+        <nav
+          className="project-tabs v1-view-tabs"
+          aria-label="Vues de la réunion V1"
+        >
+          <button
+            aria-pressed={view === "projects"}
+            onClick={() => setView("projects")}
           >
-            <h2>
-              {group.category}{" "}
-              <small className="muted">
-                {group.projects.length} projet
-                {group.projects.length > 1 ? "s" : ""}
-              </small>
-            </h2>
-            <div className="weekly-project-grid">
-              {group.projects.map((project) => (
-                <article
-                  className="surface feature-section weekly-project"
-                  key={project.id}
-                >
-                  <div className="meeting-entry-head">
-                    <div>
-                      <CategoryLabel
-                        category={project.category}
-                        categories={categories}
-                      />
-                      <h3>{project.name}</h3>
-                    </div>
-                    <button
-                      className="link"
-                      disabled={busy}
-                      onClick={() => go(project.id)}
-                    >
-                      Ouvrir le projet
-                      <ArrowUpRight size={15} />
-                    </button>
-                  </div>
-                  <p>
-                    Progression : <b>{project.progress} %</b> · {project.done}/
-                    {project.total} tâches closes · {project.review} en
-                    relecture
-                  </p>
-                  {project.deadline && (
-                    <p>
-                      Échéance projet :{" "}
-                      {parse(project.deadline).toLocaleDateString("fr-FR")}
-                    </p>
-                  )}
-                  {project.late > 0 && (
-                    <p className="weekly-alert">
-                      {project.late} tâche{project.late > 1 ? "s" : ""} en
-                      retard
-                    </p>
-                  )}
-                  <details>
-                    <summary>Tâches ouvertes ({project.tasks.length})</summary>
-                    {!project.tasks.length ? (
-                      <p>Aucune tâche pour le moment.</p>
-                    ) : (
-                      <ul>
-                        {project.tasks.map((task) => (
-                          <li key={task.id}>
-                            <b>{task.name}</b> · {task.person} ·{" "}
-                            {statuses[task.status]} ·{" "}
-                            {parse(task.date).toLocaleDateString("fr-FR")}
-                            {task.late && " · En retard"}
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                  </details>
-                </article>
-              ))}
-            </div>
-          </section>
-        ))}
-      {!loading && !error && !projects.length && (
-        <p className="empty">Aucun projet en cours pour cette équipe.</p>
-      )}
+            Projets <small>{projects.length}</small>
+          </button>
+          <button
+            aria-pressed={view === "leave"}
+            onClick={() => setView("leave")}
+          >
+            <Palmtree size={15} />
+            Congés de l’équipe
+          </button>
+        </nav>
+        {admin && view === "projects" && (
+          <button
+            className="primary v1-save"
+            disabled={busy || loading || Boolean(error)}
+            onClick={save}
+          >
+            <Save size={15} />
+            {busy ? "Enregistrement…" : "Enregistrer le résumé"}
+          </button>
+        )}
+      </div>
+      <div hidden={view !== "projects"}>
+        <div className="v1-snapshot-status">
+          {meeting ? (
+            <>
+              <Check size={13} />
+              <span>
+                Résumé enregistré le{" "}
+                {new Date(meeting.updatedAt).toLocaleString("fr-FR")} ·{" "}
+                {meeting.updatedBy}
+              </span>
+            </>
+          ) : (
+            <>
+              <span className="v1-status-dot" />
+              <span>Préparation · situation actuelle de l’équipe</span>
+            </>
+          )}
+          <span className="v1-snapshot-help">
+            {meeting
+              ? "État conservé pour cette semaine"
+              : "L’enregistrement conservera cet état pour la semaine."}
+          </span>
+        </div>
+        {error && (
+          <p role="alert" className="v1-feedback">
+            {error}
+          </p>
+        )}
+        {message && (
+          <p role="status" className="v1-feedback">
+            {message}
+          </p>
+        )}
+        {loading ? (
+          <p className="empty">Chargement des projets…</p>
+        ) : (
+          groupProjects(projects).map((group) => (
+            <section
+              className="v1-category"
+              key={group.category}
+              style={{
+                "--category-accent": categoryAccent(group.category, categories),
+              }}
+            >
+              <div className="v1-category-heading">
+                <h2>
+                  <i />
+                  {group.category}
+                </h2>
+                <span>
+                  {group.projects.length} projet
+                  {group.projects.length > 1 ? "s" : ""}
+                </span>
+              </div>
+              <div className="v1-project-list">
+                {group.projects.map((project) => (
+                  <WeeklyProjectRow
+                    key={project.id}
+                    project={project}
+                    busy={busy}
+                    go={go}
+                  />
+                ))}
+              </div>
+            </section>
+          ))
+        )}
+        {!loading && !error && !projects.length && (
+          <p className="empty">Aucun projet en cours pour cette équipe.</p>
+        )}
+      </div>
+      <div hidden={view !== "leave"}>
+        <LeavePlanner
+          key={team}
+          team={team}
+          people={people}
+          me={me}
+          initialYear={parse(week).getFullYear()}
+        />
+      </div>
     </div>
   );
 }
