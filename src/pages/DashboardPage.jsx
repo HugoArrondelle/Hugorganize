@@ -1,3 +1,4 @@
+import ProjectTimeline from "../components/timeline/ProjectTimeline";
 import React from "react";
 import {
   FolderOpen,
@@ -106,6 +107,12 @@ export default function DashboardPage({
         projects={projects}
         people={people}
         edit={edit}
+      />
+      <ProjectTimeline
+        projects={projects}
+        tasks={tasks}
+        people={people}
+        go={go}
       />
     </>
   );

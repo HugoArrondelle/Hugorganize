@@ -245,3 +245,12 @@ L’historique est conservé dans SQLite, les sauvegardes/restaurations et la co
 ## Équipes dans la vue d’ensemble du projet
 
 La vue d’ensemble affiche **Équipes et participants** : toutes les équipes disponibles pour le profil sont présentées, y compris celles sans personne assignée au projet. Les personnes assignées aux tâches sont regroupées par équipe avec leur nombre de tâches ouvertes ; une personne appartenant à plusieurs équipes apparaît dans chacune. Les participants sans équipe disposent d’un groupe distinct. Le sélecteur d’affectation du projet a été retiré de cette vue. Cet affichage ne modifie ni l’équipe de rattachement enregistrée ni les droits d’accès et d’assignation.
+
+
+## Planning multi-projets du tableau de bord
+
+Tout en bas du tableau de bord, **Planning des projets en cours** présente tous les projets actifs accessibles au profil, sans limite aux trois premières cartes. Les projets terminés et archivés sont exclus. Chaque ligne reprend la couleur du projet, sa catégorie et les personnes assignées. Un clic sur le nom, la barre ou le repère d’échéance ouvre le projet.
+
+L’application ne disposant pas d’une date de début de travail pour chaque projet, la barre représente la **période couverte par les échéances renseignées** : première et dernière dates du projet, des tâches, des étapes et des relectures. Elle ne constitue pas une durée réelle du projet. Un losange repère l’échéance propre au projet ; il devient rouge si cette date est dépassée. Un projet ayant une seule date est représenté par un jalon court ; sans date, il reste visible avec **Dates à renseigner**.
+
+L’échelle automatique choisit les mois, trimestres ou années selon la plage couverte. Le sélecteur permet de changer de niveau de détail. Les noms restent visibles lors du défilement horizontal et une ligne orange indique aujourd’hui lorsque cette date se trouve dans la période affichée. Les modifications d’échéances, y compris les décalages de planning, sont reprises lors du rafraîchissement des données.
