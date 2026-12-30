@@ -1,3 +1,4 @@
+import WeeklyMeetingPage from "./pages/WeeklyMeetingPage";
 import MeetingsPage from "./pages/MeetingsPage";
 import AdminPage from "./pages/AdminPage";
 import ProjectDeadlineBadge from "./components/ProjectDeadlineBadge";
@@ -208,13 +209,15 @@ export default function App({ providers, logout, switchProfile }) {
                   ? "Une vue d’ensemble de vos projets et des priorités de l’équipe."
                   : page === "projects"
                     ? "Retrouvez tous les projets de votre équipe."
-                    : page === "meetings"
-                      ? "Préparez le point quotidien et retrouvez les activités des jours précédents."
-                      : page === "team"
-                        ? "Les membres de votre espace de travail."
-                        : project
-                          ? project.category
-                          : "Suivez les tâches et mettez à jour leur avancement."}
+                    : page === "weekly"
+                      ? "Le point hebdomadaire sur les projets en cours de votre équipe."
+                      : page === "meetings"
+                        ? "Préparez le point quotidien et retrouvez les activités des jours précédents."
+                        : page === "team"
+                          ? "Les membres de votre espace de travail."
+                          : project
+                            ? project.category
+                            : "Suivez les tâches et mettez à jour leur avancement."}
               </p>
               {project && !detailTask && (
                 <ProjectDeadlineBadge project={project} />
@@ -237,6 +240,7 @@ export default function App({ providers, logout, switchProfile }) {
               page !== "safety" &&
               page !== "admin" &&
               page !== "meetings" &&
+              page !== "weekly" &&
               !page.startsWith("planning") &&
               page !== "team" &&
               !project?.archivedAt &&
@@ -304,8 +308,10 @@ export default function App({ providers, logout, switchProfile }) {
               go={go}
               initialTab={page === "planning/alerts" ? "alerts" : "search"}
             />
+          ) : page === "weekly" ? (
+            <WeeklyMeetingPage key={me.id} {...db} go={go} />
           ) : page === "meetings" ? (
-            <MeetingsPage key={me.id} {...db} go={go} />
+            <MeetingsPage key={me.id} {...db} go={go} refresh={refresh} />
           ) : page === "admin" ? (
             <AdminPage
               me={me}

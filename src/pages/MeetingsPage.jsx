@@ -16,6 +16,7 @@ export default function MeetingsPage({
   projects,
   me,
   go,
+  refresh,
 }) {
   const [team, setTeam] = useState(teams[0]?.id || ""),
     [date, setDate] = useState(key(new Date())),
@@ -161,7 +162,29 @@ export default function MeetingsPage({
       });
     }
   }
-  participants.sort((a, b) => a.name.localeCompare(b.name, "fr"));
+  participants.sort(
+    (a, b) =>
+      Number(Boolean(a.vacation)) - Number(Boolean(b.vacation)) ||
+      Number(entries.some((r) => r.person === b.id)) -
+        Number(entries.some((r) => r.person === a.id)) ||
+      a.name.localeCompare(b.name, "fr"),
+  );
+  async function toggleVacation(person) {
+    setBusy(true);
+    setError("");
+    try {
+      await accountRequest(
+        "people/" + encodeURIComponent(person.id) + "/vacation",
+        { vacation: !person.vacation, previous: Boolean(person.vacation) },
+        "PUT",
+      );
+      await refresh();
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setBusy(false);
+    }
+  }
   const available = tasks.filter((t) =>
     projects.some(
       (p) => p.id === t.project && p.teamId === team && !p.archivedAt,
@@ -308,6 +331,7 @@ export default function MeetingsPage({
                     busy={busy}
                     limitReached={entries.length >= 100}
                     add={add}
+                    toggleVacation={toggleVacation}
                     available={available}
                     projects={projects}
                     tasks={tasks}
@@ -354,7 +378,11 @@ export default function MeetingsPage({
             </>
           )}
         </section>
-        <div className="meeting-sidebar" role="complementary" aria-label="Historique et priorités de la réunion">
+        <div
+          className="meeting-sidebar"
+          role="complementary"
+          aria-label="Historique et priorités de la réunion"
+        >
           <section className="surface feature-section meeting-history">
             <h2>
               <CalendarDays size={18} />

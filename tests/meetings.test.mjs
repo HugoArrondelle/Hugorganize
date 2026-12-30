@@ -178,6 +178,83 @@ test("Réunions par équipe et date : historique, droits, snapshots, conflits et
     "PUT",
     400,
   );
+  // Vacation status is shared across days, without changing assignments.
+  const originalTasks = (await admin("workspace")).tasks;
+  await user(
+    "people/u2/vacation",
+    { vacation: true, previous: false },
+    "PUT",
+    403,
+  );
+  await user(
+    "people/u1/vacation",
+    { vacation: "yes", previous: false },
+    "PUT",
+    400,
+  );
+  await user("people/u1/vacation", { vacation: true, previous: false }, "PUT");
+  await admin(
+    "people/u1/vacation",
+    { vacation: false, previous: false },
+    "PUT",
+    409,
+  );
+  assert.equal(
+    (await admin("workspace")).people.find((p) => p.id === "u1").vacation,
+    true,
+  );
+  assert.deepEqual((await admin("workspace")).tasks, originalTasks);
+  await admin("people/u1/vacation", { vacation: false, previous: true }, "PUT");
+  const weeklyPath = "weekly-meetings/" + team + "/2027-01-04";
+  await user(weeklyPath, { notes: "Forbidden", revision: 0 }, "PUT", 403);
+  await admin(
+    "weekly-meetings/" + team + "/2027-01-05",
+    { notes: "Bad date", revision: 0 },
+    "PUT",
+    400,
+  );
+  const draft = await user(
+    "weekly-meetings?teamId=" + team + "&week=2027-01-04",
+  );
+  assert.equal(draft.meeting, null);
+  assert.ok(draft.projects.length > 0);
+  const weekly = await admin(
+    weeklyPath,
+    { notes: "Décisions V1", revision: 0 },
+    "PUT",
+  );
+  assert.ok(
+    weekly.projects.every((p) =>
+      workspace.projects.some(
+        (item) => item.id === p.id && item.teamId === team && !item.archivedAt,
+      ),
+    ),
+  );
+  await admin(weeklyPath, { notes: "Stale", revision: 0 }, "PUT", 409);
+  await user(
+    "weekly-meetings?teamId=" + other.id + "&week=2027-01-04",
+    undefined,
+    "GET",
+    404,
+  );
+  await admin(
+    "projects/" + task.project + "/name",
+    { name: "Renommé après réunion V1" },
+    "PUT",
+  );
+  const savedWeekly = await user(
+    "weekly-meetings?teamId=" + team + "&week=2027-01-04",
+  );
+  assert.deepEqual(savedWeekly.meeting.projects, weekly.projects);
+  assert.deepEqual(savedWeekly.weeks, ["2027-01-04"]);
+  assert.equal(savedWeekly.meeting.notes, "Décisions V1");
+  await admin(
+    "weekly-meetings/" + other.id + "/2027-01-04",
+    { notes: "Équipe sans projet", revision: 0 },
+    "PUT",
+  );
+  await admin("teams/" + other.id, undefined, "DELETE", 409);
+  await user("people/u1/vacation", { vacation: true, previous: false }, "PUT");
   const backup = await admin("backup");
   assert.equal(
     backup.tables.items.filter((r) => r.kind === "meetings").length,
@@ -196,4 +273,13 @@ test("Réunions par équipe et date : historique, droits, snapshots, conflits et
   const restored = await admin("meetings?teamId=" + team + "&date=2027-01-04");
   assert.equal(restored.meeting.id, second.id);
   assert.equal(restored.days.length, 2);
+  assert.equal(
+    (await admin("workspace")).people.find((p) => p.id === "u1").vacation,
+    true,
+  );
+  const restoredWeekly = await admin(
+    "weekly-meetings?teamId=" + team + "&week=2027-01-04",
+  );
+  assert.deepEqual(restoredWeekly.meeting.projects, weekly.projects);
+  assert.equal(restoredWeekly.meeting.notes, "Décisions V1");
 });

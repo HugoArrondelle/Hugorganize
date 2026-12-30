@@ -116,19 +116,37 @@ export default function MeetingPersonSection({
   busy,
   limitReached,
   add,
+  toggleVacation,
   ...props
 }) {
   const editable = admin || person.id === me.id;
   return (
     <article
-      className="meeting-person"
+      className={
+        "meeting-person" + (person.vacation ? " meeting-person-vacation" : "")
+      }
       aria-label={`Activités de ${person.name}`}
     >
       <div className="meeting-entry-head">
         <div className="meeting-person-name">
-          <Avatar p={person} people={people} />
+          {person.vacation ? (
+            <span
+              className="meeting-vacation-avatar"
+              role="img"
+              aria-label="En vacances"
+            >
+              🧑‍🌴
+            </span>
+          ) : (
+            <Avatar p={person} people={people} />
+          )}
           <div>
-            <h3>{person.name}</h3>
+            <h3>
+              {person.name}
+              {person.vacation && (
+                <small className="meeting-vacation-label">En vacances</small>
+              )}
+            </h3>
             <small className="muted">
               {entries.length
                 ? `${entries.length} tâche${entries.length > 1 ? "s" : ""} / activité${entries.length > 1 ? "s" : ""}`
@@ -137,6 +155,18 @@ export default function MeetingPersonSection({
           </div>
         </div>
         {editable && (
+          <div className="meeting-person-actions">
+            <button
+              className="secondary"
+              aria-pressed={Boolean(person.vacation)}
+              disabled={busy}
+              onClick={() => toggleVacation(person)}
+            >
+              {person.vacation ? "De retour" : "🌴 Vacances"}
+            </button>
+          </div>
+        )}
+        {editable && !person.vacation && (
           <button
             className="secondary"
             disabled={busy || limitReached}

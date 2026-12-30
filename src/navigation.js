@@ -8,6 +8,7 @@ import {
   CalendarDays,
   Columns3,
   MessagesSquare,
+  CalendarRange,
 } from "lucide-react";
 export const nav = [
   ["dashboard", "Tableau de bord", LayoutDashboard],
@@ -15,6 +16,7 @@ export const nav = [
   ["allboard", "Tableau global", Columns3],
   ["tasks", "Mes tâches", SquareCheckBig],
   ["meetings", "Réunions quotidiennes", MessagesSquare],
+  ["weekly", "Réunion V1", CalendarRange],
   ["planning", "Pilotage", CalendarDays],
   ["team", "Équipe", Users],
   ["admin", "Catégorie", Tags],

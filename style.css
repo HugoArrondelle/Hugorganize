@@ -3295,7 +3295,7 @@ tr.task-overdue > td {
 }
 .meeting-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 240px;
+  grid-template-columns: minmax(0, 1.8fr) minmax(300px, 1fr);
   gap: 24px;
   align-items: start;
 }
@@ -3489,4 +3489,59 @@ tr.task-overdue > td {
   background: var(--danger-bg);
   color: var(--danger);
   border-color: var(--danger);
+}
+
+.meeting-vacation-avatar {
+  font-size: 30px;
+}
+.meeting-vacation-label {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: normal;
+  margin-top: 4px;
+}
+.meeting-person-vacation {
+  background: #10b98108;
+  border-style: dashed;
+}
+.meeting-person-actions {
+  margin-left: auto;
+}
+.weekly-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 20px;
+}
+.weekly-project {
+  margin-bottom: 18px;
+}
+.weekly-project h3 {
+  margin: 0;
+}
+.weekly-metrics span {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px;
+}
+.weekly-alert {
+  color: var(--danger);
+  background: var(--danger-bg);
+  border-radius: 8px;
+  padding: 10px;
+}
+.weekly-project li {
+  margin: 8px 0;
+}
+.weekly-notes {
+  margin-bottom: 18px;
+  display: grid;
+  gap: 12px;
+}
+.weekly-notes textarea {
+  width: 100%;
+  min-height: 120px;
 }

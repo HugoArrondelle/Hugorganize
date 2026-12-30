@@ -1,3 +1,4 @@
+import { validWeek } from "./weekly-meetings.mjs";
 import { ensureCategories } from "./categories.mjs";
 import { dateValid } from "./task-details.mjs";
 import { Router } from "express";
@@ -223,6 +224,7 @@ router.post("/api/backup/restore", requireAdmin, (req, res) => {
           "templates",
           "categories",
           "meetings",
+          "weeklyMeetings",
         ].includes(r.kind)
       )
         throw Error();
@@ -234,6 +236,45 @@ router.post("/api/backup/restore", requireAdmin, (req, res) => {
     const has = (kind, id) =>
       parsed.some((r) => r.kind === kind && r.id === id);
     for (const item of parsed) {
+      if (
+        item.kind === "people" &&
+        item.vacation !== undefined &&
+        typeof item.vacation !== "boolean"
+      )
+        throw Error();
+      if (
+        item.kind === "weeklyMeetings" &&
+        (!has("teams", item.teamId) ||
+          !validWeek(item.week) ||
+          item.id !== `weekly:${item.teamId}:${item.week}` ||
+          !Number.isInteger(item.revision) ||
+          typeof item.notes !== "string" ||
+          !Array.isArray(item.projects) ||
+          item.projects.some(
+            (p) =>
+              !p ||
+              typeof p.id !== "string" ||
+              typeof p.name !== "string" ||
+              typeof p.category !== "string" ||
+              typeof p.deadline !== "string" ||
+              (p.deadline && !dateValid(p.deadline)) ||
+              ["progress", "total", "done", "review", "late"].some(
+                (k) => !Number.isInteger(p[k]) || p[k] < 0,
+              ) ||
+              !Array.isArray(p.tasks) ||
+              p.tasks.some(
+                (t) =>
+                  !t ||
+                  typeof t.id !== "string" ||
+                  typeof t.name !== "string" ||
+                  typeof t.person !== "string" ||
+                  !["todo", "doing", "review", "done"].includes(t.status) ||
+                  !dateValid(t.date) ||
+                  typeof t.late !== "boolean",
+              ),
+          ))
+      )
+        throw Error();
       if (
         item.kind === "meetings" &&
         (!has("teams", item.teamId) ||

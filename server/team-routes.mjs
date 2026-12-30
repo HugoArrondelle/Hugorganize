@@ -48,12 +48,14 @@ router.delete("/api/teams/:id/members/:person", requireAdmin, (req, res) => {
 });
 router.delete("/api/teams/:id", requireAdmin, (req, res) => {
   if (!findItem("teams", req.params.id)) return res.sendStatus(404);
-  if (list("meetings").some((m) => m.teamId === req.params.id))
-    return res
-      .status(409)
-      .json({
-        error: "Cette équipe possède un historique de réunions à conserver.",
-      });
+  if (
+    [...list("meetings"), ...list("weeklyMeetings")].some(
+      (m) => m.teamId === req.params.id,
+    )
+  )
+    return res.status(409).json({
+      error: "Cette équipe possède un historique de réunions à conserver.",
+    });
   if (list("projects").some((p) => p.teamId === req.params.id))
     return res.status(409).json({
       error:
@@ -225,6 +227,21 @@ async function savePerson(req, res) {
   res.status(prev ? 200 : 201).json(next);
 }
 router.post("/api/people", requireAdmin, savePerson);
+router.put("/api/people/:id/vacation", (req, res) => {
+  const person = findItem("people", req.params.id);
+  if (!person) return res.sendStatus(404);
+  if (!isAdmin(req.user) && person.id !== req.user.id)
+    return res.sendStatus(403);
+  if (typeof req.body?.vacation !== "boolean")
+    return res.status(400).json({ error: "Statut de vacances invalide." });
+  if (req.body.previous !== Boolean(person.vacation))
+    return res
+      .status(409)
+      .json({ error: "Ce statut a changé. Rechargez la page." });
+  const next = { ...person, vacation: req.body.vacation };
+  saveItem("people", next);
+  res.json(next);
+});
 router.put("/api/people/:id", savePerson);
 router.put("/api/projects/:id/team", requireAdmin, (req, res) => {
   const p = findItem("projects", req.params.id),
