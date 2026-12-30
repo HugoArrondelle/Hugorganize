@@ -1,3 +1,4 @@
+import "./dashboard-theme.css";
 import React from "react";
 import {
   FolderOpen,
@@ -21,9 +22,14 @@ export default function DashboardPage({
   const ordered = tasks
     .filter((t) => t.status !== "done")
     .sort((a, b) => a.date.localeCompare(b.date));
-  const section = (name, link, fn) => (
+  const section = (name, link, fn, Icon) => (
     <div className="section-head">
-      <h2>{name}</h2>
+      <h2>
+        <span className="dashboard-section-icon">
+          <Icon size={18} />
+        </span>
+        {name}
+      </h2>
       {link && (
         <button className="link" onClick={fn}>
           {link}
@@ -33,7 +39,7 @@ export default function DashboardPage({
     </div>
   );
   return (
-    <>
+    <div className="dashboard-pastel">
       <div className="metrics">
         {[
           [
@@ -61,7 +67,13 @@ export default function DashboardPage({
             "purple",
             "week",
           ],
-          [Clock3, "Tâches en retard", late.length, "red", "late"],
+          [
+            Clock3,
+            "Tâches en retard",
+            late.length,
+            late.length ? "red" : "sage",
+            "late",
+          ],
         ].map(([I, name, n, color, target]) => (
           <button
             key={name}
@@ -79,34 +91,46 @@ export default function DashboardPage({
           </button>
         ))}
       </div>
-      {section("Projets en cours", "Tous les projets", () => go("projects"))}
-      <div className="cards">
-        {projects
-          .filter(
-            (p) =>
-              !tasks.some((t) => t.project === p.id) ||
-              tasks.some((t) => t.project === p.id && t.status !== "done"),
-          )
-          .slice(0, 3)
-          .map((p) => (
-            <ProjectCard
-              key={p.id}
-              project={p}
-              tasks={tasks}
-              people={people}
-              go={go}
-            />
-          ))}
-      </div>
-      {section("Tâches prioritaires", "Toutes les tâches", () =>
-        go("alltasks"),
-      )}
-      <TaskTable
-        rows={ordered.slice(0, 5)}
-        projects={projects}
-        people={people}
-        edit={edit}
-      />
-    </>
+      <section className="dashboard-panel dashboard-projects">
+        {section(
+          "Projets en cours",
+          "Tous les projets",
+          () => go("projects"),
+          FolderOpen,
+        )}
+        <div className="cards">
+          {projects
+            .filter(
+              (p) =>
+                !tasks.some((t) => t.project === p.id) ||
+                tasks.some((t) => t.project === p.id && t.status !== "done"),
+            )
+            .slice(0, 3)
+            .map((p) => (
+              <ProjectCard
+                key={p.id}
+                project={p}
+                tasks={tasks}
+                people={people}
+                go={go}
+              />
+            ))}
+        </div>
+      </section>
+      <section className="dashboard-panel dashboard-priorities">
+        {section(
+          "Tâches prioritaires",
+          "Toutes les tâches",
+          () => go("alltasks"),
+          Clock3,
+        )}
+        <TaskTable
+          rows={ordered.slice(0, 5)}
+          projects={projects}
+          people={people}
+          edit={edit}
+        />
+      </section>
+    </div>
   );
 }

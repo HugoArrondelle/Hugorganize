@@ -1,0 +1,177 @@
+/* Preview scope: the palette is confined to the dashboard. */
+.dashboard-pastel {
+  --peach-surface: #fff0e7;
+  --peach-border: #efc8b3;
+  --blue-surface: #eaf3ff;
+  --blue-border: #c1d7f0;
+  --lavender-surface: #f2edfc;
+  --lavender-border: #d7cbed;
+  --sage-surface: #eaf4ee;
+  --sage-border: #c0dacb;
+  --projects-surface: #f2f7f4;
+  --priorities-surface: #f6f3fb;
+  display: grid;
+  gap: 24px;
+}
+.dashboard-pastel .metric {
+  background: var(--pastel-surface);
+  border-color: var(--pastel-border);
+  border-radius: 14px;
+  padding: 20px;
+  box-shadow: none;
+}
+.dashboard-pastel .metric.orange {
+  --pastel-surface: var(--peach-surface);
+  --pastel-border: var(--peach-border);
+  --metric-ink: #a64c27;
+}
+.dashboard-pastel .metric.blue {
+  --pastel-surface: var(--blue-surface);
+  --pastel-border: var(--blue-border);
+  --metric-ink: #315e91;
+}
+.dashboard-pastel .metric.purple {
+  --pastel-surface: var(--lavender-surface);
+  --pastel-border: var(--lavender-border);
+  --metric-ink: #705391;
+}
+.dashboard-pastel .metric.sage {
+  --pastel-surface: var(--sage-surface);
+  --pastel-border: var(--sage-border);
+  --metric-ink: #376e50;
+}
+.dashboard-pastel .metric.red {
+  --pastel-surface: var(--danger-bg);
+  --pastel-border: var(--danger);
+  --metric-ink: var(--danger);
+}
+.dashboard-pastel .metric strong,
+.dashboard-pastel .metric-top {
+  color: var(--metric-ink);
+}
+.dashboard-pastel .metric .icon-tile {
+  background: #ffffffa6;
+  color: var(--metric-ink);
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+}
+.dashboard-pastel .metric > span {
+  color: #4c5664;
+  margin-top: 6px;
+}
+.dashboard-pastel .dashboard-panel {
+  border: 1px solid var(--sage-border);
+  border-radius: 16px;
+  padding: 22px;
+  background: var(--projects-surface);
+  min-width: 0;
+}
+.dashboard-pastel .dashboard-priorities {
+  border-color: var(--lavender-border);
+  background: var(--priorities-surface);
+}
+.dashboard-pastel .section-head {
+  margin: 0 0 18px;
+  flex-wrap: wrap;
+}
+.dashboard-pastel .section-head h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.dashboard-pastel .dashboard-section-icon {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  background: var(--peach-surface);
+  color: var(--accent);
+  border: 1px solid var(--peach-border);
+  border-radius: 10px;
+}
+.dashboard-pastel .dashboard-priorities .dashboard-section-icon {
+  background: var(--lavender-surface);
+  color: #705391;
+  border-color: var(--lavender-border);
+}
+.dashboard-pastel .section-head .link {
+  color: var(--accent);
+}
+.dashboard-pastel .project-card {
+  border-radius: 12px;
+}
+.dashboard-pastel .project-body {
+  background: color-mix(in srgb, var(--c) 5%, white);
+}
+.dashboard-pastel .table-box {
+  border-color: var(--lavender-border);
+  border-radius: 12px;
+}
+.dashboard-pastel th {
+  background: var(--lavender-surface);
+  color: #635574;
+}
+[data-theme="dark"] .dashboard-pastel {
+  --peach-surface: #342820;
+  --peach-border: #695040;
+  --blue-surface: #202e40;
+  --blue-border: #3b5676;
+  --lavender-surface: #2d273b;
+  --lavender-border: #544369;
+  --sage-surface: #22352d;
+  --sage-border: #3e6150;
+  --projects-surface: #1c2924;
+  --priorities-surface: #24202f;
+}
+[data-theme="dark"] .dashboard-pastel .metric.orange {
+  --metric-ink: #f2b28f;
+}
+[data-theme="dark"] .dashboard-pastel .metric.blue {
+  --metric-ink: #a1c5f0;
+}
+[data-theme="dark"] .dashboard-pastel .metric.purple {
+  --metric-ink: #c9b2e9;
+}
+[data-theme="dark"] .dashboard-pastel .metric.sage {
+  --metric-ink: #a0d4b7;
+}
+[data-theme="dark"] .dashboard-pastel .metric > span {
+  color: #d0d6df;
+}
+[data-theme="dark"] .dashboard-pastel .metric .icon-tile {
+  background: #ffffff0c;
+}
+[data-theme="dark"] .dashboard-pastel .project-body {
+  background: color-mix(in srgb, var(--c) 6%, #1d232d);
+}
+[data-theme="dark"] .dashboard-pastel th,
+[data-theme="dark"]
+  .dashboard-pastel
+  .dashboard-priorities
+  .dashboard-section-icon {
+  color: #c9b2e9;
+}
+@media (max-width: 600px) {
+  .dashboard-pastel {
+    gap: 18px;
+  }
+  .dashboard-pastel .dashboard-panel {
+    padding: 14px;
+  }
+  .dashboard-pastel .metric {
+    padding: 16px;
+  }
+  .dashboard-pastel .section-head h2 {
+    font-size: 18px;
+  }
+}
+[data-theme="dark"] .dashboard-pastel .metric {
+  background: var(--pastel-surface);
+}
+[data-theme="dark"] .dashboard-pastel th {
+  background: var(--lavender-surface);
+}
+[data-theme="dark"] .dashboard-pastel .section-head .link {
+  color: var(--accent);
+}
