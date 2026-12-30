@@ -3659,3 +3659,53 @@ tr.task-overdue > td {
     min-width: 0;
   }
 }
+.category-color-picker {
+  display: grid;
+  gap: 8px;
+}
+.category-custom-color {
+  display: inline-flex;
+  gap: 10px;
+  align-items: center;
+}
+.category-custom-color input[type="color"] {
+  width: 42px;
+  height: 34px;
+  padding: 3px;
+  cursor: pointer;
+}
+.category-custom-color small {
+  color: var(--muted);
+  font-weight: normal;
+}
+.category-color-presets {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 4px;
+}
+.category-color-presets button {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--swatch);
+  border: 2px solid transparent;
+}
+.category-color-presets button[aria-pressed="true"] {
+  outline: 2px solid var(--swatch);
+  outline-offset: 2px;
+  border-color: white;
+}
+.category-name-with-color,
+.category-color-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.category-name-with-color i,
+.category-color-button i {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}

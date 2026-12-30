@@ -16,6 +16,7 @@ export default function MeetingsPage({
   people,
   tasks,
   projects,
+  categories,
   me,
   go,
 }) {
@@ -344,6 +345,7 @@ export default function MeetingsPage({
                     toggleVacation={toggleVacation}
                     available={available}
                     projects={projects}
+                    categories={categories}
                     tasks={tasks}
                     update={update}
                     remove={remove}
@@ -457,6 +459,7 @@ export default function MeetingsPage({
                 >
                   <b>{task.name}</b>
                   <CategoryLabel
+                    categories={categories}
                     category={
                       projects.find((p) => p.id === task.project)?.category
                     }

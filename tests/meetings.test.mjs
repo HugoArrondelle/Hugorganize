@@ -345,6 +345,66 @@ test("Réunions par équipe et date : historique, droits, snapshots, conflits et
   );
   assert.equal(noNotesUpdate.notes, previousWeekly.notes);
   await admin("teams/" + other.id, undefined, "DELETE", 409);
+  const colorCategory = await admin(
+    "categories",
+    { name: "Couleur personnalisée", color: "#336699" },
+    "POST",
+    201,
+  );
+  assert.equal(colorCategory.color, "#336699");
+  await admin(
+    "categories",
+    { name: "Couleur invalide", color: "red" },
+    "POST",
+    400,
+  );
+  const colorPath = "categories/" + colorCategory.id + "/color";
+  await user(
+    colorPath,
+    {
+      color: "#123456",
+      previousColor: colorCategory.color,
+      previousName: colorCategory.name,
+    },
+    "PUT",
+    403,
+  );
+  await admin(
+    colorPath,
+    {
+      color: "bad",
+      previousColor: colorCategory.color,
+      previousName: colorCategory.name,
+    },
+    "PUT",
+    400,
+  );
+  await admin(
+    colorPath,
+    {
+      color: "#123456",
+      previousColor: "#000000",
+      previousName: colorCategory.name,
+    },
+    "PUT",
+    409,
+  );
+  const colored = await admin(
+    colorPath,
+    {
+      color: "#Aa55Cc",
+      previousColor: colorCategory.color,
+      previousName: colorCategory.name,
+    },
+    "PUT",
+  );
+  assert.equal(colored.color, "#aa55cc");
+  const colorRenamed = await admin(
+    "categories/" + colored.id,
+    { name: "Couleur renommée", previousName: colored.name },
+    "PUT",
+  );
+  assert.equal(colorRenamed.color, colored.color);
   const backup = await admin("backup");
   assert.equal(
     backup.tables.items.filter((r) => r.kind === "meetings").length,
@@ -363,6 +423,11 @@ test("Réunions par équipe et date : historique, droits, snapshots, conflits et
   const restored = await admin("meetings?teamId=" + team + "&date=2027-01-04");
   assert.equal(restored.meeting.id, second.id);
   assert.equal(restored.days.length, 2);
+  assert.equal(
+    (await admin("workspace")).categories.find((c) => c.id === colorCategory.id)
+      .color,
+    "#aa55cc",
+  );
   assert.deepEqual(
     (await admin("meetings?teamId=" + team + "&date=2027-01-03")).meeting
       .vacations,

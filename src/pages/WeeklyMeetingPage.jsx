@@ -1,5 +1,5 @@
 import "./meeting-accents.css";
-import { categoryAccent } from "../category-colors";
+import { categoryAccent } from "../../shared/category-colors";
 import CategoryLabel from "../components/meetings/CategoryLabel";
 import React, { useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Save, ArrowUpRight } from "lucide-react";
@@ -12,7 +12,13 @@ const monday = (value) => {
   date.setDate(date.getDate() - ((date.getDay() + 6) % 7));
   return key(date);
 };
-export default function WeeklyMeetingPage({ teams, people, me, go }) {
+export default function WeeklyMeetingPage({
+  teams,
+  people,
+  categories,
+  me,
+  go,
+}) {
   const [team, setTeam] = useState(teams[0]?.id || ""),
     [week, setWeek] = useState(monday(key(new Date()))),
     [meeting, setMeeting] = useState(null),
@@ -212,7 +218,9 @@ export default function WeeklyMeetingPage({ teams, people, me, go }) {
           <section
             className="weekly-category"
             key={group.category}
-            style={{ "--category-accent": categoryAccent(group.category) }}
+            style={{
+              "--category-accent": categoryAccent(group.category, categories),
+            }}
           >
             <h2>
               {group.category}{" "}
@@ -229,7 +237,10 @@ export default function WeeklyMeetingPage({ teams, people, me, go }) {
                 >
                   <div className="meeting-entry-head">
                     <div>
-                      <CategoryLabel category={project.category} />
+                      <CategoryLabel
+                        category={project.category}
+                        categories={categories}
+                      />
                       <h3>{project.name}</h3>
                     </div>
                     <button

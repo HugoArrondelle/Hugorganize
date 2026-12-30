@@ -1,4 +1,4 @@
-import { categoryAccent } from "../../category-colors";
+import { categoryAccent } from "../../../shared/category-colors";
 import CategoryLabel from "./CategoryLabel";
 import React, { useState } from "react";
 import { Plus, Trash2, ArrowUpRight, ChevronDown } from "lucide-react";
@@ -12,6 +12,7 @@ function MeetingTask({
   busy,
   available,
   projects,
+  categories,
   tasks,
   update,
   remove,
@@ -26,7 +27,9 @@ function MeetingTask({
     <div
       className={"meeting-task" + (category ? " meeting-task-categorized" : "")}
       style={
-        category ? { "--category-accent": categoryAccent(category) } : undefined
+        category
+          ? { "--category-accent": categoryAccent(category, categories) }
+          : undefined
       }
     >
       <div className="meeting-task-line">
@@ -72,7 +75,7 @@ function MeetingTask({
           </button>
         )}
       </div>
-      <CategoryLabel category={category} />
+      <CategoryLabel category={category} categories={categories} />
       <button
         className="link meeting-detail-toggle"
         aria-expanded={expanded}

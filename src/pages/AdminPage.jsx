@@ -1,3 +1,5 @@
+import CategoryColorPicker from "../components/CategoryColorPicker";
+import { categoryAccent } from "../../shared/category-colors";
 import { ModalFrame } from "../components/DcrDialog";
 import React, { useState } from "react";
 import { Tags, Plus, Pencil, Trash2 } from "lucide-react";
@@ -5,6 +7,9 @@ import { accountRequest } from "../api";
 export default function AdminPage({ me, categories, projects, refresh }) {
   const [editing, setEditing] = useState(null),
     [draft, setDraft] = useState(""),
+    [color, setColor] = useState("#657fa3"),
+    [colorEditing, setColorEditing] = useState(null),
+    [draftColor, setDraftColor] = useState("#657fa3"),
     [deleting, setDeleting] = useState(null),
     [replacement, setReplacement] = useState("");
   const [name, setName] = useState(""),
@@ -19,12 +24,36 @@ export default function AdminPage({ me, categories, projects, refresh }) {
     setError("");
     setMessage("");
     try {
-      await accountRequest("categories", { name });
+      await accountRequest("categories", { name, color });
       await refresh();
       setMessage(
         "Catégorie créée. Elle est disponible dans les formulaires de projet.",
       );
       setName("");
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+  async function saveColor(e) {
+    e.preventDefault();
+    if (busy) return;
+    setBusy(true);
+    setError("");
+    try {
+      await accountRequest(
+        "categories/" + colorEditing.id + "/color",
+        {
+          color: draftColor,
+          previousColor: categoryAccent(colorEditing.name, [colorEditing]),
+          previousName: colorEditing.name,
+        },
+        "PUT",
+      );
+      await refresh();
+      setColorEditing(null);
+      setMessage("Couleur enregistrée et appliquée aux réunions.");
     } catch (e) {
       setError(e.message);
     } finally {
@@ -99,6 +128,12 @@ export default function AdminPage({ me, categories, projects, refresh }) {
             onChange={(e) => setName(e.target.value)}
           />
         </label>
+        <CategoryColorPicker
+          value={color}
+          onChange={setColor}
+          disabled={busy}
+          label="Couleur de la nouvelle catégorie"
+        />
         <button className="primary" disabled={busy || !name.trim()}>
           <Plus size={16} />
           {busy ? "Création…" : "Créer la catégorie"}
@@ -113,11 +148,34 @@ export default function AdminPage({ me, categories, projects, refresh }) {
           )
           .map((c) => (
             <div className="feature-row" key={c.id}>
-              <b>{c.name}</b>
+              <b className="category-name-with-color">
+                <i
+                  style={{ background: categoryAccent(c.name, [c]) }}
+                  aria-hidden="true"
+                />
+                {c.name}
+              </b>
               <span className="muted">
                 {count(c)} projet{count(c) > 1 ? "s" : ""}, archives comprises
               </span>
               <div className="category-row-actions">
+                <button
+                  className="secondary category-color-button"
+                  aria-label={"Choisir la couleur de la catégorie " + c.name}
+                  disabled={busy}
+                  onClick={() => {
+                    setColorEditing(c);
+                    setDraftColor(categoryAccent(c.name, [c]));
+                    setError("");
+                    setMessage("");
+                  }}
+                >
+                  <i
+                    style={{ background: categoryAccent(c.name, [c]) }}
+                    aria-hidden="true"
+                  />
+                  Couleur
+                </button>
                 <button
                   className="secondary"
                   aria-label={"Renommer la catégorie " + c.name}
@@ -149,6 +207,38 @@ export default function AdminPage({ me, categories, projects, refresh }) {
             </div>
           ))}
       </div>
+      {colorEditing && (
+        <ModalFrame
+          title={"Couleur · " + colorEditing.name}
+          close={() => !busy && setColorEditing(null)}
+        >
+          <form onSubmit={saveColor}>
+            <CategoryColorPicker
+              value={draftColor}
+              onChange={setDraftColor}
+              disabled={busy}
+            />
+            <p className="muted">
+              Cette couleur sera utilisée pour les pastilles et les fines
+              bordures dans Réunion V1 et Réunions quotidiennes.
+            </p>
+            {error && <p role="alert">{error}</p>}
+            <div className="delete-actions">
+              <button
+                type="button"
+                className="secondary"
+                disabled={busy}
+                onClick={() => setColorEditing(null)}
+              >
+                Annuler
+              </button>
+              <button className="primary" disabled={busy}>
+                Enregistrer la couleur
+              </button>
+            </div>
+          </form>
+        </ModalFrame>
+      )}
       {editing && (
         <ModalFrame
           title="Renommer la catégorie"

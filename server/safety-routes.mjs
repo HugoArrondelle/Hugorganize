@@ -1,3 +1,4 @@
+import { isCategoryColor } from "../shared/category-colors.js";
 import { validWeek } from "./weekly-meetings.mjs";
 import { ensureCategories } from "./categories.mjs";
 import { dateValid } from "./task-details.mjs";
@@ -237,6 +238,12 @@ router.post("/api/backup/restore", requireAdmin, (req, res) => {
     const has = (kind, id) =>
       parsed.some((r) => r.kind === kind && r.id === id);
     for (const item of parsed) {
+      if (
+        item.kind === "categories" &&
+        item.color !== undefined &&
+        !isCategoryColor(item.color)
+      )
+        throw Error();
       if (
         item.kind === "leave" &&
         (!has("teams", item.teamId) ||

@@ -220,3 +220,10 @@ La page **Réunion V1** utilise toute la largeur, sans colonne droite ni champ d
 Pour une nouvelle réunion quotidienne, les congés prévus à cette date sont proposés automatiquement. Enregistrer la réunion conserve cette liste pour ce jour ; modifier ou supprimer ensuite un congé du planning ne réécrit pas les absences déjà enregistrées. La section repliable **Vacances enregistrées dans les réunions** permet de retrouver ces jours par personne dans l’année, séparément des périodes prévues. Le planning reste actuel lorsqu’on consulte une ancienne réunion V1 ; il possède son propre sélecteur d’année.
 
 Les résumés hebdomadaires, les vacances de chaque réunion et les périodes de congés sont conservés dans SQLite et dans les sauvegardes/restaurations. Une équipe ayant des réunions ou des congés ne peut pas être supprimée. Les retards du résumé V1 sont évalués à la date d’enregistrement, selon la date locale du serveur.
+
+
+## Couleurs des catégories dans les réunions
+
+Dans **Paramètres → Catégorie**, un admin peut choisir une couleur à la création ou avec le bouton **Couleur** d’une catégorie existante. Six teintes discrètes et un sélecteur libre sont proposés ; **Enregistrer la couleur** applique le choix aux pastilles, libellés et fines bordures de **Réunion V1** et **Réunions quotidiennes**. Le style sobre des autres pages et les couleurs propres aux projets restent indépendants.
+
+La couleur est partagée avec toute l’équipe, conservée après renommage et incluse dans les sauvegardes/restaurations. Les catégories anciennes sans couleur explicite gardent leur teinte automatique jusqu’à leur personnalisation. Un formulaire ouvert avant une modification concurrente demande de rouvrir le choix de couleur.
